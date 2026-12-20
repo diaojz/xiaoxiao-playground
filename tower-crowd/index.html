@@ -474,7 +474,7 @@ function preload(){
   }));
   const sounds=SOUNDS.map(name=>new Promise(resolve=>{const clip=new Audio();clips[name]=clip;clip.preload='auto';let ended=false;
     const finish=ok=>{if(ended)return;ended=true;clearTimeout(timer);if(!ok)clip.dataset.failed='true';progress();resolve();};const timer=setTimeout(()=>finish(false),3500);
-    clip.addEventListener('canplaythrough',()=>finish(true),{once:true});clip.addEventListener('loadeddata',()=>finish(true),{once:true});clip.addEventListener('error',()=>finish(false),{once:true});clip.src='assets/sfx/'+name+'.m4a';clip.load();
+    clip.addEventListener('canplaythrough',()=>finish(true),{once:true});clip.addEventListener('loadeddata',()=>finish(true),{once:true});clip.addEventListener('error',()=>finish(false),{once:true});clip.src='assets/sfx/'+name+'.wav';clip.load();
   }));
   return Promise.all([...pictures,...sounds]).then(()=>{loaded=true;renderShop();$('loadingScreen').hidden=true;$('startButton').disabled=false;$('assetNote').textContent=failedAssets.length?'有 '+failedAssets.length+' 张图片未载入，已启用简洁画面':'';});
 }
@@ -514,7 +514,7 @@ function unlockAudio(){
   if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=save.muted?0:.5;master.connect(audio.destination);}catch{return;}}
   if(audio.state==='suspended')audio.resume().catch(()=>{});
   if(!audioReady){audioReady=true;if(location.protocol!=='file:')SOUNDS.forEach(name=>{
-    const request=new XMLHttpRequest();request.open('GET','assets/sfx/'+name+'.m4a',true);request.responseType='arraybuffer';request.onload=()=>{if(request.response&&request.status<400)audio.decodeAudioData(request.response).then(b=>{buffers[name]=b;if(name==='bgm')startMusic();}).catch(()=>{});};request.onerror=()=>{};try{request.send();}catch{}
+    const request=new XMLHttpRequest();request.open('GET','assets/sfx/'+name+'.wav',true);request.responseType='arraybuffer';request.onload=()=>{if(request.response&&request.status<400)audio.decodeAudioData(request.response).then(b=>{buffers[name]=b;if(name==='bgm')startMusic();}).catch(()=>{});};request.onerror=()=>{};try{request.send();}catch{}
   });}
   startMusic();
 }

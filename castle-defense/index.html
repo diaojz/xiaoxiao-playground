@@ -194,12 +194,12 @@ const Castle = (() => {
       b.shotAt = b.time + s.interval;
       onEvent('shot', b.aim, .04);
     }
-    if (config.m4ae && b.time >= b.m4aeAt && foes.length < 46) {
+    if (config.wave && b.time >= b.waveAt && foes.length < 46) {
       for (let lane=0; lane<3; lane++) {
         const palette = b.index >= 4 ? 6 : 3;
-        foes.push({x:(lane-1)*.60,z:.92-((lane+Math.floor(b.time))%3)*.075,n:config.m4ae,color:colors[(lane+Math.floor(b.time)) % palette],flash:0});
+        foes.push({x:(lane-1)*.60,z:.92-((lane+Math.floor(b.time))%3)*.075,n:config.wave,color:colors[(lane+Math.floor(b.time)) % palette],flash:0});
       }
-      b.m4aeAt = b.time + (b.index === 1 ? 2.4 : 1.65);
+      b.waveAt = b.time + (b.index === 1 ? 2.4 : 1.65);
     }
     if (config.boss && !b.bomb && b.time >= b.bombAt) {
       b.bomb = {x:b.aim,z:.39,t:0};
@@ -426,7 +426,7 @@ const Castle = (() => {
   // 音效用有限数量的声道混音。缺少配音文件时只保留音效与图示。
   const sfx = {};
   for (const name of ['shot','gate','hit','break','coin','combo','upgrade','bgm']) {
-    sfx[name] = {cursor:0, voices:Array.from({length:name === 'bgm' ? 1 : 3}, () => new Audio('assets/sfx/'+name+'.m4a'))};
+    sfx[name] = {cursor:0, voices:Array.from({length:name === 'bgm' ? 1 : 3}, () => new Audio('assets/sfx/'+name+'.wav'))};
   }
   const bgm = sfx.bgm.voices[0];
   bgm.loop = true;

@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffd9e6"><link rel="icon" href="data:,"><title>方块合成大挑战 · 小小游乐园</title><style>
+/* 布局：竖屏「上信息 / 中棋盘 / 下出牌和道具」，横屏「左信息 / 中棋盘 / 右出牌和道具」，背景铺满。 */
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:#4a3a5c}
+body{background:url(assets/bg.png) center/cover no-repeat,linear-gradient(160deg,#ffd9e6,#fff1c9 55%,#d4f3ff)}
+body.skin-space{background:radial-gradient(ellipse at 20% 10%,#4b3d8f,transparent 50%),radial-gradient(ellipse at 90% 90%,#1f5b7a,transparent 50%),#15132e;color:#eef}
+body.skin-ocean{background:linear-gradient(170deg,#c9f2ff,#7fd3ef 60%,#3aa0c8)}
+button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cursor:pointer}a{text-decoration:none}[hidden]{display:none!important}
+#game{position:fixed;inset:0;display:grid;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  grid-template-columns:auto 1fr auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"back info tools" "board board board" "queue items items"}
+.card{background:#fffffff0;border:3px solid #fff;border-radius:24px;box-shadow:0 6px 18px #7a4d8a26;font-weight:900;color:#4a3a5c}
+.back{grid-area:back;align-self:start;display:grid;place-items:center;min-width:64px;min-height:64px;padding:0 14px;font-size:20px}
+.tools{grid-area:tools;display:flex;gap:8px;align-items:start}
+.round{width:64px;height:64px;font-size:24px}
+#info{grid-area:info;padding:8px 14px;font-size:20px;display:grid;gap:4px;align-content:center;text-align:center}
+#info .title{font-size:22px}#info .goal{display:flex;gap:8px;align-items:center;justify-content:center}
+.mini{display:inline-grid;place-items:center;min-width:44px;height:36px;padding:0 6px;border-radius:10px;color:#fff;font-weight:900;font-size:20px;text-shadow:0 1px 2px #0004}
+.bar{height:12px;border-radius:8px;background:#eadff0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ac2,#ffcf5c,#7fe0a0);transition:width .3s}
+#rise{color:#d2553f}
+#boardWrap{grid-area:board;min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden}
+canvas{display:block;touch-action:none;border-radius:26px}
+#queue{grid-area:queue;display:flex;gap:14px;align-items:center;padding:8px 16px;font-size:20px}
+#queue .slot{display:grid;justify-items:center;gap:2px}
+#curBlock,#nextBlock{display:grid;place-items:center;border-radius:16px;color:#fff;font-weight:900;text-shadow:0 2px 3px #0004}
+#curBlock{width:72px;height:72px;font-size:30px}#nextBlock{width:56px;height:56px;font-size:24px;opacity:.85}
+#items{grid-area:items;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.item{position:relative;width:76px;height:76px;font-size:32px;display:grid;place-items:center;line-height:1}
+.item small{font-size:20px;display:block}
+.item b{position:absolute;right:-6px;top:-6px;min-width:30px;height:30px;border-radius:15px;background:#ff6f91;color:#fff;font-size:20px;display:grid;place-items:center;border:2px solid #fff}
+.item:disabled{opacity:.45}.item.on{outline:5px solid #ff6f91;transform:scale(1.06)}
+@media (min-aspect-ratio:1/1){
+  #game{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"back board tools" "info board queue" "info board items";gap:16px 24px}
+  .back{justify-self:start}.tools{justify-self:end}
+  #info{align-self:center;padding:20px;font-size:24px;gap:10px;max-width:320px;width:100%;justify-self:center}#info .title{font-size:32px}
+  #queue{flex-direction:column;align-self:center;justify-self:center;padding:18px 24px}
+  #curBlock{width:96px;height:96px;font-size:38px}#nextBlock{width:72px;height:72px;font-size:28px}
+  #items{flex-direction:column;justify-content:center;justify-self:center;align-self:start}
+  /* 横屏棋盘贴顶，提示条挪到左侧空白处，不挡最上面一行。 */
+  body #toast{top:max(96px,calc(env(safe-area-inset-top) + 86px));left:calc(var(--side,25vw)/2);max-width:calc(var(--side,25vw) - 28px)}
+}
+@media (max-width:420px){#info{font-size:20px;padding:6px 8px}#info .title{font-size:20px}.item{width:66px;height:66px;font-size:26px}#queue{padding:6px 10px;gap:10px}#curBlock{width:64px;height:64px}}
+.screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#ffe7f1b8;padding:20px;overflow:auto}
+body.skin-space .screen{background:#1a1640c4}
+.panel{width:min(92vw,620px);text-align:center;background:#fffaf4f5;border:4px solid #fff;border-radius:34px;padding:clamp(20px,4vmin,40px);box-shadow:0 14px 40px #7a4d8a40;font-size:22px;line-height:1.6;color:#4a3a5c}
+.panel h1{font-size:clamp(38px,7vmin,64px);margin:4px 0;color:#ff6f91;line-height:1.2}.panel h2{font-size:clamp(34px,6vmin,54px);margin:4px 0;color:#ff6f91}
+.panel p{margin:8px 0}
+.kid{display:block;height:clamp(110px,22dvh,240px);margin:0 auto;object-fit:contain}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.primary,.ghost{min-height:72px;min-width:150px;border-radius:22px;padding:12px 26px;font-size:24px;font-weight:900}
+.primary{background:linear-gradient(#ffd976,#ffb967);color:#7d5022;box-shadow:0 5px #dda265}.primary:active{transform:translateY(4px);box-shadow:0 1px #dda265}
+.ghost{background:#fff;border:3px solid #f3c6d8;color:#8a5a7a}
+.stars{font-size:clamp(48px,9vmin,80px);letter-spacing:6px;line-height:1.2}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;margin:12px 0}
+.lv{min-height:88px;border-radius:22px;background:linear-gradient(#fff,#ffeef5);border:3px solid #f6cfe0;font-size:28px;font-weight:900;display:grid;place-items:center;line-height:1.1}.lv small{font-size:20px;color:#f0a500}.lv:disabled{opacity:.45}
+.skins{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.skin{min-height:64px;padding:6px 14px;border-radius:18px;background:#fff;border:3px solid #eee;font-size:20px;font-weight:900;display:flex;gap:6px;align-items:center}
+.skin.on{border-color:#ff6f91}.skin:disabled{opacity:.5}.skin i{width:22px;height:22px;border-radius:7px;display:inline-block}
+.rewards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:22px;font-weight:900}.rewards span{background:#fff3c4;border-radius:16px;padding:6px 14px}
+#toast{position:fixed;z-index:20;left:50%;top:max(90px,calc(env(safe-area-inset-top) + 80px));transform:translateX(-50%);background:#fffbeef5;border-radius:30px;padding:10px 22px;font-size:22px;font-weight:900;pointer-events:none;box-shadow:0 6px 18px #7a4d8a33;max-width:90vw;text-align:center;color:#4a3a5c}
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="小小游乐园"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="stylesheet" href="../app-compat.css"><script defer src="../app-compat.js"></script></head><body class="skin-candy">
+<div id="game">
+  <a class="back card" href="../index.html">‹ 合集</a>
+  <div class="tools"><button id="mute" class="round card" aria-label="静音">♪</button><button id="pauseBtn" class="round card" aria-label="暂停">Ⅱ</button></div>
+  <div id="info" class="card"><div class="title" id="lvTitle">第 1 关</div><div class="goal" id="goalRow">目标 <span class="mini" id="goalBlock">64</span></div><div class="bar"><i id="goalBar"></i></div><div>得分 <span id="score">0</span></div><div id="rise" hidden></div></div>
+  <div id="boardWrap"><canvas id="board" aria-label="方块竖井，点一列把方块投进去"></canvas></div>
+  <div id="queue" class="card"><div class="slot"><div id="curBlock">2</div><span>现在</span></div><div class="slot"><div id="nextBlock">2</div><span>下一个</span></div></div>
+  <div id="items"><button class="item card" data-item="hammer" aria-label="锤子">🔨<small>敲碎</small><b>0</b></button><button class="item card" data-item="swap" aria-label="换一个">🔄<small>换块</small><b>0</b></button><button class="item card" data-item="half" aria-label="减半">✂️<small>减半</small><b>0</b></button></div>
+</div>
+<div id="toast" hidden></div>
+<section id="home" class="screen"><div class="panel"><img class="kid" src="assets/kid_win.png" alt="小主角欢呼"><h1>方块合成大挑战</h1><p>点一列，方块掉下去。<br>一样的数字碰在一起，就会变大一倍！</p><p id="record"></p><div class="btns"><button id="goLevels" class="primary">闯关模式</button><button id="goEndless" class="ghost">无尽挑战</button></div><div class="skins" id="skins"></div></div></section>
+<section id="levelScreen" class="screen" hidden><div class="panel"><h2>选一关</h2><p id="starTotal"></p><div class="levels" id="levels"></div><div class="btns"><button id="levelsBack" class="ghost">‹ 返回</button></div></div></section>
+<section id="pauseScreen" class="screen" hidden><div class="panel"><h2>休息一下</h2><p>方块等你回来！</p><div class="btns"><button id="resume" class="primary">继续玩</button><button id="quit" class="ghost">回菜单</button></div></div></section>
+<section id="result" class="screen" hidden><div class="panel"><img id="resultKid" class="kid" alt=""><h2 id="resultTitle"></h2><div class="stars" id="resultStars"></div><p id="resultText"></p><div class="rewards" id="resultRewards"></div><div class="btns" id="resultBtns"></div></div></section>
+<script src="../shared/avatar.js"></script><script src="../shared/voice.js"></script><script src="../shared/rewards.js"></script>
+<script>
+(()=>{'use strict';
+// ===== 纯规则：棋盘是 5 列数组，每列从下往上存方块 {id,v,s}，s=石头。测试直接运行这一段。 =====
+const COLS=5,ROWS=7;
+let uid=1;
+const mk=(v,s=false)=>({id:uid++,v,s});
+const clone=cols=>cols.map(c=>c.map(x=>x&&{...x}));
+const emptyBoard=()=>Array.from({length:COLS},()=>[]);
+const at=(cols,c,r)=>cols[c]?cols[c][r]:undefined;
+const near=(c,r)=>[[c-1,r],[c+1,r],[c,r-1],[c,r+1]];
+const find=(cols,id)=>{for(let c=0;c<cols.length;c++){const r=cols[c].findIndex(x=>x&&x.id===id);if(r>=0)return[c,r]}return null};
+const cells=cols=>cols.flat().filter(Boolean);
+const maxValue=cols=>cells(cols).reduce((m,x)=>x.s?m:Math.max(m,x.v),0);
+// 列没满可以投；满了只有顶上数字一样才能投（投进去立刻合并）。
+function canDrop(cols,c,v){const col=cols[c];if(!col)return false;if(col.length<ROWS)return true;const top=col[col.length-1];return !top.s&&top.v===v}
+const anyDrop=(cols,v)=>cols.some((_,c)=>canDrop(cols,c,v));
+// 重力：去掉空洞，返回位置变化了的方块 id。
+function gravity(cols){const moved=[];cols.forEach((col,c)=>{const packed=col.filter(Boolean);packed.forEach((x,r)=>{if(col[r]!==x)moved.push(x.id)});cols[c]=packed});return moved}
+// 连锁结算：从「活跃」方块开始，和上下左右相同数字合并（2 个翻倍，3 个 ×4，4 个 ×8），合并后下落再检查，直到稳定。
+function resolve(cols,active){
+  const steps=[];let chain=0,score=0,best=0,queue=[...active];
+  while(queue.length){
+    const id=queue.shift(),p=find(cols,id);if(!p)continue;
+    const[c,r]=p,cell=cols[c][r];if(cell.s)continue;
+    const group=near(c,r).map(([x,y])=>at(cols,x,y)).filter(n=>n&&!n.s&&n.v===cell.v);
+    if(!group.length)continue;
+    chain++;
+    const touched=[[c,r],...group.map(g=>find(cols,g.id))],stones=new Set();
+    for(const[x,y]of touched)for(const[a,b]of near(x,y)){const n=at(cols,a,b);if(n&&n.s)stones.add(n.id)}
+    cell.v*=2**group.length;const gain=cell.v*chain;score+=gain;best=Math.max(best,cell.v);
+    for(const g of group){const[x,y]=find(cols,g.id);cols[x][y]=null}
+    for(const s of stones){const[x,y]=find(cols,s);cols[x][y]=null}
+    steps.push({type:'merge',cols:clone(cols),target:id,absorbed:group.map(g=>g.id),shattered:[...stones],value:cell.v,chain,gain});
+    const moved=gravity(cols);
+    if(moved.length)steps.push({type:'fall',cols:clone(cols)});
+    queue=[id,...moved,...queue.filter(x=>x!==id&&!moved.includes(x))];
+  }
+  return{steps,score,chain,best};
+}
+function drop(cols,c,v){cols=clone(cols);const b=mk(v);cols[c].push(b);const steps=[{type:'place',cols:clone(cols),id:b.id,col:c}];const res=resolve(cols,[b.id]);return{cols,...res,steps:steps.concat(res.steps)}}
+// 道具：锤子敲碎一块；剪刀把数字减半（2 直接消失）。
+function smash(cols,c,r){cols=clone(cols);const id=cols[c][r].id;cols[c][r]=null;const steps=[{type:'smash',cols:clone(cols),removed:[id]}];const moved=gravity(cols);if(moved.length)steps.push({type:'fall',cols:clone(cols)});const res=resolve(cols,moved);return{cols,...res,steps:steps.concat(res.steps)}}
+function halve(cols,c,r){const b=cols[c][r];if(b.v<=2||b.s)return smash(cols,c,r);cols=clone(cols);cols[c][r].v/=2;const id=cols[c][r].id;const steps=[{type:'shrink',cols:clone(cols),target:id}];const res=resolve(cols,[id]);return{cols,...res,steps:steps.concat(res.steps)}}
+// 底部顶上一排新方块（高难关卡），超出顶部即失败。
+function pushRow(cols,values){cols=clone(cols);const ids=[];values.forEach((v,c)=>{const b=mk(v);ids.push(b.id);cols[c].unshift(b)});const steps=[{type:'rise',cols:clone(cols),ids}];const res=resolve(cols,ids);return{cols,...res,steps:steps.concat(res.steps),overflow:cols.some(c=>c.length>ROWS)}}
+// 出牌范围：跟着盘面最大数字长大，偏向小数字。
+function spawnRange(maxV,level){const me=Math.log2(Math.max(2,maxV)),cap=level>=9?8:level>=6?7:6,hi=Math.max(1,Math.min(cap,me-1)),lo=Math.max(1,hi-4);return[lo,hi]}
+function spawn(rng,maxV,level){const[lo,hi]=spawnRange(maxV,level);let total=0;const w=[];for(let e=lo;e<=hi;e++){const k=hi-e+2;w.push([e,k]);total+=k}let x=rng()*total;for(const[e,k]of w){if((x-=k)<0)return 2**e}return 2**lo}
+// 1~6 关目标逐关翻倍到 2048；7 关起目标停在 4096，靠石头和升起的方块加难度。
+const target=level=>64*2**(Math.min(level,7)-1);
+const stoneCount=level=>level>=4?Math.min(3,level-3):0;
+const riseEvery=level=>level>=7?Math.max(8,22-level):0;
+// 星级看剩下多少空格：越空越厉害。
+function starsFor(cols){const empty=COLS*ROWS-cells(cols).length;return empty>=21?3:empty>=12?2:1}
+const format=v=>v>=1048576?Math.round(v/1048576)+'M':v>=1024?Math.round(v/1024)+'K':String(v);
+function rngFrom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const API={COLS,ROWS,mk,emptyBoard,canDrop,anyDrop,resolve,drop,smash,halve,pushRow,spawnRange,spawn,target,stoneCount,riseEvery,starsFor,format,maxValue,rngFrom};
+globalThis.__test=API;if(typeof document==='undefined')return;
+
+// ===== 存档 =====
+const qa=new URLSearchParams(location.search).has('qa'),saveKey=qa?'blockMergeQASave':'blockMergeSave';
+const ITEMS=['hammer','swap','half'],ITEM_NAME={hammer:'🔨 锤子',swap:'🔄 换块',half:'✂️ 减半'};
+let save={unlocked:1,stars:{},best:0,endlessBest:0,bestBlock:0,items:{hammer:1,swap:1,half:1},skin:'candy',muted:false,plays:0};
+try{const raw=JSON.parse(localStorage.getItem(saveKey)||'{}');save={...save,...raw,items:{...save.items,...raw.items},stars:{...raw.stars}}}catch(_){}
+const persist=()=>{try{localStorage.setItem(saveKey,JSON.stringify(save))}catch(_){}};
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+
+// ===== 皮肤：累计星星解锁 =====
+const SKINS={
+  candy:{name:'糖果',need:0,well:'#fff7fbd9',line:'#f3d3e2',colors:['#f2709c','#ffc356','#4fb83e','#4fc7e0','#7f97ff','#b77bf5','#ff7fc4','#ff6b6b','#ff9b3d','#f5c518','#2ecf98','#2f9ef0','#9b5cff']},
+  space:{name:'宇宙',need:10,well:'#221d4ce6',line:'#3b3478',colors:['#7b6cff','#4fb8f0','#00d49b','#f5b83d','#ff5c8d','#b56bff','#3fd9c4','#f46d22','#e8b800','#86c932','#2aa7e8','#ef5aa8','#ffffff']},
+  ocean:{name:'海洋',need:20,well:'#effbffd9',line:'#bfe6f2',colors:['#6fd0ea','#3bb4dc','#2a8fcf','#2a6fb8','#33c3a3','#1ea67f','#ff9f6b','#ff7b6b','#f05c84','#f2b630','#8a7cff','#4b5cf0','#14336b']}
+};
+const skin=()=>SKINS[save.skin]||SKINS.candy;
+const colorOf=v=>{const list=skin().colors;return list[(Math.log2(v)-1)%list.length]};
+
+// ===== 声音（WebAudio 合成，音高随数字升高） =====
+let ac=null;
+// 语音包（shared/voice.js）；缺文件或被拦截时静默。
+let voiceEl;function voice(id){if(save.muted||!window.KidVoice)return;try{voiceEl=voiceEl||new Audio();voiceEl.pause();voiceEl.src=KidVoice.url(id);voiceEl.play().catch(()=>{})}catch(_){}}
+function tone(freq,dur=.12,type='triangle',vol=.16,delay=0){if(save.muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(_){}}
+const sfx={
+  drop:()=>tone(330,.08,'sine',.12),
+  merge:(v,chain)=>{const f=260*2**(Math.min(14,Math.log2(v))/5);tone(f,.16,'triangle',.18);tone(f*1.5,.14,'sine',.1,.05);if(chain>1)tone(f*2,.12,'sine',.08,.1)},
+  bad:()=>tone(150,.18,'square',.08),
+  smash:()=>{tone(120,.15,'sawtooth',.1);tone(90,.2,'square',.06,.04)},
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.16,i*.11)),
+  lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'sine',.14,i*.18)),
+  item:()=>tone(880,.12,'sine',.12)
+};
+
+// ===== DOM =====
+const $=s=>document.querySelector(s);
+const canvas=$('#board'),ctx=canvas.getContext('2d'),wrap=$('#boardWrap');
+let S=60,LAUNCH=70,W=300,H=500,DPR=1;
+function layout(){
+  const vw=visualViewport?visualViewport.width:innerWidth,vh=visualViewport?visualViewport.height:innerHeight;
+  document.body.style.height=vh+'px';
+  const land=vw>=vh;
+  const availH=wrap.clientHeight,availW=land?vw-2*Math.min(340,Math.max(190,vw*.22)):wrap.clientWidth;
+  S=Math.floor(Math.min(availW/COLS,availH/(ROWS+1.15)));S=Math.max(30,S);LAUNCH=Math.round(S*1.15);
+  W=S*COLS;H=S*ROWS+LAUNCH;DPR=Math.min(devicePixelRatio||1,2);
+  canvas.style.width=W+'px';document.body.style.setProperty('--side',(vw-W)/2+'px');canvas.style.height=H+'px';canvas.width=W*DPR;canvas.height=H*DPR;
+}
+
+// ===== 游戏状态 =====
+const G={mode:'level',level:1,cols:emptyBoard(),cur:2,next:2,score:0,drops:0,riseIn:0,rng:Math.random,itemMode:null,busy:false,playing:false,paused:false,runMax:0,milestone:256,hover:2,hoverX:2};
+let anim=null,particles=[],floats=[],shake=0,lastT=performance.now();
+
+function startGame(mode,level=1){voice('zh_start');
+  G.mode=mode;G.level=level;G.cols=emptyBoard();G.score=0;G.drops=0;G.itemMode=null;G.busy=false;G.playing=true;G.paused=false;G.runMax=0;G.milestone=256;G.paid=0;
+  G.rng=qa?rngFrom(level*97+1):Math.random;
+  // 第 4 关起开局有石头，挡住合并，旁边合并时会被震碎。
+  for(let i=0;i<(mode==='level'?stoneCount(level):0);i++){const c=1+Math.floor(G.rng()*3);G.cols[c].push(mk(0,true))}
+  G.riseIn=mode==='level'?riseEvery(level):0;
+  const lv=mode==='level'?level:6;G.cur=spawn(G.rng,2,lv);G.next=spawn(G.rng,2,lv);
+  save.plays++;persist();anim=null;particles=[];floats=[];
+  hideScreens();updateHud();toast(mode==='level'?`第 ${level} 关：合出 ${format(target(level))}！`:'无尽挑战：能合多大就合多大！');
+}
+const effLevel=()=>G.mode==='level'?G.level:6;
+function nextBlock(){G.cur=G.next;G.next=spawn(G.rng,Math.max(maxValue(G.cols),G.runMax/8),effLevel())}
+
+// 执行一个动作的结果：先更新逻辑，再播放动画，动画结束后检查输赢。
+function act(res,after){
+  const base=G.cols;G.cols=res.cols;G.score+=res.score;G.busy=true;
+  const mv=maxValue(G.cols);if(mv>G.runMax)G.runMax=mv;
+  anim={base,steps:res.steps,i:0,t:0,fired:-1,done:()=>{G.busy=false;if(checkEnd())return;after&&after()}};
+  updateHud();
+}
+
+function tryDrop(c){
+  if(!G.playing||G.busy||G.paused)return;
+  if(G.itemMode){toast('先点一个方块用道具，或再点道具按钮取消');return}
+  if(!canDrop(G.cols,c,G.cur)){sfx.bad();shakeCol=c;shakeT=.3;toast('这一列满啦，换一列');return}
+  sfx.drop();
+  const res=drop(G.cols,c,G.cur);G.drops++;nextBlock();
+  act(res,tickRise);
+}
+let shakeCol=-1,shakeT=0;
+// 高难关卡每投几次，底部升起一排；无尽模式 30 次后开始。
+function tickRise(){
+  const every=G.mode==='level'?riseEvery(G.level):(G.drops>=30?14:0);
+  if(!every)return;
+  if(G.riseIn<=0)G.riseIn=every;
+  if(--G.riseIn>0){updateHud();return}
+  G.riseIn=every;
+  const vals=Array.from({length:COLS},()=>spawn(G.rng,16,3));
+  const res=pushRow(G.cols,vals);toast('⬆️ 底下升起来一排！');tone(200,.3,'sawtooth',.08);
+  act(res);
+}
+// 返回 true 表示本局已结束。
+function checkEnd(){
+  if(!G.playing||G.busy)return true;
+  const mv=maxValue(G.cols);
+  if(G.mode==='level'&&mv>=target(G.level)){win();return true}
+  if(G.mode==='endless'&&mv>=G.milestone){const it=ITEMS[Math.floor(Math.random()*3)];save.items[it]++;persist();toast(`合出 ${format(G.milestone)}！奖励 ${ITEM_NAME[it]}`);G.milestone*=2;updateHud()}
+  if(G.cols.some(c=>c.length>ROWS)){lose('方块顶到天花板啦');return true}
+  if(!anyDrop(G.cols,G.cur)){lose('没有地方放啦');return true}
+  return false;
+}
+
+// ===== 道具 =====
+function useItem(name){
+  if(!G.playing||G.busy)return;
+  if(save.items[name]<=0){toast('这个道具用完啦，过关可以赢道具');return}
+  if(name==='swap'){save.items.swap--;persist();sfx.item();G.cur=spawn(G.rng,maxValue(G.cols)||2,effLevel());if(G.cur===G.next)G.cur=spawn(G.rng,maxValue(G.cols)||2,effLevel());toast('换了一个新方块');updateHud();checkEnd();return}
+  G.itemMode=G.itemMode===name?null:name;updateHud();
+  if(G.itemMode)toast(name==='hammer'?'点一个方块，把它敲碎':'点一个方块，让它变成一半');
+}
+function itemOn(c,r){
+  const b=at(G.cols,c,r);if(!b)return;
+  const name=G.itemMode;G.itemMode=null;save.items[name]--;persist();
+  if(name==='hammer'){sfx.smash();shake=8;act(smash(G.cols,c,r))}
+  else{sfx.item();act(halve(G.cols,c,r))}
+}
+
+// ===== 输赢与奖励 =====
+function win(){
+  G.playing=false;const L=G.level,stars=starsFor(G.cols),prev=save.stars[L]||0;
+  const beforeTotal=totalStars();
+  save.stars[L]=Math.max(prev,stars);save.unlocked=Math.max(save.unlocked,L+1);save.best=Math.max(save.best,G.score);save.bestBlock=Math.max(save.bestBlock,G.runMax);
+  const got=[ITEMS[Math.floor(Math.random()*3)]];if(stars===3)got.push(ITEMS[Math.floor(Math.random()*3)]);
+  got.forEach(i=>save.items[i]++);
+  const flowers=1+Math.max(0,stars-prev);
+  try{window.KidRewards?.addFlowers(flowers,'block-merge')}catch(_){}
+  const unlockedSkin=Object.entries(SKINS).find(([,s])=>s.need>beforeTotal&&s.need<=totalStars());
+  persist();sfx.win();confetti();voice('zh_win');
+  setTimeout(()=>showResult({win:true,stars,text:`合出了 ${format(target(L))}！得分 ${G.score}`,rewards:[`🌺 小红花 +${flowers}`,...[...new Set(got)].map(i=>ITEM_NAME[i]+' +'+got.filter(x=>x===i).length),...(unlockedSkin?[`🎨 解锁${unlockedSkin[1].name}皮肤`]:[])]}),700);
+}
+function lose(why){
+  G.playing=false;G.runMax=Math.max(G.runMax,maxValue(G.cols));sfx.lose();voice('zh_retry');
+  let rewards=[];
+  if(G.mode==='endless'){const newBest=G.score>save.endlessBest;save.endlessBest=Math.max(save.endlessBest,G.score);save.bestBlock=Math.max(save.bestBlock,G.runMax);// 救场后再输只补发差额，不重复发小红花。
+    const fl=Math.max(1,Math.log2(Math.max(2,G.runMax))-6)-G.paid;if(fl>0){G.paid+=fl;try{window.KidRewards?.addFlowers(fl,'block-merge')}catch(_){};rewards=[`🌺 小红花 +${fl}`]}if(newBest)rewards.push('🏆 新纪录！')}
+  persist();
+  setTimeout(()=>showResult({win:false,text:`${why}。得分 ${G.score}，最大方块 ${format(G.runMax||2)}`,rewards}),600);
+}
+function showResult({win,stars,text,rewards}){
+  $('#result').hidden=false;
+  $('#resultKid').src=win?'assets/kid_win.png':'assets/kid_sad.png';
+  $('#resultTitle').textContent=win?'过关啦！':(G.mode==='endless'?'挑战结束':'差一点点！');
+  $('#resultStars').textContent=win?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'';
+  $('#resultText').textContent=text;
+  $('#resultRewards').innerHTML=rewards.map(r=>`<span>${r}</span>`).join('');
+  const btns=[];
+  if(win)btns.push(['下一关','primary',()=>startGame('level',G.level+1)]);
+  // 顶穿时换块救不了，只算锤子和减半。
+  const over=G.cols.some(c=>c.length>ROWS),hasItem=save.items.hammer+save.items.half+(over?0:save.items.swap)>0;
+  if(!win&&hasItem)btns.push(['用道具救场','primary',()=>{$('#result').hidden=true;G.playing=true;G.itemMode=save.items.hammer>0?'hammer':null;updateHud();toast(G.itemMode?'点一个方块，用锤子敲碎它':over?'用锤子或剪刀，把顶出来的方块弄掉':'选一个道具：敲碎、减半或换块')}]);
+  btns.push(['再来一次',win?'ghost':(hasItem?'ghost':'primary'),()=>startGame(G.mode,G.level)]);
+  btns.push(['回菜单','ghost',showHome]);
+  const box=$('#resultBtns');box.innerHTML='';
+  for(const[label,cls,fn]of btns){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=()=>{tone(660,.06,'sine',.1);fn()};box.appendChild(b)}
+}
+
+// ===== 菜单 =====
+function hideScreens(){for(const id of['home','levelScreen','pauseScreen','result'])$('#'+id).hidden=true}
+function showHome(){
+  hideScreens();G.playing=false;$('#home').hidden=false;
+  $('#record').textContent=`⭐ ${totalStars()}　最大方块 ${format(save.bestBlock||2)}　无尽最高 ${save.endlessBest}`;
+  const box=$('#skins');box.innerHTML='';
+  for(const[id,s]of Object.entries(SKINS)){const b=document.createElement('button');const ok=totalStars()>=s.need;b.className='skin'+(save.skin===id?' on':'');b.disabled=!ok;
+    b.innerHTML=`<i style="background:${s.colors[0]}"></i><i style="background:${s.colors[3]}"></i><i style="background:${s.colors[6]}"></i>${s.name}${ok?'':' ⭐'+s.need}`;
+    b.onclick=()=>{save.skin=id;persist();applySkin();showHome()};box.appendChild(b)}
+}
+function showLevels(){
+  hideScreens();$('#levelScreen').hidden=false;$('#starTotal').textContent=`一共拿到 ⭐ ${totalStars()}`;
+  const box=$('#levels');box.innerHTML='';const n=Math.max(12,save.unlocked+2);
+  for(let L=1;L<=n;L++){const b=document.createElement('button');b.className='lv';const st=save.stars[L]||0;b.disabled=L>save.unlocked;
+    b.innerHTML=L>save.unlocked?'🔒':`${L}<small>${st?'⭐'.repeat(st):format(target(L))}</small>`;b.onclick=()=>startGame('level',L);box.appendChild(b)}
+}
+function applySkin(){document.body.className='skin-'+save.skin}
+function pause(){if(!G.playing||G.paused)return;G.paused=true;$('#toast').hidden=true;$('#pauseScreen').hidden=false}
+function resume(){G.paused=false;$('#pauseScreen').hidden=true;lastT=performance.now()}
+
+// ===== HUD =====
+function paintMini(el,v){el.textContent=format(v);el.style.background=colorOf(v)}
+function updateHud(){
+  const lvl=G.mode==='level';
+  $('#lvTitle').textContent=lvl?`第 ${G.level} 关`:'无尽挑战';
+  $('#goalRow').innerHTML=lvl?`目标 <span class="mini" id="goalBlock"></span>`:`最大 <span class="mini" id="goalBlock"></span>`;
+  paintMini($('#goalBlock'),lvl?target(G.level):Math.max(2,G.runMax));
+  const mv=Math.max(2,maxValue(G.cols)),goal=lvl?target(G.level):G.milestone;
+  $('#goalBar').style.width=Math.min(100,Math.log2(mv)/Math.log2(goal)*100)+'%';
+  $('#score').textContent=G.score;
+  const rise=$('#rise');const showRise=(lvl&&riseEvery(G.level))||(!lvl&&G.drops>=30&&G.riseIn>0);rise.hidden=!showRise;if(showRise)rise.textContent=`⬆️ 再投 ${G.riseIn} 次升一排`;
+  paintMini($('#curBlock'),G.cur);paintMini($('#nextBlock'),G.next);
+  document.querySelectorAll('.item').forEach(b=>{const n=save.items[b.dataset.item];b.querySelector('b').textContent=n;b.disabled=n<=0;b.classList.toggle('on',G.itemMode===b.dataset.item)});
+  $('#mute').textContent=save.muted?'🔇':'♪';
+}
+let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,1800)}
+
+// ===== 绘制 =====
+const ease=t=>1-(1-t)**3;
+const colX=c=>c*S,rowY=r=>LAUNCH+(ROWS-1-r)*S;
+const posMap=cols=>{const m=new Map();cols.forEach((col,c)=>col.forEach((x,r)=>{if(x)m.set(x.id,{c,r,v:x.v,s:x.s})}));return m};
+const DUR={place:150,merge:190,fall:130,smash:170,shrink:180,rise:220};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function lum(hex){const n=parseInt(hex.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+function drawBlock(x,y,v,stone,scale=1,alpha=1){
+  const p=S*.05,size=(S-2*p)*scale,ox=x+S/2-size/2,oy=y+S/2-size/2;
+  ctx.globalAlpha=alpha;
+  if(stone){ctx.fillStyle='#9aa0a8';rr(ox,oy,size,size,size*.22);ctx.fill();ctx.strokeStyle='#6c727c';ctx.lineWidth=Math.max(2,S*.04);ctx.beginPath();ctx.moveTo(ox+size*.25,oy+size*.2);ctx.lineTo(ox+size*.45,oy+size*.5);ctx.lineTo(ox+size*.35,oy+size*.8);ctx.moveTo(ox+size*.45,oy+size*.5);ctx.lineTo(ox+size*.75,oy+size*.45);ctx.stroke();ctx.globalAlpha=1;return}
+  const col=colorOf(v);
+  ctx.fillStyle='#0000001f';rr(ox,oy+S*.05,size,size,size*.24);ctx.fill();
+  ctx.fillStyle=col;rr(ox,oy,size,size,size*.24);ctx.fill();
+  const g=ctx.createLinearGradient(0,oy,0,oy+size);g.addColorStop(0,'#ffffff66');g.addColorStop(.5,'#ffffff00');ctx.fillStyle=g;rr(ox,oy,size,size,size*.24);ctx.fill();
+  const t=format(v),fs=size*(t.length<=2?.46:t.length===3?.36:.3);
+  ctx.font=`900 ${fs}px ui-rounded,"PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const light=lum(col)>.78;ctx.lineWidth=fs*.14;ctx.strokeStyle=light?'#ffffffaa':'#00000033';ctx.strokeText(t,x+S/2,y+S/2+fs*.04);
+  ctx.fillStyle=light?'#4a3a5c':'#fff';ctx.fillText(t,x+S/2,y+S/2+fs*.04);
+  ctx.globalAlpha=1;
+}
+function draw(dt){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt*40)}
+  const sk=skin();
+  // 竖井背景与列线；悬停列高亮，投不进的列变红。
+  ctx.fillStyle=sk.well;rr(0,0,W,H,26);ctx.fill();
+  if(G.playing&&!G.itemMode){const ok=canDrop(G.cols,G.hover,G.cur);ctx.fillStyle=ok?'#ffffff70':'#ff6b6b40';ctx.fillRect(colX(G.hover),LAUNCH,S,ROWS*S)}
+  ctx.strokeStyle=sk.line;ctx.lineWidth=2;for(let c=1;c<COLS;c++){ctx.beginPath();ctx.moveTo(c*S,LAUNCH+6);ctx.lineTo(c*S,H-6);ctx.stroke()}
+  ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(6,LAUNCH);ctx.lineTo(W-6,LAUNCH);ctx.stroke();ctx.setLineDash([]);
+  // 方块：动画中按 id 在两帧快照之间插值。
+  if(anim){
+    const step=anim.steps[anim.i];
+    if(!step){if(G.paused)drawStatic(G.cols);else{const done=anim.done;anim=null;drawStatic(G.cols);done()}}
+    else{
+      if(anim.fired!==anim.i){anim.fired=anim.i;fire(step)}
+      anim.t+=dt*1000;const p=Math.min(1,anim.t/DUR[step.type]),e=ease(p);
+      const prev=posMap(anim.i?anim.steps[anim.i-1].cols:anim.base),next=posMap(step.cols);
+      const tgt=step.target&&next.get(step.target);
+      for(const[id,a]of prev){if(next.has(id))continue;
+        if(step.type==='merge'&&step.absorbed.includes(id)&&tgt){drawBlock(colX(a.c+(tgt.c-a.c)*e),rowY(a.r+(tgt.r-a.r)*e),a.v,false,1-.3*e,1-e)}
+        else drawBlock(colX(a.c),rowY(a.r),a.v,a.s,1+.3*e,1-e)}
+      for(const[id,b]of next){const a=prev.get(id);let x=colX(b.c),y=rowY(b.r),v=b.v,sc=1;
+        if(a){x=colX(a.c+(b.c-a.c)*e);y=rowY(a.r+(b.r-a.r)*e);if(step.target===id){v=p<.55?a.v:b.v;sc=1+.2*Math.sin(Math.PI*p)}}
+        else if(step.type==='place'){y=(LAUNCH-S)/2+(rowY(b.r)-(LAUNCH-S)/2)*e}
+        else if(step.type==='rise'){y=rowY(b.r-1+e)}
+        drawBlock(x,y,v,b.s,sc)}
+      if(p>=1){anim.i++;anim.t=0}
+    }
+  }else drawStatic(G.cols);
+  // 发射口：当前方块跟着手指所在的列。
+  if(G.playing&&!G.busy&&!G.itemMode){G.hoverX+=(G.hover-G.hoverX)*Math.min(1,dt*18);drawBlock(colX(G.hoverX),(LAUNCH-S)/2,G.cur,false,.92)}
+  if(shakeT>0){shakeT-=dt;ctx.strokeStyle='#ff6b6b';ctx.lineWidth=4;rr(colX(shakeCol)+3,LAUNCH+3,S-6,ROWS*S-6,12);ctx.stroke()}
+  // 粒子和飘字。
+  particles=particles.filter(q=>(q.life-=dt)>0);for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;ctx.globalAlpha=Math.min(1,q.life*2);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+  floats=floats.filter(f=>(f.life-=dt)>0);for(const f of floats){f.y-=dt*40;ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=`900 ${f.size}px ui-rounded,"PingFang SC",sans-serif`;ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(f.t,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y)}ctx.globalAlpha=1;
+}
+function drawStatic(cols){cols.forEach((col,c)=>col.forEach((x,r)=>{if(x)drawBlock(colX(c),rowY(r),x.v,x.s)}))}
+// 每个动画步骤开始时的音效、粒子、飘字。
+function fire(step){
+  if(step.type==='merge'){
+    const p=posMap(step.cols).get(step.target);if(!p)return;const cx=colX(p.c)+S/2,cy=rowY(p.r)+S/2;
+    sfx.merge(step.value,step.chain);burst(cx,cy,colorOf(step.value),14+step.chain*4);
+    floats.push({t:'+'+step.gain,x:cx,y:cy-S*.3,c:colorOf(step.value),size:Math.max(20,S*.36),life:.9});
+    if(step.chain>1)floats.push({t:`连锁 ×${step.chain}!`,x:W/2,y:LAUNCH+S*1.2,c:'#ff6f91',size:Math.max(26,S*.55),life:1.1});
+    if(step.chain>=3||step.value>=512)shake=Math.min(14,4+step.chain*2);
+    if(step.shattered.length){sfx.smash();step.shattered.forEach(()=>burst(cx,cy,'#9aa0a8',10));toast('石头被震碎啦！')}
+  }else if(step.type==='smash'){const pm=posMap(anim.i?anim.steps[anim.i-1].cols:anim.base).get(step.removed[0]);if(pm)burst(colX(pm.c)+S/2,rowY(pm.r)+S/2,'#9aa0a8',18)}
+}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=60+Math.random()*S*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,g:300,r:2+Math.random()*S*.07,c,life:.5+Math.random()*.4})}}
+function confetti(){const cs=skin().colors;for(let i=0;i<90;i++)particles.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*80,vy:60+Math.random()*160,g:120,r:3+Math.random()*5,c:cs[i%cs.length],life:1.6+Math.random()})}
+
+// 暂停时不推进动画；但改尺寸会清空 canvas，需补画一帧（dt=0）。
+let dirty=false;function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!G.paused||dirty){dirty=false;draw(G.paused?0:dt)}requestAnimationFrame(loop)}
+
+// ===== 输入：手指/鼠标选列，松手投放；道具模式下点方块 =====
+const colAt=e=>{const r=canvas.getBoundingClientRect();return Math.max(0,Math.min(COLS-1,Math.floor((e.clientX-r.left)/r.width*COLS)))};
+let pressing=false;
+canvas.addEventListener('pointerdown',e=>{if(!G.playing||G.paused)return;e.preventDefault();
+  if(G.itemMode){if(G.busy)return;const r=canvas.getBoundingClientRect(),c=colAt(e),row=ROWS-1-Math.floor(((e.clientY-r.top)/r.height*H-LAUNCH)/S);itemOn(c,row);return}
+  pressing=true;G.hover=colAt(e)});
+canvas.addEventListener('pointermove',e=>{if(G.playing)G.hover=colAt(e)});
+// 手指滑出棋盘太远或被系统手势打断就不投；pointercancel 不复位会让下次点道具按钮时误投。
+addEventListener('pointerup',e=>{if(!pressing)return;pressing=false;const r=canvas.getBoundingClientRect();if(e.clientX<r.left-S||e.clientX>r.right+S||e.clientY<r.top-S||e.clientY>r.bottom+S)return;tryDrop(G.hover)});
+addEventListener('pointercancel',()=>pressing=false);
+addEventListener('keydown',e=>{
+  if(e.key>='1'&&e.key<='5'){G.hover=+e.key-1;tryDrop(G.hover)}
+  else if(e.key==='ArrowLeft')G.hover=Math.max(0,G.hover-1);else if(e.key==='ArrowRight')G.hover=Math.min(COLS-1,G.hover+1);
+  else if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();tryDrop(G.hover)}
+  else if(e.key==='m'||e.key==='M')$('#mute').click();
+  else if(e.key==='Escape')G.paused?resume():pause();
+});
+document.querySelectorAll('.item').forEach(b=>b.onclick=()=>useItem(b.dataset.item));
+$('#mute').onclick=()=>{save.muted=!save.muted;persist();updateHud()};
+$('#pauseBtn').onclick=pause;$('#resume').onclick=resume;$('#quit').onclick=()=>{resume();showHome()};
+$('#goLevels').onclick=()=>{tone(660,.06,'sine',.1);showLevels()};$('#goEndless').onclick=()=>startGame('endless');$('#levelsBack').onclick=showHome;
+// 切后台、旋转屏幕自动暂停。
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+let lastLand=innerWidth>=innerHeight;
+const onResize=()=>{layout();dirty=true;const land=innerWidth>=innerHeight;if(land!==lastLand){lastLand=land;pause()}};
+addEventListener('resize',onResize);visualViewport&&visualViewport.addEventListener('resize',onResize);
+
+// ===== QA 入口（仅 ?qa） =====
+if(qa)window.__blockMergeQA={
+  setBoard(arr){G.cols=arr.map(col=>col.map(v=>v==='S'?mk(0,true):mk(v)));anim=null;G.busy=false;updateHud()},
+  setCurrent(v,n){G.cur=v;if(n)G.next=n;updateHud()},
+  start:(mode,level)=>startGame(mode,level),
+  drop:c=>tryDrop(c),
+  checkEnd:()=>checkEnd(),
+  setItems(o){Object.assign(save.items,o);persist();updateHud()},
+  flowers:()=>window.KidRewards?KidRewards.getState().flowers:0,
+  state:()=>({mode:G.mode,level:G.level,score:G.score,drops:G.drops,paused:G.paused,cur:G.cur,next:G.next,busy:G.busy,playing:G.playing,cols:G.cols.map(c=>c.map(x=>x.s?'S':x.v)),save:JSON.parse(JSON.stringify(save))})
+};
+
+applySkin();layout();updateHud();showHome();requestAnimationFrame(t=>{lastT=t;loop(t)});
+})();
+</script></body></html>
