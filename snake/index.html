@@ -1203,10 +1203,10 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   const soundFiles = {}, soundVoices = new Map(), failedSounds = new Set(), fallbackVoices = new Map();
   let audioUnlocked = false, bgmStarting = false, audioSyncVersion = 0;
   for (const name of SOUND_NAMES) {
-    const sample = new Audio('assets/sfx/'+name+'.wav');
+    const sample = new Audio('assets/sfx/'+name+'.m4a');
     sample.preload = 'auto'; sample.addEventListener('error',()=>failedSounds.add(name)); sample.load(); soundFiles[name] = sample;
   }
-  const bgm = new Audio('assets/sfx/bgm_candy.wav'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = .22; bgm.load();
+  const bgm = new Audio('assets/sfx/bgm_candy.m4a'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = .22; bgm.load();
   function audioAllowed(){ return audioUnlocked && !muted && !paused && !document.hidden; }
   function stopSoundVoices(){
     for (const pool of Object.values(soundPools)) for (const voice of pool) voice.pause();
@@ -1245,7 +1245,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   // 拿不到文件（file:// 双击打开时 fetch 被拒）就退回每种音效固定 3 个 <audio> 轮流复用。
   const soundBuffers = {}, soundRaw = {}, bufferVoices = new Map(), soundPools = {};
   for (const name of SOUND_NAMES) {
-    try { fetch('assets/sfx/'+name+'.wav').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ if(b){ soundRaw[name]=b; decodeSounds(); } }).catch(()=>{}); } catch (_) {}
+    try { fetch('assets/sfx/'+name+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ if(b){ soundRaw[name]=b; decodeSounds(); } }).catch(()=>{}); } catch (_) {}
   }
   function decodeSounds(){
     if(!audioCtx) return;

@@ -762,7 +762,7 @@
         }
         x = clamp(x, 25, 3175);
         y = clamp(y, 25, 3175);
-        const strength = J.wave(t, kind === 9 ? 12 : 18, kind === 9 ? 40 : 1),
+        const strength = J.m4ae(t, kind === 9 ? 12 : 18, kind === 9 ? 40 : 1),
           a = Math.atan2(p.y - y, p.x - x);
         return mobs.take({
           kind,
@@ -1156,7 +1156,7 @@
           }
         grid.rebuild(mobs.items);
         for (const e of grid.near(p.x, p.y, 68))
-          if (dist(p, e) < (e === boss ? 68 : 38)) hurt(J.wave(t).hit, e);
+          if (dist(p, e) < (e === boss ? 68 : 38)) hurt(J.m4ae(t).hit, e);
       }
       function weapons(dt) {
         hitClock -= dt;
@@ -1405,7 +1405,7 @@
               spawn(kind, e.x + 25, e.y);
               spawn(kind, e.x, e.y + 25);
             }
-            spawnClock = 1 / J.wave(t).rate;
+            spawnClock = 1 / J.m4ae(t).rate;
           }
           updateMobs(dt);
           if (!dizzy) weapons(dt);

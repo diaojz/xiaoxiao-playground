@@ -386,7 +386,7 @@ function preload(){
   }));
   const sounds=SOUND_NAMES.map(name=>new Promise(resolve=>{
     const a=new Audio();a.preload='auto';let finished=false;const finish=ok=>{if(finished)return;finished=true;clearTimeout(timer);if(ok)audioFiles[name]=a;else if(name==='bgm')bgmFailed=true;progress();resolve();};
-    const timer=setTimeout(()=>finish(false),2400);a.addEventListener('canplaythrough',()=>finish(true),{once:true});a.addEventListener('loadeddata',()=>finish(true),{once:true});a.addEventListener('error',()=>finish(false),{once:true});a.src='assets/sfx/'+(missing?'missing/':'')+name+'.wav';a.load();
+    const timer=setTimeout(()=>finish(false),2400);a.addEventListener('canplaythrough',()=>finish(true),{once:true});a.addEventListener('loadeddata',()=>finish(true),{once:true});a.addEventListener('error',()=>finish(false),{once:true});a.src='assets/sfx/'+(missing?'missing/':'')+name+'.m4a';a.load();
   }));
   return Promise.all([...images,...sounds]).then(()=>{loaded=true;$('loading').hidden=true;$('startButton').disabled=false;$('assetNote').textContent=failed?'部分图片暂时走丢，已换成备用画面':'';renderSkins();});
 }
