@@ -29,7 +29,15 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 .iconRow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
 .iconBtn{min-width:112px;min-height:104px;border-radius:26px;background:#fff;border:3px solid #f5cfb4;box-shadow:0 5px #f0c39f;font-size:44px;display:grid;place-items:center;line-height:1.1;padding:8px}
 .iconBtn span{font-size:22px;font-weight:900;color:#9a5a35}
-#homeGoal{font-size:20px;color:#9a6a45}
+.goal{margin-top:16px;padding:12px;border-radius:24px;background:#fff7ea;border:3px solid #f7e0c8}
+.goalTitle{font-size:20px;font-weight:900;color:#9a5a35;margin-bottom:8px}
+.goalRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gk{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:18px;background:#f1e6dc;color:#a58a74;font-size:20px;font-weight:900}
+.gk i{font-style:normal;font-size:28px;filter:grayscale(.8);opacity:.6}.gk.on{background:#dff5d2;color:#2f7a2a}.gk.on i{filter:none;opacity:1}
+.gk i img.pic{width:30px;height:30px;object-fit:contain;vertical-align:middle;display:block}.gk.fries{background:#fde1c7;color:#b0662a}.gk.fries.on{background:linear-gradient(#ffe27a,#ffc54a);color:#7a4313;box-shadow:0 3px #e0a030}
+#station{position:fixed;z-index:5;min-width:120px;min-height:68px;padding:0 14px;border-radius:24px;font-size:24px;font-weight:900;background:#fff;border:3px solid #f5cfb4;color:#9a5a35;box-shadow:0 5px #f0c39f}
+#station.call{background:linear-gradient(#ffe27a,#ffbe4a);color:#7a4313;border-color:#f0a93c;animation:call 1s infinite}@keyframes call{50%{transform:scale(1.08)}}
+#celebrate .panel{max-width:680px}.bigEmo{font-size:clamp(56px,11vmin,110px);line-height:1.2;animation:bump 1s infinite}
 @media (max-aspect-ratio:1/1){.homeWrap{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px}.homeKid{max-height:42dvh}}
 /* 商店：顶部返回 + 金币，分页 + 大卡片。 */
 .shopPanel{width:min(96vw,1100px);max-height:calc(100dvh - 104px);display:flex;flex-direction:column;gap:12px;overflow:hidden}
@@ -38,12 +46,19 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .tab{min-width:110px;min-height:72px;border-radius:22px;background:#fff;border:3px solid #f5cfb4;font-size:22px;font-weight:900;color:#9a5a35}
 .tab.on{background:#ffe08a;border-color:#f0a93c;color:#7a4313}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;overflow:auto;padding:4px}
-.item{display:grid;justify-items:center;gap:6px;padding:14px 10px;border-radius:26px;background:#fff;border:3px solid #f7dcc6;font-size:22px;font-weight:900}
-.item img{width:84px;height:84px;object-fit:contain}.item .emo{font-size:64px;line-height:84px;height:84px}
-.item .buy{min-height:64px;min-width:140px;border-radius:20px;font-size:22px;font-weight:900;background:linear-gradient(#a8e38f,#6fc45c);color:#1f5a1a;box-shadow:0 4px #57a246}
+#shop{background:#fff1dff2}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;overflow:auto;padding:6px;align-content:start}
+.item{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;align-items:center;gap:6px;padding:16px 10px 14px;border-radius:28px;background:#fff;border:4px solid #f7e3d2;font-size:24px;font-weight:900;color:#6a3d22;box-shadow:0 6px 0 #f3d9c2}
+.item .ic{width:112px;height:112px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#fff9ef,#fde9d4);display:grid;place-items:center}
+.item img{width:100px;height:100px;object-fit:contain}.item .emo{font-size:70px;line-height:1}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:16px;font-size:20px;font-weight:900}
+.chip.own{background:#dff5d2;color:#2f7a2a}.chip.lock{background:#f1e6dc;color:#9a7a60}.chip.on{background:#ffe08a;color:#7a4313}
+.item .buy{min-height:64px;min-width:150px;border-radius:20px;font-size:24px;font-weight:900;background:linear-gradient(#a8e38f,#6fc45c);color:#1f5a1a;box-shadow:0 4px #57a246}
 .item .buy:disabled{background:#eee;color:#999;box-shadow:0 4px #ccc}
-.item.owned{background:#f3fbef;border-color:#bfe3b0}
+.item .buy.wear{background:linear-gradient(#fff,#fff3e0);color:#9a5a35;box-shadow:0 4px #f0c39f;border:3px solid #f5cfb4}
+.item.owned{border-color:#cfeabf;box-shadow:0 6px 0 #d6eccb}.item.equipped{border-color:#f0a93c;background:#fffbea;box-shadow:0 6px 0 #f0c060}
+.item.locked{background:#faf5f0;border-style:dashed}.item.locked .ic{filter:grayscale(.7);opacity:.7}
+.shopGoal{margin:0}
 .albumGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;overflow:auto;padding:4px}.albumGrid img{width:100%;aspect-ratio:1;border-radius:24px;border:4px solid #fff;box-shadow:0 5px 12px #8a4b2a2e}
 .swatch{width:84px;height:84px;border-radius:20px;border:4px solid #fff;box-shadow:0 3px 8px #8a4b2a33}
 .item small{font-size:20px;color:#a0785a;font-weight:700}
@@ -58,13 +73,14 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 <canvas id="cv" aria-label="披萨厨房：揉面、压模具、涂酱、放配料、烤好端给客人"></canvas>
 <a id="back" class="card" href="../index.html">‹ 合集</a>
 <div id="hudR"><div id="coins" class="card pill" aria-label="金币">🪙 <b>0</b></div><button id="mute" class="round card" aria-label="静音">♪</button><button id="pauseBtn" class="round card" aria-label="暂停">Ⅱ</button></div>
-<div id="toast" hidden></div>
-<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.png" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><p id="homeDay">第 1 天</p><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn">🎨<span>自由厨房</span></button><button id="albumBtn" class="iconBtn">📷<span>我的菜单</span></button><button id="shopBtn" class="iconBtn">🛒<span>商店</span></button><button id="setBtn" class="iconBtn">⚙️<span>设置</span></button></div><p id="homeGoal"></p></div></div></section>
-<section id="shop" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="shopBack" class="ghost">‹ 返回</button><h2>商店</h2><div class="pill">🪙 <b id="shopCoins">0</b></div></div><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div></div></section>
+<div id="toast" hidden></div><button id="station" hidden>🍟 薯条</button>
+<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.png" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><p id="homeDay">第 1 天</p><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn">🎨<span>自由厨房</span></button><button id="albumBtn" class="iconBtn">📷<span>我的菜单</span></button><button id="shopBtn" class="iconBtn">🛒<span>商店</span></button><button id="setBtn" class="iconBtn">⚙️<span>设置</span></button></div><div id="homeGoal" class="goal"></div></div></div></section>
+<section id="shop" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="shopBack" class="ghost">‹ 返回</button><h2>商店</h2><div class="pill">🪙 <b id="shopCoins">0</b></div></div><div class="goal shopGoal" id="shopGoal"></div><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div></div></section>
 <section id="settings" class="screen" hidden><div class="panel"><h2>设置</h2><button id="busyT" class="toggle"><span>🍕 忙碌餐厅（多位客人）</span><b></b></button><button id="enT" class="toggle"><span>🔤 配料说英语</span><b></b></button><button id="voiceT" class="toggle"><span>🔊 声音设置</span><b style="background:#ffe08a;color:#7a4313">选</b></button><div class="btns"><button id="setClose" class="primary">好了</button></div></div></section>
 <section id="album" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="albumBack" class="ghost">‹ 返回</button><h2>我的菜单</h2><span style="min-width:120px"></span></div><p id="albumEmpty">还没有照片哦～去「自由厨房」做一份披萨吧！</p><div class="albumGrid" id="albumGrid"></div></div></section>
 <section id="pauseScreen" class="screen" hidden><div class="panel"><h2>休息一下</h2><p>披萨等你回来！</p><div class="btns"><button id="resume" class="primary">继续做</button><button id="quit" class="ghost">回店门口</button></div></div></section>
-<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.png" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="unlock" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
+<section id="celebrate" class="screen" hidden><div class="panel"><div class="bigEmo">🍕🍓🧀🥟 → 🍟</div><h2>通关啦！小小大厨师！</h2><p>四种披萨都做过啦，薯条店开张！<br>削皮、切条、下锅炸、抖抖油、撒点盐、挤蘸酱，端给客人吧！</p><div id="celebrateGoal" class="goal"></div><div class="btns"><button id="celebrateGo" class="primary big">去炸薯条 🍟</button></div></div></section>
+<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.png" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="goal" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
 <script src="../shared/avatar.js"></script><script src="../shared/voice.js"></script><script src="../shared/rewards.js"></script>
 <script>
 (()=>{'use strict';
@@ -85,40 +101,52 @@ const ING_IDS=Object.keys(INGS);
 const SAVORY=ING_IDS.filter(id=>!INGS[id].fruit),FRUITS=['strawberry','blueberry','pineapple'];
 const MOLDS={circle:{name:'圆形',price:0,day:1},heart:{name:'爱心',price:20,day:2},star:{name:'星星',price:30,day:3},bear:{name:'小熊',price:40,day:4},fish:{name:'小鱼',price:50,day:5},dino:{name:'恐龙',price:80,day:7}};
 const MOLD_IDS=Object.keys(MOLDS);
-const SAUCES={tomato:{name:'番茄酱',color:'#d9382c',price:0,day:1},cheese:{name:'芝士酱',color:'#f6dc84',price:30,day:3},pumpkin:{name:'南瓜酱',color:'#f39a2b',price:50,day:5}};
+const SAUCES={tomato:{name:'番茄酱',color:'#d9302a',price:0,day:1},cheese:{name:'芝士酱',color:'#f8d24e',price:30,day:3},pumpkin:{name:'南瓜酱',color:'#f28c28',price:50,day:5}};
 const SAUCE_IDS=Object.keys(SAUCES);
 // 新产品：水果甜披萨（只放水果、卖得贵）、卷边披萨（饼边卷芝士）、披萨饺（对折起来）。
 const PRODUCTS={fruit:{name:'水果甜披萨',price:60,day:5,emo:'🍓'},crust:{name:'卷边披萨',price:90,day:8,emo:'🧀'},fold:{name:'披萨饺',price:120,day:12,emo:'🥟'}};
 const STYLE_IDS=['crust','fold'];
 // 装扮：柜台桌布，纯外观。
 const CLOTHS={plain:{name:'原木柜台',price:0,top:'#d99a62',bot:'#b8743f'},pink:{name:'粉格子桌布',price:15,top:'#f7a8c0',bot:'#e0789a'},blue:{name:'蓝格子桌布',price:15,top:'#8cc8f0',bot:'#5a9fd0'},star:{name:'星星桌布',price:25,top:'#ffd56e',bot:'#f0a93c'}};
-// 商店货架：食材包（补库存）、模具、新配料、设备、新产品、装扮。每样都有「第几天开放 + 金币」两道门槛，提前可见。
+// 商店：全部东西一开始就有，不再按天数 / 金币上锁。金币只用来补食材包；装扮随便换；「我的厨房」页只展示已拥有。
 const SHOP=[
-  ...ING_IDS.map(id=>({id:'pack_'+id,cat:'food',kind:'pack',ing:id,price:5,day:1,name:INGS[id].name+'包 ×10'})),
-  ...MOLD_IDS.filter(id=>MOLDS[id].price).map(id=>({id:'mold_'+id,cat:'mold',kind:'mold',mold:id,price:MOLDS[id].price,day:MOLDS[id].day,name:MOLDS[id].name+'模具'})),
-  ...ING_IDS.filter(id=>INGS[id].price).map(id=>({id:'ing_'+id,cat:'ing',kind:'ing',ing:id,price:INGS[id].price,day:INGS[id].day,name:INGS[id].name})),
-  ...SAUCE_IDS.filter(id=>SAUCES[id].price).map(id=>({id:'sauce_'+id,cat:'ing',kind:'sauce',sauce:id,price:SAUCES[id].price,day:SAUCES[id].day,name:SAUCES[id].name})),
-  ...Object.keys(PRODUCTS).map(id=>({id:'prod_'+id,cat:'new',kind:'product',product:id,price:PRODUCTS[id].price,day:PRODUCTS[id].day,name:PRODUCTS[id].name})),
-  {id:'oven2',cat:'gear',kind:'oven',price:40,day:4,name:'第 2 个烤箱'},
-  {id:'fast',cat:'gear',kind:'fast',price:100,day:6,name:'快速烤箱'},
-  ...Object.keys(CLOTHS).filter(id=>CLOTHS[id].price).map(id=>({id:'cloth_'+id,cat:'deco',kind:'cloth',cloth:id,price:CLOTHS[id].price,day:1,name:CLOTHS[id].name}))
+  ...ING_IDS.map(id=>({id:'pack_'+id,cat:'food',kind:'pack',ing:id,price:5,name:INGS[id].name+'包 ×10'})),
+  ...Object.keys(CLOTHS).map(id=>({id:'cloth_'+id,cat:'deco',kind:'cloth',cloth:id,price:0,name:CLOTHS[id].name})),
+  ...MOLD_IDS.map(id=>({id:'mold_'+id,cat:'kitchen',kind:'mold',mold:id,price:0,name:MOLDS[id].name+'模具'})),
+  ...SAUCE_IDS.map(id=>({id:'sauce_'+id,cat:'kitchen',kind:'sauce',sauce:id,price:0,name:SAUCES[id].name})),
+  ...Object.keys(PRODUCTS).map(id=>({id:'prod_'+id,cat:'kitchen',kind:'product',product:id,price:0,name:PRODUCTS[id].name})),
+  {id:'oven2',cat:'kitchen',kind:'oven',price:0,name:'两个烤箱'},
+  {id:'fast',cat:'kitchen',kind:'fast',price:0,name:'快速烤箱'},
+  {id:'fries',cat:'kitchen',kind:'fries',price:0,name:'炸薯条'}
 ];
 const KNEAD_NEED=6,SAUCE_DONE=.7,GRID=24;
+// 通关目标：四种披萨各成功卖出 1 份 → 解锁炸薯条。
+const GOAL_KINDS=['normal','fruit','crust','fold'];
+const GOAL_INFO={normal:{name:'普通披萨',emo:'🍕'},fruit:{name:'水果甜披萨',emo:'🍓'},crust:{name:'卷边披萨',emo:'🧀'},fold:{name:'披萨饺',emo:'🥟'}};
+// 订单或做好的披萨属于哪一种（披萨饺 > 卷边 > 水果 > 普通）。
+const productKind=o=>o.style==='fold'?'fold':o.style==='crust'?'crust':o.product==='fruit'?'fruit':'normal';
 
-function newSave(){return{v:2,day:1,coins:0,stock:{tomato:10,mushroom:10},ings:['tomato','mushroom'],molds:['circle'],sauces:['tomato'],products:[],cloths:['plain'],cloth:'plain',ovens:1,fast:false,busyOff:false,english:true,muted:false,totalStars:0,sold:0}}
+function newSave(){return{v:3,day:1,coins:0,stock:Object.fromEntries(ING_IDS.map(id=>[id,10])),ings:[...ING_IDS],molds:[...MOLD_IDS],sauces:[...SAUCE_IDS],products:Object.keys(PRODUCTS),cloths:Object.keys(CLOTHS),cloth:'plain',ovens:2,fast:true,busyOff:false,english:true,muted:false,totalStars:0,sold:0,made:[],fries:false,friesSold:0}}
 const nat=(v,d=0)=>Number.isSafeInteger(v)&&v>=0?v:d;
-// 读档容错：未知字段丢掉，缺的补默认，数组只留认识的 id，且基础物品一定在。
+// 读档容错：未知字段丢掉，缺的补默认。老存档自动升级成「全部解锁」，只保留金币、天数、库存、装扮、通关进度等。
 function loadSave(raw){
   const s=newSave();if(!raw||typeof raw!=='object'||Array.isArray(raw))return s;
-  s.day=Math.max(1,nat(raw.day,1));s.coins=nat(raw.coins);s.totalStars=nat(raw.totalStars);s.sold=nat(raw.sold);
-  const pick=(arr,known,base)=>[...new Set([...base,...(Array.isArray(arr)?arr.filter(x=>known.includes(x)):[])])];
-  s.ings=pick(raw.ings,ING_IDS,['tomato','mushroom']);s.molds=pick(raw.molds,MOLD_IDS,['circle']);s.sauces=pick(raw.sauces,SAUCE_IDS,['tomato']);
-  s.products=pick(raw.products,Object.keys(PRODUCTS),[]);s.cloths=pick(raw.cloths,Object.keys(CLOTHS),['plain']);s.cloth=s.cloths.includes(raw.cloth)?raw.cloth:'plain';
-  if(raw.stock&&typeof raw.stock==='object')for(const id of s.ings)s.stock[id]=nat(raw.stock[id],s.stock[id]||0);
-  s.ovens=raw.ovens===2?2:1;for(const k of['fast','busyOff','muted'])s[k]=raw[k]===true;
+  s.day=Math.max(1,nat(raw.day,1));s.coins=nat(raw.coins);s.totalStars=nat(raw.totalStars);s.sold=nat(raw.sold);s.friesSold=nat(raw.friesSold);
+  s.cloth=s.cloths.includes(raw.cloth)?raw.cloth:'plain';
+  if(raw.stock&&typeof raw.stock==='object')for(const id of s.ings)s.stock[id]=nat(raw.stock[id],s.stock[id]);
+  for(const k of['busyOff','muted'])s[k]=raw[k]===true;
+  s.made=GOAL_KINDS.filter(k=>Array.isArray(raw.made)&&raw.made.includes(k));
+  s.fries=raw.fries===true||s.made.length===GOAL_KINDS.length;
   // 配料说英语默认开（老存档没有这个开关时也算开）。
   s.english=raw.english!==false;
   return s;
+}
+// 通关进度：done 已做过的种类，left 还差的，all 是否全部完成。
+function goalProgress(save){const done=GOAL_KINDS.filter(k=>save.made.includes(k));return{done,left:GOAL_KINDS.filter(k=>!done.includes(k)),all:done.length===GOAL_KINDS.length}}
+// 卖出一份披萨后记进度；这一下刚好凑齐四种就返回 true（同时解锁薯条）。
+function recordServe(save,kind){
+  if(!GOAL_KINDS.includes(kind)||save.made.includes(kind))return false;
+  save.made.push(kind);if(save.made.length===GOAL_KINDS.length&&!save.fries){save.fries=true;return true}return false;
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
 // 一天几位客人、柜台同时几位、烤多久。
@@ -132,21 +160,26 @@ const bakeState=p=>p<.6?'raw':p<.9?'good':'burnt';
 const freeStock=(save,reserved={})=>Object.fromEntries(save.ings.map(id=>[id,Math.max(0,(save.stock[id]||0)-(reserved[id]||0))]));
 // 订单：只点库存够的配料；种类和数量随天数增加（顺带练数数），第 4 天起可能要求形状。
 // 买了新产品后：约 3 成订单是水果甜披萨（只点水果），卷边 / 披萨饺各有机会出现。
-function genOrder(rng,save,reserved={}){
+// 还没做过的披萨种类优先出现（6 成），帮孩子朝「四种都做过」的目标走；解锁薯条后约 2 成只点薯条、2 成披萨 + 薯条。
+function genOrder(rng,save,reserved={},opts={}){
   const day=save.day,free=freeStock(save,reserved),has=id=>save.ings.includes(id)&&free[id]>0;
+  if(save.fries&&!opts.noFries){const r=rng();if(r<.2)return{shape:null,items:[],product:null,style:null,fries:true,noPizza:true,dip:pickDip(rng)}}
   const fruitAvail=FRUITS.filter(has),savoryAvail=SAVORY.filter(has);
-  const products=save.products||[];
+  const products=save.products||[],left=GOAL_KINDS.filter(k=>!(save.made||[]).includes(k)&&(k==='normal'||products.includes(k)));
+  const pool0=['normal',...STYLE_IDS.filter(s=>products.includes(s)),...(products.includes('fruit')?['fruit']:[])];
+  let kind=left.length&&rng()<.6?left[Math.floor(rng()*left.length)]:pool0[Math.floor(rng()*pool0.length)];
+  if(kind==='fruit'&&!fruitAvail.length)kind='normal';
   let product=null,avail=savoryAvail;
-  if(products.includes('fruit')&&fruitAvail.length&&(rng()<.3||!savoryAvail.length)){product='fruit';avail=fruitAvail}
+  if(kind==='fruit'||!savoryAvail.length&&products.includes('fruit')&&fruitAvail.length){product='fruit';avail=fruitAvail}
   if(!avail.length)return null;
   const want=day<=2?1:day<=5?(rng()<.5?1:2):1+Math.floor(rng()*3);
   const kinds=Math.min(avail.length,want),maxN=day<=1?2:day<=3?3:day<=6?4:5;
   const pool=[...avail],items=[];
   for(let i=0;i<kinds;i++){const id=pool.splice(Math.floor(rng()*pool.length),1)[0];items.push({id,n:Math.min(free[id],1+Math.floor(rng()*maxN))})}
   const shape=day>=4&&save.molds.length>1&&rng()<.5?save.molds[Math.floor(rng()*save.molds.length)]:null;
-  const styles=STYLE_IDS.filter(s=>products.includes(s));
-  const style=styles.length&&rng()<.35?styles[Math.floor(rng()*styles.length)]:null;
-  return{shape,items,product,style};
+  const style=kind==='crust'||kind==='fold'?kind:null;
+  const fries=!!(save.fries&&!opts.noFries&&rng()<.3);
+  return{shape,items,product,style,fries,noPizza:false,dip:fries?pickDip(rng):null};
 }
 // 断货保护：一个配料都没有时送一包番茄。
 function rescueStock(save,reserved={}){const free=freeStock(save,reserved);if(save.ings.some(id=>free[id]>0))return false;save.stock.tomato=(save.stock.tomato||0)+10;return true}
@@ -180,33 +213,30 @@ function owns(save,item){
   if(item.kind==='fast')return save.fast;
   if(item.kind==='product')return save.products.includes(item.product);
   if(item.kind==='cloth')return save.cloths.includes(item.cloth);
+  if(item.kind==='fries')return save.fries;
   return false;
 }
-// 能不能买：owned 已拥有 / locked 还没有这种配料 / day 天数不够 / coins 钱不够 / ok。
+// 能不能买：只有食材包要花金币。owned 已拥有 / goal 薯条还没通关 / coins 钱不够 / ok。没有天数门槛。
 function canBuy(save,item){
-  if(owns(save,item))return'owned';
-  if(item.kind==='pack'&&!save.ings.includes(item.ing))return'locked';
-  if(save.day<item.day)return'day';
+  if(item.kind==='fries')return save.fries?'owned':'goal';
+  if(item.kind!=='pack')return'owned';
   if(save.coins<item.price)return'coins';
   return'ok';
 }
 function buy(save,item){
   if(canBuy(save,item)!=='ok')return null;
-  const s=clone(save);s.coins-=item.price;
-  if(item.kind==='pack')s.stock[item.ing]=(s.stock[item.ing]||0)+10;
-  else if(item.kind==='mold')s.molds.push(item.mold);
-  else if(item.kind==='ing'){s.ings.push(item.ing);s.stock[item.ing]=(s.stock[item.ing]||0)+10}
-  else if(item.kind==='sauce')s.sauces.push(item.sauce);
-  else if(item.kind==='oven')s.ovens=2;
-  else if(item.kind==='fast')s.fast=true;
-  else if(item.kind==='product'){s.products.push(item.product);
-    // 水果甜披萨附送草莓、蓝莓各 10 个。
-    if(item.product==='fruit')for(const id of['strawberry','blueberry'])if(!s.ings.includes(id)){s.ings.push(id);s.stock[id]=(s.stock[id]||0)+10}}
-  else if(item.kind==='cloth'){s.cloths.push(item.cloth);s.cloth=item.cloth}
+  const s=clone(save);s.coins-=item.price;s.stock[item.ing]=(s.stock[item.ing]||0)+10;
   return s;
 }
-// 下一个可解锁目标（首页、结算页进度条用）：先按开放天数，再按价格；装扮不算目标。
-function nextUnlock(save){return SHOP.filter(it=>it.kind!=='pack'&&it.kind!=='cloth'&&!owns(save,it)).sort((a,b)=>a.day-b.day||a.price-b.price)[0]||null}
+// 薯条：切 5 刀；油炸计时 0–45% 还白、45–85% 金黄、之后浅褐色封顶（不会炸焦）。
+const FRY_PEELS=4,FRY_CUTS=5,FRY_SHAKES=3,FRY_SALTS=3;
+// 蘸酱：番茄酱 / 芝士酱。点了薯条的客人一半会点名要某一种（另一半随便）。
+const DIPS={ketchup:{name:'番茄酱',color:'#d8322a',hi:'#ff6a55'},cheese:{name:'芝士酱',color:'#f2b318',hi:'#ffe07a'}};
+const DIP_IDS=Object.keys(DIPS);
+function pickDip(rng){return rng()<.5?DIP_IDS[Math.floor(rng()*DIP_IDS.length)%DIP_IDS.length]:null}
+const friesState=p=>p<.45?'raw':p<.85?'golden':'brown';
+// 一份薯条 4 金币 + 金黄 1 + 撒了盐 1 + 蘸酱正好是客人点名的 1；星星 1~3（蘸酱只加金币）。
+function friesPayout(f,want=null){const g=f.fried==='golden'?1:0,s=f.salt>0?1:0,d=want&&f.dip===want?1:0;return{coins:4+g+s+d,base:4,tip:g+s+d,stars:1+g+s,dipOk:!!d}}
 
 // ----- 形状：单位坐标 -1..1 的多边形组；画图和「点在不在里面」共用一份 -----
 const ring=(cx,cy,r,n=48)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
@@ -240,13 +270,15 @@ function kneadMove(k,x,w){
   return k;
 }
 function rngFrom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const API={INGS,ING_IDS,MOLD_IDS,SAVORY,FRUITS,PRODUCTS,STYLE_IDS,CLOTHS,MOLDS,SAUCES,SHOP,KNEAD_NEED,newSave,loadSave,customersFor,isBusy,seatsFor,bakeTime,bakeState,freeStock,genOrder,rescueStock,countTops,matchOrder,heartTip,payout,dayFlowers,owns,canBuy,buy,nextUnlock,SHAPES,inside,shapeMask,paintAt,coverage,newKnead,kneadDown,kneadMove,rngFrom};
+const API={INGS,ING_IDS,MOLD_IDS,SAVORY,FRUITS,PRODUCTS,STYLE_IDS,CLOTHS,MOLDS,SAUCES,SHOP,KNEAD_NEED,newSave,loadSave,customersFor,isBusy,seatsFor,bakeTime,bakeState,freeStock,genOrder,rescueStock,countTops,matchOrder,heartTip,payout,dayFlowers,owns,canBuy,buy,GOAL_KINDS,GOAL_INFO,productKind,goalProgress,recordServe,FRY_CUTS,FRY_SHAKES,FRY_SALTS,friesState,friesPayout,FRY_PEELS,DIPS,DIP_IDS,pickDip,SHAPES,inside,shapeMask,paintAt,coverage,newKnead,kneadDown,kneadMove,rngFrom};
 globalThis.__test=API;if(typeof document==='undefined')return;
 
 // ===== 存档 =====
 const qa=new URLSearchParams(location.search).has('qa'),saveKey=qa?'pizzaShopQASave':'pizzaShopSave';
 let save;try{save=loadSave(JSON.parse(localStorage.getItem(saveKey)))}catch(_){save=newSave()}
 const persist=()=>{try{localStorage.setItem(saveKey,JSON.stringify(save))}catch(_){}};
+// ?qa&complete：直接当作四种披萨都卖过，薯条站已解锁（测试用）。
+if(qa&&new URLSearchParams(location.search).has('complete')){save.made=[...GOAL_KINDS];save.fries=true;persist()}
 
 // ===== 声音：WebAudio 合成音效 + 语音包（缺文件静默） =====
 let ac=null;
@@ -260,7 +292,11 @@ const sfx={
   coin:()=>{tone(988,.1,'square',.06);tone(1319,.18,'square',.06,.08)},  // 叮当
   no:()=>{tone(300,.12,'triangle',.1);tone(240,.16,'triangle',.1,.12)},
   win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.11)),
-  click:()=>tone(660,.06,'sine',.1)
+  click:()=>tone(660,.06,'sine',.1),
+  chop:()=>{tone(900,.05,'square',.05,0,.4);tone(140,.1,'sine',.16,.01,.6)},   // 咔嚓
+  sizzle:()=>{for(let i=0;i<5;i++)tone(1800+Math.random()*1600,.05,'sawtooth',.015,i*.04,.7)},// 滋滋
+  shake:()=>tone(420+Math.random()*80,.08,'triangle',.08,0,1.3),
+  salt:()=>{for(let i=0;i<3;i++)tone(2400+Math.random()*900,.03,'square',.02,i*.03)}
 };
 let voiceEl;function voice(id){if(save.muted||!window.KidVoice)return;try{voiceEl=voiceEl||new Audio();voiceEl.pause();voiceEl.src=KidVoice.url(id);voiceEl.play().catch(()=>{})}catch(_){}}
 
@@ -272,7 +308,10 @@ const ANIMALS=['bear','rabbit','pig','giraffe'];
 loadImg('chef','assets/kid_chef.png');
 ANIMALS.forEach(a=>loadImg(a,'assets/customer_'+a+'.png'));
 // 只有前 6 种配料有生图；草莓、蓝莓用矢量画。
-ING_IDS.filter(id=>!INGS[id].fruit).forEach(id=>loadImg(id,'assets/ing_'+id+'.png',ING_SPR));
+// 水果的图也试着加载（没有就用矢量画）；蘸酱瓶同理。
+ING_IDS.forEach(id=>loadImg(id,'assets/ing_'+id+'.png',ING_SPR));
+['ketchup','cheese'].forEach(id=>loadImg('dip_'+id,'assets/dip_'+id+'.png'));
+['normal','fruit','crust','fold'].forEach(id=>loadImg('prod_'+id,'assets/prod_'+id+'.png'));
 
 // ===== DOM / 画布 =====
 const $=s=>document.querySelector(s);
@@ -303,6 +342,8 @@ function layout(){
   // 配料盒格子。
   const N=ING_IDS.length,t=L.tray,cols=L.trayCols,rows=Math.ceil(N/cols),g=10,bw=(t.w-g*(cols+1))/cols,bh=(t.h-g*(rows+1))/rows;
   L.boxes=Array.from({length:N},(_,i)=>rect(t.x+g+(i%cols)*(bw+g),t.y+g+Math.floor(i/cols)*(bh+g),bw,bh));
+  // 披萨 / 薯条 切换按钮：案板右上角。
+  const sb=$('#station');if(sb){sb.style.left=(b.x+b.w-sb.offsetWidth-6)+'px';sb.style.top=(b.y+6)+'px'}
   dirty=true;
 }
 // 柜台座位：按当前同时在店的客人数平分；只有 1 位时居中。
@@ -316,8 +357,8 @@ function toolCells(n,colsLand){
   const r=L.left,cols=L.land?colsLand:1,rows=Math.ceil(n/cols),g=10,w=(r.w-g*(cols+1))/cols,h=Math.min(w*1.05,(r.h-g*(rows+1))/rows);
   return Array.from({length:n},(_,i)=>rect(r.x+g+(i%cols)*(w+g),r.y+g+Math.floor(i/cols)*(h+g),w,h));
 }
-// 横屏模具全摆出来（没买的带锁）；竖屏格子窄，只摆已有的。
-const moldList=()=>L.land?MOLD_IDS:MOLD_IDS.filter(id=>save.molds.includes(id));
+// 模具全部都有，全摆出来。
+const moldList=()=>MOLD_IDS;
 const moldCells=()=>toolCells(moldList().length,2);
 // 摆料时的卷边 / 对折按钮（买了对应新产品才出现）。
 const styleList=()=>STYLE_IDS.filter(id=>save.products.includes(id));
@@ -325,14 +366,23 @@ const styleCells=()=>toolCells(styleList().length,1);
 const sauceCells=()=>toolCells(SAUCE_IDS.length,1);
 
 // ===== 游戏状态 =====
-const G={free:false,playing:false,paused:false,busy:false,seatN:1,seats:[],queue:0,spawnT:0,board:null,ovens:[null,null],pass:[],served:0,stars:0,earned:0,total:0,t:0,idle:0,said:{},rng:Math.random};
+const G={free:false,playing:false,paused:false,busy:false,seatN:1,seats:[],queue:0,spawnT:0,board:null,ovens:[null,null],pass:[],served:0,stars:0,earned:0,total:0,t:0,idle:0,said:{},rng:Math.random,station:'pizza',fry:null,stampAnim:null};
+// 薯条站状态：peel 削皮 → cut 切 → basket 下锅 → fry 炸 → shake 抖油 → salt 撒盐 → dip 选蘸酱 → pack 装筒 →（出餐台满时）ready 等着端。
+const newFry=()=>({phase:'peel',peel:0,dip:null,cuts:0,p:0,shakes:0,salt:0,fried:null,knead:newKnead(),t:0,dinged:false,item:null});
+const FRY_TIME=6;
+const isFries=x=>!!x&&x.kind==='fries';
+// 客人还缺披萨 / 还缺薯条。
+const needP=c=>c&&c.state==='wait'&&!c.order.noPizza&&!c.gotPizza;
+const needF=c=>c&&c.state==='wait'&&c.order.fries&&!c.gotFries;
+function setStation(s){if(G.station===s)return;G.station=s;G.idle=0;drag=null;sfx.click();updateHud();
+  if(s==='fries'&&G.fry&&G.fry.phase==='peel'&&!G.said.peel){G.said.peel=1;toast('先给土豆削削皮，手指划一划！')}}
 let drag=null,particles=[],floats=[],lastT=performance.now(),shakeT=0,spoonAt=null,activeId=null;
 const PASS_CAP=2;
 
 function startDay(){
   hideScreens();sfx.click();G.free=false;
   G.busy=isBusy(save);G.seatN=seatsFor(save.day,G.busy);G.seats=[];G.queue=customersFor(save.day);G.total=G.queue;
-  G.spawnT=.8;G.board=null;G.ovens=[null,null];G.pass=[];G.served=0;G.stars=0;G.earned=0;G.t=0;G.idle=0;G.said={};
+  G.spawnT=.8;G.board=null;G.ovens=[null,null];G.pass=[];G.station='pizza';G.fry=newFry();G.stampAnim=null;G.served=0;G.stars=0;G.earned=0;G.t=0;G.idle=0;G.said={};
   G.rng=qa?rngFrom(save.day*131+7):Math.random;G.playing=true;G.paused=false;drag=null;activeId=null;particles=[];floats=[];
   if(save.day===4&&G.busy)toast('今天客人变多啦！烤披萨的时候可以做下一份');
   else toast(`第 ${save.day} 天，开店啦！`);
@@ -343,13 +393,18 @@ function startFree(){
   startDay();G.free=true;G.busy=false;G.seatN=1;G.queue=0;G.total=Infinity;$('#toast').hidden=true;voice('zh_free');
 }
 // 披萨（案板上的、烤箱里的、出餐台上的都是同一种对象）。
-function newPizza(){return{phase:'knead',knead:newKnead(),shape:null,sauce:save.sauces[0],grid:new Uint8Array(GRID*GRID),mask:null,cov:0,sauceCv:null,toppings:[],style:null,bake:null,phaseT:0,wob:Math.random()*6}}
+function newPizza(){return{phase:'knead',knead:newKnead(),shape:null,sauce:save.sauces[0],grid:new Uint8Array(GRID*GRID),mask:null,cov:0,sauceCv:null,sauceVer:0,toppings:[],style:null,bake:null,phaseT:0,wob:Math.random()*6}}
 const waiting=()=>G.seats.filter(c=>c&&c.state==='wait');
 // 「没人管」的客人：按座位顺序，扣掉烤箱/出餐台里已经对得上的披萨。第一个就是案板正在做的目标。
 function uncovered(){
-  const list=waiting();const ready=[...G.ovens.filter(Boolean).map(o=>o.pizza),...G.pass];
+  const list=G.seats.filter(needP);const ready=[...G.ovens.filter(Boolean).map(o=>o.pizza),...G.pass.filter(x=>!isFries(x))];
   for(const pz of ready){const i=list.findIndex(c=>matchOrder(c.order,pz).ok);if(i>=0)list.splice(i,1)}
   return list;
+}
+// 还没人管的薯条订单：扣掉出餐台上的薯条和锅里正在做的那份。
+function friesUncovered(){
+  const list=G.seats.filter(needF);let n=G.pass.filter(isFries).length+(G.fry&&(G.fry.peel>0||G.fry.phase!=='peel')?1:0);
+  return list.slice(Math.min(list.length,n));
 }
 const targetCustomer=()=>uncovered()[0]||null;
 function reserved(){const r={};for(const c of waiting())for(const it of c.order.items)r[it.id]=(r[it.id]||0)+it.n;return r}
@@ -357,9 +412,9 @@ function spawnCustomer(){
   let slot=-1;for(let i=0;i<G.seatN;i++)if(!G.seats[i]){slot=i;break}
   if(slot<0)return;
   if(rescueStock(save,reserved())){persist();toast('送你一包小番茄！')}
-  const order=genOrder(G.rng,save,reserved())||{shape:null,items:[{id:'tomato',n:1}]};
+  const order=genOrder(G.rng,save,reserved())||{shape:null,items:[{id:'tomato',n:1}],product:null,style:null,fries:false,noPizza:false};
   const used=G.seats.filter(Boolean).map(c=>c.animal),free=ANIMALS.filter(a=>!used.includes(a));
-  G.seats[slot]={animal:free[Math.floor(G.rng()*free.length)]||'bear',order,hearts:1,state:'wait',t:0,shake:0};G.queue--;sfx.pop();
+  G.seats[slot]={animal:free[Math.floor(G.rng()*free.length)]||'bear',order,hearts:1,state:'wait',t:0,shake:0,gotPizza:false,gotFries:false};G.queue--;sfx.pop();
 }
 
 // ===== 每帧逻辑 =====
@@ -368,14 +423,21 @@ function update(dt){
   G.t+=dt;G.idle+=dt;
   // 客人进门。
   const present=G.seats.filter(Boolean).length;
-  if(G.queue>0&&present<G.seatN){G.spawnT-=dt;if(G.spawnT<=0){spawnCustomer();G.spawnT=G.busy?2.5:1.2}}
+  if(G.queue>0&&present<G.seatN){G.spawnT-=dt;if(G.spawnT<=0){spawnCustomer();G.spawnT=G.busy?2.5:.7}}
   // 客人：等待（忙碌模式爱心慢慢少，从不离开）、吃、离开。
   G.seats.forEach((c,i)=>{if(!c)return;c.t+=dt;c.shake=Math.max(0,c.shake-dt);
     if(c.state==='wait'&&G.busy)c.hearts=Math.max(0,c.hearts-dt/75);
     if(c.state==='eat'&&c.t>1.6){c.state='leave';c.t=0}
     if(c.state==='leave'&&c.t>.6)G.seats[i]=null});
   // 案板空着、又有客人还没人管：放一个新面团。
-  if(!G.board&&(G.free||uncovered().length)){G.board=newPizza();G.idle=0;if(!G.said.knead){G.said.knead=1;voice('zh_knead')}}
+  if(!G.board&&(G.free||uncovered().length)){G.board=newPizza();G.idle=0;if(!G.said.knead&&G.station==='pizza'){G.said.knead=1;voice('zh_knead')}}
+  // 薯条 / 披萨 自动切换：这边没活、那边有人等，就自动切过去（孩子也可以随时点右上角按钮切）。
+  if(save.fries&&!G.free&&!drag){const f=G.fry,fryIdle=f.phase==='peel'&&f.peel===0;
+    if(G.station==='pizza'&&!G.board&&friesUncovered().length)setStation('fries');
+    else if(G.station==='fries'&&fryIdle&&!friesUncovered().length&&G.board)setStation('pizza')}
+  // 压模动画：模具飞到面团上，0.4 秒后「咚」。
+  if(G.stampAnim){G.stampAnim.t+=dt;if(G.stampAnim.t>=.4){const a=G.stampAnim;G.stampAnim=null;if(G.board&&G.board.phase==='mold')stampMold(G.board,a.id)}}
+  updateFry(dt);
   if(G.board){const b=G.board;b.phaseT+=dt;
     // 涂酱 30 秒还没涂完：小勺子来帮忙。
     if(b.phase==='sauce'&&b.phaseT>30){if(!b.helping){b.helping=true;toast('我来帮你涂一涂！');voice('zh_help')}
@@ -386,6 +448,7 @@ function update(dt){
     if(!G.busy&&p>=.75&&G.pass.length<PASS_CAP)takeOut(i,true)});
   // 自由厨房：出餐台上的作品拍完照 3 秒后收走。
   if(G.free)G.pass=G.pass.filter(pz=>(pz.shownT=(pz.shownT||0)+dt)<3);
+  updateStationBtn();
   // 全部客人送完：打烊。
   if(G.queue===0&&G.seats.every(c=>!c)&&G.served>=G.total)closeDay();
 }
@@ -399,24 +462,26 @@ function stampMold(b,shape){
   const t=targetCustomer();if(t&&t.order.shape&&t.order.shape!==shape)toast('客人想要'+MOLDS[t.order.shape].name+'的，也没关系～');
   setTimeout(()=>voice('zh_sauce'),500);G.idle=0;
 }
-function ensureSauceCv(b){if(!b.sauceCv){b.sauceCv=document.createElement('canvas');b.sauceCv.width=b.sauceCv.height=200}return b.sauceCv}
-// 涂酱：离屏画布上画酱料圆点（画到主画布时按饼形裁剪），同时在格点上记覆盖率。
+// 涂酱：离屏「遮罩」画布（256²，对应单位坐标 -1..1）上叠柔边圆点；真正的颜色、光泽在 sauceLayer 里按饼形合成。
+const SAUCE_M=256;
+function ensureSauceCv(b){if(!b.sauceCv){b.sauceCv=document.createElement('canvas');b.sauceCv.width=b.sauceCv.height=SAUCE_M}return b.sauceCv}
+function softDab(x,px,py,r){const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(.55,'#fffffff0');g.addColorStop(1,'#fff0');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 function paintSauce(b,ux,uy){
-  const c=ensureSauceCv(b),x=c.getContext('2d');x.fillStyle=SAUCES[b.sauce].color;
-  x.globalAlpha=.92;x.beginPath();x.arc((ux+1)*100,(uy+1)*100,22+Math.random()*6,0,7);x.fill();x.globalAlpha=1;
+  const c=ensureSauceCv(b),x=c.getContext('2d'),k=SAUCE_M/2;
+  softDab(x,(ux+1)*k,(uy+1)*k,k*(.27+Math.random()*.06));
+  // 旁边甩一两个小酱点，边缘更自然。
+  if(Math.random()<.5){const a=Math.random()*6.28,d=k*(.2+Math.random()*.1);softDab(x,(ux+1)*k+Math.cos(a)*d,(uy+1)*k+Math.sin(a)*d,k*(.06+Math.random()*.06))}
+  b.sauceVer++;
   paintAt(b.grid,GRID,ux,uy,.2);b.cov=coverage(b.grid,b.mask);
   if(b.cov>=SAUCE_DONE)sauceDone(b);
 }
 function sauceDone(b){
-  const c=ensureSauceCv(b),x=c.getContext('2d');x.fillStyle=SAUCES[b.sauce].color;x.fillRect(0,0,200,200);
+  const c=ensureSauceCv(b),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,SAUCE_M,SAUCE_M);b.sauceVer++;
   b.cov=1;b.phase='top';b.phaseT=0;b.helping=false;sfx.win();burst(L.cx,L.cy,SAUCES[b.sauce].color,20);voice('zh_top');G.idle=0;
 }
-function setSauce(b,id){
-  b.sauce=id;sfx.click();if(!b.sauceCv)return;
-  const x=b.sauceCv.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle=SAUCES[id].color;x.fillRect(0,0,200,200);x.globalCompositeOperation='source-over';
-}
+function setSauce(b,id){b.sauce=id;b.sauceVer++;sfx.click();burst(L.cx,L.cy,SAUCES[id].color,10)}
 function addTopping(b,id,ux,uy){
-  b.toppings.push({id,x:ux,y:uy,rot:Math.random()*6.28});if(!G.free){save.stock[id]=Math.max(0,(save.stock[id]||0)-1);persist()}
+  b.toppings.push({id,x:ux,y:uy,rot:Math.random()*6.28,born:performance.now()});if(!G.free){save.stock[id]=Math.max(0,(save.stock[id]||0)-1);persist()}
   sfx.pop();const n=b.toppings.filter(t=>t.id===id).length;
   voice(save.english?'en_'+Math.min(10,n):'zh_num_'+Math.min(10,n));
   floats.push({t:String(n),x:L.cx+ux*L.R,y:L.cy+uy*L.R-L.R*.18,c:INGS[id].color,size:Math.max(30,L.R*.2),life:.9});
@@ -439,20 +504,76 @@ function takeOut(i,auto){
   return true;
 }
 // 上菜：对得上就收下付钱；对不上摇头，披萨留在原处。
+// 披萨 + 薯条的客人：两样都拿到才开吃；每样单独付钱。
 function serve(pz,seat){
   const c=G.seats[seat];if(!c||c.state!=='wait')return false;
-  if(!pz.bake){const o=G.ovens.find(o=>o&&o.pizza===pz);pz.bake=o?bakeState(o.t/o.dur):'good'}
-  if(!matchOrder(c.order,pz).ok){c.shake=.6;sfx.no();voice('zh_wrong');toast('这不是我点的哦');return false}
-  const pay=payout(c.order,pz,G.busy?c.hearts:1);
-  c.state='eat';c.t=0;c.ate=pz;save.coins+=pay.coins;save.sold++;save.totalStars+=pay.stars;persist();
-  G.served++;G.stars+=pay.stars;G.earned+=pay.coins;
+  let pay,newly=false,kind=null;
+  if(isFries(pz)){
+    if(!needF(c)){c.shake=.6;sfx.no();toast(c.order.fries?'薯条已经有啦':'我没点薯条哦');return false}
+    pay=friesPayout(pz,c.order.dip);c.gotFries=true;save.friesSold++;if(pay.dipOk)toast('就是这个酱！多给 1 金币');
+  }else{
+    if(!needP(c)){c.shake=.6;sfx.no();toast(c.order.noPizza?'我只要薯条哦':'披萨已经有啦');return false}
+    if(!pz.bake){const o=G.ovens.find(o=>o&&o.pizza===pz);pz.bake=o?bakeState(o.t/o.dur):'good'}
+    if(!matchOrder(c.order,pz).ok){c.shake=.6;sfx.no();voice('zh_wrong');toast('这不是我点的哦');return false}
+    pay=payout(c.order,pz,G.busy?c.hearts:1);c.gotPizza=true;save.sold++;
+    kind=productKind({style:pz.style,product:c.order.product});newly=recordServe(save,kind)||false;
+    if(!newly&&save.made.length<GOAL_KINDS.length&&!G.said['goal_'+kind]&&save.made.includes(kind)){G.said['goal_'+kind]=1;setTimeout(()=>toast(`${GOAL_INFO[kind].emo} ${GOAL_INFO[kind].name}做好啦！（${save.made.length}/4 种）`),700)}
+  }
+  c.ate=pz;save.coins+=pay.coins;save.totalStars+=pay.stars;persist();
+  G.stars+=pay.stars;G.earned+=pay.coins;
+  const done=(c.order.noPizza||c.gotPizza)&&(!c.order.fries||c.gotFries);
+  if(done){c.state='eat';c.t=0;G.served++}else{c.t=0;setTimeout(()=>toast(needF(c)?'还要一份薯条 🍟':'还要一份披萨 🍕'),300)}
   const sr=seatRects()[seat];if(sr){burst(sr.x+sr.w*.25,sr.y+sr.h*.5,'#ffd54a',20);flyCoins(sr.x+sr.w*.25,sr.y+sr.h*.4,pay.coins)}
-  sfx.coin();setTimeout(()=>voice('zh_yum'),250);G.idle=0;return true;
+  sfx.coin();if(done)setTimeout(()=>voice('zh_yum'),250);G.idle=0;
+  if(newly)setTimeout(celebrate,1100);
+  return true;
 }
-// 把一份做好的披萨从烤箱 / 出餐台拿走（上菜成功或丢掉后调用）。
-function removeReady(pz){const k=G.pass.indexOf(pz);if(k>=0)G.pass.splice(k,1);G.ovens.forEach((o,i)=>{if(o&&o.pizza===pz)G.ovens[i]=null})}
-function bestSeatFor(pz){let best=-1,score=-1;G.seats.forEach((c,i)=>{if(!c||c.state!=='wait')return;const m=matchOrder(c.order,pz);if(!m.ok)return;const s=m.perfect?2:1;if(s>score){score=s;best=i}});return best}
-function bestPizzaFor(seat){const c=G.seats[seat];let best=null,score=-1;for(const pz of G.pass){const m=matchOrder(c.order,pz);if(!m.ok)continue;const s=m.perfect?2:1;if(s>score){score=s;best=pz}}return best}
+// 把一份做好的东西从烤箱 / 出餐台 / 薯条站拿走（上菜成功或丢掉后调用）。
+function removeReady(pz){const k=G.pass.indexOf(pz);if(k>=0)G.pass.splice(k,1);G.ovens.forEach((o,i)=>{if(o&&o.pizza===pz)G.ovens[i]=null});if(G.fry&&G.fry.item===pz)G.fry=newFry()}
+function bestSeatFor(pz){let best=-1,score=-1;G.seats.forEach((c,i)=>{if(isFries(pz)){if(needF(c)&&score<1){score=1;best=i}return}if(!needP(c))return;const m=matchOrder(c.order,pz);if(!m.ok)return;const s=m.perfect?2:1;if(s>score){score=s;best=i}});return best}
+function bestPizzaFor(seat){const c=G.seats[seat];let best=null,score=-1;const pool=[...G.pass,...(G.fry&&G.fry.item?[G.fry.item]:[])];
+  for(const pz of pool){if(isFries(pz)){if(needF(c)&&score<1){score=1;best=pz}continue}if(!needP(c))continue;const m=matchOrder(c.order,pz);if(!m.ok)continue;const s=m.perfect?2:1;if(s>score){score=s;best=pz}}return best}
+// ===== 薯条站 =====
+function potatoRect(){const{cx,cy,R}=L;return rect(cx-R*.62,cy-R*.4,R*1.24,R*.8)}
+// 削皮：每划一下削掉一条皮（皮屑飞出去），削够 FRY_PEELS 下变成光溜溜的黄土豆，接着切。
+function peelOnce(){const f=G.fry;if(f.phase!=='peel')return;f.peel++;sfx.chop();const P=potatoRect();
+  for(let i=0;i<6;i++)particles.push({x:P.x+P.w*(.2+Math.random()*.6),y:P.y+P.h*.3,vx:(Math.random()-.5)*260,vy:-160-Math.random()*120,g:700,r:4+Math.random()*4,c:'#b07a3e',life:.8});
+  floats.push({t:String(f.peel),x:P.x+P.w*(f.peel/(FRY_PEELS+1)),y:P.y-10,c:'#b07a3e',size:Math.max(30,L.R*.18),life:.8});G.idle=0;
+  if(f.peel>=FRY_PEELS){f.phase='cut';sfx.win();voice('zh_cut');toast('削好啦！再划一划，切成薯条')}}
+function chop(){const f=G.fry;if(f.phase!=='cut')return;f.cuts++;sfx.chop();shakeT=.12;const P=potatoRect();burst(P.x+P.w*(f.cuts/(FRY_CUTS+1)),P.y+P.h/2,'#fff3c9',10);
+  floats.push({t:String(f.cuts),x:P.x+P.w*(f.cuts/(FRY_CUTS+1)),y:P.y-10,c:'#e09a1d',size:Math.max(30,L.R*.18),life:.8});G.idle=0;
+  if(f.cuts>=FRY_CUTS){f.phase='basket';sfx.win();voice('zh_fry_in');toast('切好啦！点一下，放进炸锅')}}
+function dropIn(){const f=G.fry;if(f.phase!=='basket')return;f.phase='fry';f.p=0;f.dinged=false;sfx.sizzle();const r=L.left;burst(r.x+r.w/2,r.y+r.h*.45,'#ffe27a',14);G.idle=0}
+function liftFries(auto){const f=G.fry;if(f.phase!=='fry')return;
+  if(f.p<.45&&!auto){toast('还要炸一会儿，等变金黄～');sfx.no();return}
+  f.fried=friesState(f.p);f.phase='shake';f.shakes=0;f.knead=newKnead();sfx.pop();voice('zh_shake');toast(auto?'炸好啦！左右抖一抖，把油抖掉':'捞起来啦！左右抖一抖');G.idle=0}
+function shakeOnce(){const f=G.fry;if(f.phase!=='shake')return;f.shakes++;sfx.shake();const{cx,cy,R}=L;for(let i=0;i<4;i++)particles.push({x:cx+(Math.random()-.5)*R*.8,y:cy+R*.3,vx:(Math.random()-.5)*40,vy:60,g:500,r:3+Math.random()*3,c:'#f6c95a',life:.6});G.idle=0;
+  if(f.shakes>=FRY_SHAKES){f.phase='salt';f.salt=0;voice('zh_salt')}}
+function saltOnce(){const f=G.fry;if(f.phase!=='salt')return;f.salt++;sfx.salt();const{cx,cy,R}=L;for(let i=0;i<14;i++)particles.push({x:cx+(Math.random()-.5)*R*.5,y:cy-R*.45,vx:(Math.random()-.5)*90,vy:80+Math.random()*80,g:400,r:2+Math.random()*1.5,c:'#ffffff',life:.7});G.idle=0;
+  if(f.salt>=FRY_SALTS){f.phase='dip';const w=dipWanted();toast(w?'客人要'+DIPS[w].name+'，点一下挤上去':'挤点蘸酱吧！点番茄酱或芝士酱')}}
+// 正在等薯条的客人里，有没有人点名要某种蘸酱（取第一个）。
+function dipWanted(){const c=G.seats.find(c=>needF(c)&&c.order.dip);return c?c.order.dip:null}
+// 挤蘸酱：挤一下就装筒。
+function addDip(id){const f=G.fry;if(f.phase!=='dip'||!DIPS[id])return;f.dip=id;sfx.squish();const{cx,cy,R}=L;burst(cx,cy-R*.1,DIPS[id].color,16);f.phase='pack';f.t=0;sfx.win();G.idle=0}
+// 蘸酱瓶的位置：案板左右两边各一个大按钮。
+function dipRects(){const{cx,cy,R}=L,w=R*.5,h=R*.72;return{ketchup:rect(cx-R*.92,cy-h/2,w,h),cheese:rect(cx+R*.42,cy-h/2,w,h)}}
+function updateFry(dt){const f=G.fry;if(!f)return;
+  if(f.phase==='fry'){f.p=Math.min(1,f.p+dt/FRY_TIME);if(Math.random()<dt*3)sfx.sizzle();
+    if(f.p>=.45&&!f.dinged){f.dinged=true;sfx.ding();voice('zh_fry_ok');const r=L.left;burst(r.x+r.w/2,r.y+r.h*.3,'#ffd54a',16)}
+    if(f.p>=1)liftFries(true)}
+  if(f.phase==='pack'){f.t+=dt;if(f.t>=.6)finishFries()}
+}
+// 装进纸筒：出餐台有空就放过去、马上开始下一份；满了就留在案板上等孩子点。
+function finishFries(){const f=G.fry,item={kind:'fries',fried:f.fried||'golden',salt:f.salt,dip:f.dip};
+  burst(L.cx,L.cy,'#ffd54a',18);
+  if(G.free){G.pass.length>=PASS_CAP&&G.pass.shift();G.pass.push(item);G.fry=newFry();confetti();toast('香喷喷的薯条做好啦 🍟');return}
+  if(G.pass.length<PASS_CAP){G.pass.push(item);G.fry=newFry();voice('zh_fries_serve');toast('薯条放上出餐台啦，端给客人吧！')}
+  else{f.phase='ready';f.item=item;toast('点一下薯条，端给客人')}}
+// 通关庆祝：四种披萨都卖过 → 解锁炸薯条。
+function celebrate(){
+  if(!$('#celebrate').hidden)return;G.paused=G.playing;drag=null;activeId=null;$('#celebrate').hidden=false;clearTimeout(toastTimer);$('#toast').hidden=true;sfx.win();confetti();voice('zh_fries_unlock');
+  $('#celebrateGoal').innerHTML=goalHTML();updateHud();
+}
 // 点一下做好的披萨：有人要就端过去；谁都不要（放错配料了）就拿去喂小猫，腾出位置。
 function tapReady(pz){
   const s=bestSeatFor(pz);if(s>=0){if(serve(pz,s))removeReady(pz);return}
@@ -472,17 +593,18 @@ function closeDay(){
   try{window.KidRewards?.addFlowers(flowers,'pizza-shop')}catch(_){}
   const day=save.day;save.day++;persist();sfx.win();voice('zh_close');confetti();
   setTimeout(()=>{
-    $('#result').hidden=false;$('#resultTitle').textContent=`打烊啦！第 ${day} 天`;
+    clearTimeout(toastTimer);$('#toast').hidden=true;$('#result').hidden=false;$('#resultTitle').textContent=`打烊啦！第 ${day} 天`;
     const avg=G.served?G.stars/G.served:0,st=avg>=2.6?3:avg>=1.8?2:1;$('#resultStars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
     $('#resultRewards').innerHTML=[`🍕 卖出 ${G.served} 份`,`🪙 +${G.earned}`,`🌺 小红花 +${flowers}`].map(r=>`<span>${r}</span>`).join('');
     renderUnlock($('#resultUnlock'));updateHud();
   },900);
 }
-function renderUnlock(el){
-  const it=nextUnlock(save);if(!it){el.innerHTML='全部解锁啦，你是大厨师！';return}
-  const need=Math.max(0,it.price-save.coins),dayOk=save.day>=it.day,pct=Math.min(100,save.coins/it.price*100);
-  el.innerHTML=`下一个：<b>${it.name}</b>　${!dayOk?`第 ${it.day} 天开放`:need?`还差 ${need} 🪙`:'可以去买啦！'}<div class="bar"><i style="width:${pct}%"></i></div>`;
-}
+// 通关进度条：四种披萨各一格，后面跟薯条。
+// HTML 里的小图标：有图用图，图坏了退回 emoji（不会出现破图框）。
+const picIcon=(name,emo)=>`<img class="pic" src="assets/${name}.png" alt="${emo}" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
+function goalHTML(){const g=goalProgress(save);
+  return`<div class="goalTitle">${g.all?'🍟 炸薯条已解锁！':`四种披萨各卖 1 份，解锁炸薯条（${g.done.length}/4）`}</div><div class="goalRow">${GOAL_KINDS.map(k=>`<span class="gk${g.done.includes(k)?' on':''}"><i>${picIcon('prod_'+k,GOAL_INFO[k].emo)}</i>${GOAL_INFO[k].name}${g.done.includes(k)?' ✔':''}</span>`).join('')}<span class="gk fries${save.fries?' on':''}"><i>${save.fries?picIcon('fries','🍟'):'🔒'}</i>薯条</span></div>`}
+function renderUnlock(el){el.innerHTML=goalHTML()}
 
 // ===== 绘制工具 =====
 function rrc(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -542,13 +664,47 @@ function drawPizza(c,pz,cx,cy,R){
   const crust=pz.bake==='burnt'?'#b8692a':pz.bake?'#e8a54a':'#f2d29a',edge=pz.bake==='burnt'?'#7d4116':pz.bake?'#c27a2a':'#d8ad6e';
   c.save();c.shadowColor='#0003';c.shadowBlur=R*.08;c.shadowOffsetY=R*.04;shapePath(c,pz.shape,cx,cy,R);c.fillStyle=crust;c.fill();c.restore();
   c.lineJoin='round';c.lineWidth=Math.max(2,R*.035);c.strokeStyle=edge;shapePath(c,pz.shape,cx,cy,R);c.stroke();c.fillStyle=crust;c.fill();
-  if(pz.sauceCv){c.save();shapePath(c,pz.shape,cx,cy,R*SAUCE_IN);c.clip();c.drawImage(pz.sauceCv,cx-R,cy-R,2*R,2*R);
-    if(pz.bake){c.globalAlpha=.25;c.fillStyle=pz.bake==='burnt'?'#5a2a10':'#ffcf6a';c.fillRect(cx-R,cy-R,2*R,2*R);c.globalAlpha=1}c.restore()}
+  // 饼边一圈浅色面粉高光，看着更像面饼。
+  c.save();shapePath(c,pz.shape,cx,cy,R*.95);c.lineWidth=Math.max(2,R*.05);c.strokeStyle=pz.bake?'#f6c77455':'#fff3d688';c.stroke();c.restore();
+  if(pz.sauceCv)c.drawImage(sauceLayer(pz,R),cx-R,cy-R,2*R,2*R);
   if(pz.style==='crust'){const band=crustBand(pz.shape,R,pz.bake?'#f2b84a':'#ffe27a');c.drawImage(band,cx-band.width/2/2,cy-band.height/2/2,band.width/2,band.height/2)}
-  for(const t of pz.toppings)drawIng(c,t.id,cx+t.x*R,cy+t.y*R,R*.36,t.rot);
+  const now=performance.now();
+  for(const t of pz.toppings){const k=t.born?Math.min(1,(now-t.born)/260):1,s=k<1?1+Math.sin(k*Math.PI)*.35:1;drawIng(c,t.id,cx+t.x*R,cy+t.y*R,R*.36*s,t.rot)}
   if(pz.style==='fold'){c.save();shapePath(c,pz.shape,cx,cy,R);c.clip();const g=c.createLinearGradient(0,cy,0,cy+R);g.addColorStop(0,pz.bake?'#f0b45a':'#f7dca8');g.addColorStop(1,crust);c.fillStyle=g;c.fillRect(cx-R*1.2,cy-R*.02,R*2.4,R*1.3);
     c.strokeStyle=edge;c.lineWidth=Math.max(2,R*.025);for(let k=-9;k<=9;k++){c.beginPath();c.moveTo(cx+k*R*.11,cy+R*.02);c.lineTo(cx+k*R*.11,cy+R*.14);c.stroke()}
     c.lineWidth=Math.max(3,R*.04);c.beginPath();c.moveTo(cx-R*1.2,cy);c.lineTo(cx+R*1.2,cy);c.stroke();c.restore()}
+}
+// 酱料外观：高光色 / 主色 / 暗部 / 点缀（番茄酱撒罗勒碎、芝士酱有奶白泡、南瓜酱有深色籽）。
+const SAUCE_LOOK={tomato:{hi:'#ff7656',base:'#d9302a',dark:'#a51f1a',fleck:'#3f8f3a'},cheese:{hi:'#fff6c2',base:'#f8d24e',dark:'#e2a92a',fleck:'#fffbe6'},pumpkin:{hi:'#ffc777',base:'#f28c28',dark:'#c3611a',fleck:'#8a4a1c'}};
+// 带一点波浪的饼形路径（酱的边不是死板的直线）。
+function wobblyPath(c,shape,cx,cy,r,seed){c.beginPath();for(const p of SHAPES[shape]||SHAPES.circle){const n=p.length;
+  for(let i=0;i<=n;i++){const[x,y]=p[i%n],w=1+.025*Math.sin(i*2.3+seed)+.018*Math.sin(i*5.1+seed*2);i?c.lineTo(cx+x*r*w,cy+y*r*w):c.moveTo(cx+x*r*w,cy+y*r*w)}c.closePath()}}
+// 合成酱层：柔边遮罩 × 渐变底色 → 按饼形裁剪 → 边缘加深 + 羽化 → 斑驳、点缀、光泽。按 尺寸|酱|版本|烤 缓存。
+function sauceLayer(pz,R){
+  const S=Math.min(900,Math.max(48,Math.ceil(R*2*Math.min(2,DPR||1)))),key=[S,pz.sauce,pz.sauceVer,pz.bake||'',pz.shape].join('|');
+  if(pz._sl&&pz._sl.key===key)return pz._sl.cv;
+  const cv=pz._sl?pz._sl.cv:document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),h=S/2,look=SAUCE_LOOK[pz.sauce]||SAUCE_LOOK.tomato,rnd=rngFrom(Math.floor(pz.wob*1e4)+7);
+  x.drawImage(pz.sauceCv,0,0,S,S);
+  x.globalCompositeOperation='source-in';
+  const g=x.createRadialGradient(h*.8,h*.75,S*.04,h,h,h*.95);g.addColorStop(0,look.hi);g.addColorStop(.45,look.base);g.addColorStop(1,look.dark);x.fillStyle=g;x.fillRect(0,0,S,S);
+  x.globalCompositeOperation='destination-in';wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.fillStyle='#000';x.fill();
+  x.globalCompositeOperation='source-atop';x.lineJoin='round';
+  // 边缘酱更厚、颜色更深一点。
+  wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.strokeStyle=look.dark+'88';x.lineWidth=S*.035;x.stroke();
+  // 斑驳：深浅不一的小块，让酱看起来不是一整块平涂。
+  for(let i=0;i<16;i++){const a=rnd()*6.28,d=rnd()*h*.75;x.fillStyle=(i%2?look.dark:look.hi)+(i%2?'38':'50');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.03+rnd()*.06),S*(.02+rnd()*.04),rnd()*3,0,7);x.fill()}
+  for(let i=0;i<22;i++){const a=rnd()*6.28,d=rnd()*h*.78;x.fillStyle=look.fleck+(pz.sauce==='cheese'?'cc':'dd');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.006+rnd()*.008),S*(.004+rnd()*.005),rnd()*3,0,7);x.fill()}
+  // 光泽：左上一道弧形高光 + 几个小亮点。
+  x.strokeStyle='#ffffff70';x.lineCap='round';x.lineWidth=S*.03;x.beginPath();x.arc(h,h,h*.58,3.55,4.45);x.stroke();
+  x.lineWidth=S*.014;x.strokeStyle='#ffffff55';x.beginPath();x.arc(h,h,h*.47,3.7,4.15);x.stroke();
+  x.fillStyle='#ffffffaa';for(const[a,d,r]of[[3.9,.3,.018],[2.6,.5,.012],[5.6,.42,.014],[1.2,.25,.01]]){x.beginPath();x.arc(h+Math.cos(a)*h*d,h+Math.sin(a)*h*d,S*r,0,7);x.fill()}
+  if(pz.bake){x.fillStyle=pz.bake==='burnt'?'#5a2a1040':'#ffcf6a30';x.fillRect(0,0,S,S);
+    for(let i=0;i<10;i++){const a=rnd()*6.28,d=rnd()*h*.7;x.fillStyle='#7a3a1050';x.beginPath();x.arc(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.01+rnd()*.015),0,7);x.fill()}}
+  // 羽化：沿边缘挖掉一圈半透明，酱的边是软的。
+  x.globalCompositeOperation='destination-out';
+  for(const[w,a]of[[.05,.25],[.028,.35],[.012,.45]]){wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.strokeStyle=`rgba(0,0,0,${a})`;x.lineWidth=S*w;x.stroke()}
+  x.globalCompositeOperation='source-over';
+  pz._sl={key,cv};return cv;
 }
 // 卷边芝士环：外形填满，再挖掉 0.86 倍内形；按 形状|半径|颜色 缓存（2 倍分辨率）。
 const bandCache=new Map();
@@ -559,28 +715,69 @@ function crustBand(shape,R,color){const key=shape+'|'+Math.round(R)+'|'+color;le
   x.globalCompositeOperation='source-atop';x.fillStyle='#fff6c8';for(let i=0;i<160;i++){const a=i*2.4,d=r*(.86+.1*((i*37)%10)/10);x.beginPath();x.arc(S/2+Math.cos(a)*d,S/2+Math.sin(a)*d,r*.018,0,7);x.fill()}
   bandCache.set(key,cv);return cv}
 // 订单里的卷边 / 对折小图标。
-function drawStyleIcon(c,style,x,y,s){c.save();c.font=`${s}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(PRODUCTS[style].emo,x,y);c.restore()}
-// 烤箱：砖拱 + 炉口 + 计时圈（灰：生，绿：刚好，橙：有点焦）。
+function drawStyleIcon(c,style,x,y,s){const im=!vectorOnly&&IMG['prod_'+style];if(im){c.drawImage(im,x-s*.6,y-s*.6,s*1.2,s*1.2);return}c.save();c.font=`${s}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(PRODUCTS[style].emo,x,y);c.restore()}
+// 计时圈：按段上色 + 指针。segs=[[起,止,颜色]...]。
+function timerRing(c,x,y,rad,p,segs){c.save();c.lineCap='butt';c.fillStyle='#fff';c.beginPath();c.arc(x,y,rad*1.25,0,7);c.fill();c.strokeStyle='#00000018';c.lineWidth=2;c.stroke();
+  c.lineWidth=rad*.42;for(const[a0,a1,col]of segs){c.strokeStyle=col;c.beginPath();c.arc(x,y,rad,-Math.PI/2+a0*6.283,-Math.PI/2+a1*6.283);c.stroke()}
+  if(p!=null){c.strokeStyle='#ffffffcc';c.lineWidth=rad*.16;c.beginPath();c.arc(x,y,rad,-Math.PI/2,-Math.PI/2+p*6.283);c.stroke();
+    const a=-Math.PI/2+p*6.283;c.strokeStyle='#5a3b2a';c.lineCap='round';c.lineWidth=Math.max(3,rad*.16);c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*rad*.95,y+Math.sin(a)*rad*.95);c.stroke()}
+  c.fillStyle='#5a3b2a';c.beginPath();c.arc(x,y,Math.max(3,rad*.16),0,7);c.fill();c.restore()}
+const BAKE_SEGS=[[0,.6,'#d9cbb8'],[.6,.9,'#57c15a'],[.9,1,'#ff9a3c']];
+// 可爱小烤箱：珊瑚色机身、顶部控制面板（两个旋钮 + 计时圈）、玻璃门窗里看得到披萨，烤的时候里面发橙光。
+// o = 烤箱里的 {pizza,t,dur} 或 null；t 是动画时间。画在 (x,y,w,h) 里。
+function ovenArt(c,x,y,w,h,o,t){
+  const rad=Math.min(w,h)*.14,ch=h*.25,p=o?o.t/o.dur:null;
+  c.save();
+  c.fillStyle='#8a4b2a33';rrc(c,x+w*.06,y+h*.06,w*.88,h*.96,rad);c.fill();
+  // 小脚。
+  c.fillStyle='#7a4a3a';for(const k of[.18,.82]){rrc(c,x+w*k-w*.06,y+h*.9,w*.12,h*.08,w*.03);c.fill()}
+  const g=c.createLinearGradient(0,y,0,y+h*.93);g.addColorStop(0,'#ffa896');g.addColorStop(1,'#ee6a5a');c.fillStyle=g;rrc(c,x,y,w,h*.93,rad);c.fill();
+  c.strokeStyle='#c9503f';c.lineWidth=Math.max(2,w*.015);c.stroke();
+  // 机身顶部高光。
+  c.fillStyle='#ffffff40';rrc(c,x+w*.05,y+h*.025,w*.9,h*.05,h*.025);c.fill();
+  // 控制面板。
+  const px=x+w*.06,py=y+h*.07,pw=w*.88,ph=ch*.82;c.fillStyle='#fff3e6';rrc(c,px,py,pw,ph,ph*.3);c.fill();
+  const kr=Math.min(ph*.28,pw*.08);
+  for(const k of[.12,.3]){const kx=px+pw*k,ky=py+ph/2;c.fillStyle='#e05a4a';c.beginPath();c.arc(kx,ky,kr,0,7);c.fill();c.fillStyle='#fff';c.save();c.translate(kx,ky);c.rotate(o?t*2*(k>.2?1:-1):k*4);c.fillRect(-kr*.12,-kr*.85,kr*.24,kr*.7);c.restore()}
+  // 小灯：烤着亮红灯，烤好亮绿灯。
+  const st=o?bakeState(p):null;c.fillStyle=!o?'#d8c8b8':st==='raw'?(Math.sin(t*8)>0?'#ff5a3c':'#ffb09c'):'#57c15a';c.beginPath();c.arc(px+pw*.47,py+ph/2,kr*.42,0,7);c.fill();
+  timerRing(c,px+pw*.78,py+ph/2,Math.min(ph*.34,pw*.12),p,BAKE_SEGS);
+  // 门：浅色门框 + 把手 + 玻璃窗。
+  const dx=x+w*.07,dy=y+ch+h*.02,dw=w*.86,dh=h*.93-ch-h*.07;
+  c.fillStyle='#fff0ea';rrc(c,dx,dy,dw,dh,rad*.8);c.fill();
+  c.fillStyle='#e8d4cc';rrc(c,dx+dw*.2,dy+dh*.05,dw*.6,dh*.07,dh*.035);c.fill();c.fillStyle='#ffffff';rrc(c,dx+dw*.2,dy+dh*.04,dw*.6,dh*.05,dh*.025);c.fill();
+  const wx=dx+dw*.08,wy=dy+dh*.17,ww=dw*.84,wh=dh*.74;
+  c.save();rrc(c,wx,wy,ww,wh,rad*.6);c.clip();
+  if(o){const pulse=.85+.15*Math.sin(t*5),wg=c.createRadialGradient(wx+ww/2,wy+wh*.65,2,wx+ww/2,wy+wh*.6,ww*.75);wg.addColorStop(0,'#fff4b0');wg.addColorStop(.45*pulse,'#ffab45');wg.addColorStop(1,'#b6431f');c.fillStyle=wg}
+  else{const wg=c.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,'#6b4646');wg.addColorStop(1,'#3e2828');c.fillStyle=wg}
+  c.fillRect(wx,wy,ww,wh);
+  // 烤架 + 底部发热管。
+  c.strokeStyle=o?'#ffe6a088':'#9b7a7a88';c.lineWidth=Math.max(1.5,wh*.025);for(const k of[.78,.86]){c.beginPath();c.moveTo(wx,wy+wh*k);c.lineTo(wx+ww,wy+wh*k);c.stroke()}
+  c.strokeStyle=o?`rgba(255,${90+60*Math.sin(t*6)|0},40,.95)`:'#7a5555';c.lineWidth=Math.max(2,wh*.04);c.beginPath();for(let i=0;i<=10;i++){const xx=wx+ww*(.08+i*.084),yy=wy+wh*(i%2?.93:.97);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+  if(o&&o.pizza)drawPizza(c,o.pizza,wx+ww/2,wy+wh*.55,Math.min(ww*.36,wh*.36));
+  // 玻璃反光斜条。
+  c.fillStyle='#ffffff30';c.beginPath();c.moveTo(wx+ww*.1,wy);c.lineTo(wx+ww*.32,wy);c.lineTo(wx+ww*.12,wy+wh);c.lineTo(wx-ww*.1,wy+wh);c.closePath();c.fill();
+  c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(wx+ww*.4,wy);c.lineTo(wx+ww*.48,wy);c.lineTo(wx+ww*.28,wy+wh);c.lineTo(wx+ww*.2,wy+wh);c.closePath();c.fill();
+  c.restore();
+  c.strokeStyle='#d9b8ac';c.lineWidth=Math.max(2,w*.012);rrc(c,wx,wy,ww,wh,rad*.6);c.stroke();
+  c.restore();
+}
 function drawOven(i){
-  const r=L.ovens[i],owned=i<save.ovens,o=G.ovens[i];
-  panel(r,owned?'#fff4e6e8':'#efe6dcd0');
-  const cx=r.x+r.w/2,cy=r.y+r.h*.46,mw=Math.min(r.w*.78,r.h*.95),mh=mw*.62;
-  ctx.fillStyle=owned?'#c0563a':'#b9a99a';rr(cx-mw/2,cy-mh/2-mh*.18,mw,mh*1.2,mh*.55);ctx.fill();
-  ctx.fillStyle=o?'#ff9a3c':'#5a2f22';rr(cx-mw*.38,cy-mh*.22,mw*.76,mh*.62,mh*.3);ctx.fill();
-  const label=(t,col)=>text(t,cx,r.y+r.h-22,22,col);
-  if(o){const g=ctx.createRadialGradient(cx,cy,2,cx,cy,mw*.4);g.addColorStop(0,'#fff3b0');g.addColorStop(1,'#ff9a3c00');ctx.fillStyle=g;ctx.fillRect(cx-mw/2,cy-mh/2,mw,mh);
-    drawPizza(ctx,o.pizza,cx,cy+mh*.06,Math.min(mw*.22,mh*.3));
-    const p=o.t/o.dur,rad=Math.min(r.w,r.h)*.12,rx=r.x+r.w-rad-12,ry=r.y+rad+12;
-    ctx.lineWidth=rad*.42;
-    for(const[a0,a1,col]of[[0,.6,'#d9cbb8'],[.6,.9,'#57c15a'],[.9,1,'#ff9a3c']]){ctx.strokeStyle=col;ctx.beginPath();ctx.arc(rx,ry,rad,-Math.PI/2+a0*6.283,-Math.PI/2+a1*6.283);ctx.stroke()}
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(rx,ry,rad*.55,0,7);ctx.fill();
-    const a=-Math.PI/2+p*6.283;ctx.strokeStyle='#5a3b2a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx+Math.cos(a)*rad,ry+Math.sin(a)*rad);ctx.stroke();
-    const st=bakeState(p);
+  const r=L.ovens[i],o=G.ovens[i],lh=30;
+  panel(r,'#fff4e6c8');
+  const ow=Math.min(r.w-16,(r.h-lh-12)*1.15),oh=Math.min(r.h-lh-12,ow*.95),ox=r.x+(r.w-ow)/2,oy=r.y+6+(r.h-lh-12-oh)/2;
+  // 烤好时机身上下轻轻跳一下。
+  const ready=o&&o.t/o.dur>=.6,bob=ready?Math.abs(Math.sin(G.t*6))*-4:0;
+  ovenArt(ctx,ox,oy+bob,ow,oh,o,G.t);
+  const label=(t,col)=>text(t,r.x+r.w/2,r.y+r.h-lh/2-2,22,col);
+  if(o){const st=bakeState(o.t/o.dur);
     if(st==='raw')label('烤一烤…','#8a6a50');
-    else{label(st==='good'?'刚好！点我':'有点焦，点我',st==='good'?'#2f8a35':'#c4621c');if(Math.sin(G.t*6)>0){ctx.strokeStyle='#ffd23f';ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke()}}
-  }else if(!owned){text('🔒',cx,cy,34);label('商店解锁','#8a6a50')}
-  else if(G.board&&G.board.phase==='top'&&G.board.toppings.length){const k=.5+.5*Math.sin(G.t*5);ctx.strokeStyle=`rgba(255,170,40,${.5+.5*k})`;ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke();label('放这里烤','#c4621c')}
-  else label('烤箱','#8a6a50');
+    else{label(st==='good'?'刚好！点我':'有点焦，点我',st==='good'?'#2f8a35':'#c4621c');
+      if(Math.sin(G.t*6)>0){ctx.strokeStyle='#ffd23f';ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke()}
+      // 冒热气。
+      ctx.fillStyle='#ffffffb0';for(let k=0;k<3;k++){const q=(G.t*.8+k/3)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.arc(ox+ow*(.35+k*.15)+Math.sin(q*6+k)*6,oy-q*30+10,6+q*8,0,7);ctx.fill()}ctx.globalAlpha=1}
+  }else if(G.station==='pizza'&&G.board&&G.board.phase==='top'&&G.board.toppings.length&&freeOven()===i){const k=.5+.5*Math.sin(G.t*5);ctx.strokeStyle=`rgba(255,170,40,${.5+.5*k})`;ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke();label('放这里烤','#c4621c')}
+  else label(i?'烤箱 2':'烤箱 1','#8a6a50');
 }
 function passSlots(){const r=L.pass,n=PASS_CAP,s=Math.min(r.w/n,r.h-40);return Array.from({length:n},(_,i)=>({x:r.x+r.w/n*(i+.5),y:r.y+20+(r.h-20)/2,r:s*.42}))}
 function seatParts(sr){const s=Math.min(sr.h*.92,sr.w*.44);return{ax:sr.x+s*.5+6,ay:sr.y+sr.h*.52,as:s,bx:sr.x+s+16,by:sr.y+8,bw:sr.w-s-24,bh:sr.h-16}}
@@ -596,16 +793,20 @@ function drawCounter(){
     const jump=cu.state==='eat'?Math.abs(Math.sin(cu.t*8))*sr.h*.1:0,sh=cu.shake>0?Math.sin(cu.t*40)*8:0;
     ctx.save();ctx.globalAlpha=enter*(1-leave);
     drawAnimal(cu.animal,sp.ax+sh+(1-enter)*-40+leave*40,sp.ay-jump,sp.as);
-    if(cu.state!=='wait'&&cu.ate){drawPizza(ctx,cu.ate,sp.ax+sp.as*.3,sp.ay+sp.as*.28,sp.as*.18);outlineText('好吃！',sp.bx+sp.bw/2,sr.y+sr.h/2,30,'#e2553e')}
+    if(cu.state!=='wait'&&cu.ate){isFries(cu.ate)?drawFries(ctx,cu.ate,sp.ax+sp.as*.3,sp.ay+sp.as*.28,sp.as*.36):drawPizza(ctx,cu.ate,sp.ax+sp.as*.3,sp.ay+sp.as*.28,sp.as*.18);outlineText('好吃！',sp.bx+sp.bw/2,sr.y+sr.h/2,30,'#e2553e')}
     // 爱心：忙碌模式才倒计时；小厨师模式一直满心。
     if(G.busy&&cu.state==='wait'){const hs=Math.max(20,sp.as*.17);for(let k=0;k<3;k++){const full=cu.hearts*3-k;text(full>.5?'❤️':full>0?'💗':'🤍',sp.ax-hs+k*hs,sr.y+sr.h-hs*.55,hs)}}
     // 订单气泡：只画图标 × 数量；正在做的那位亮边，够数打勾。
     if(cu.state==='wait'){
       const hl=cu===tgt;ctx.fillStyle='#ffffff';rr(sp.bx,sp.by,sp.bw,sp.bh,18);ctx.fill();ctx.lineWidth=hl?5:2.5;ctx.strokeStyle=hl?'#ffb02e':'#f0d2b8';ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sp.bx+1,sp.by+sp.bh*.5);ctx.lineTo(sp.bx-12,sp.by+sp.bh*.62);ctx.lineTo(sp.bx+1,sp.by+sp.bh*.74);ctx.fill();
-      const rows=[...(cu.order.shape?[{shape:cu.order.shape}]:[]),...(cu.order.style?[{style:cu.order.style}]:[]),...cu.order.items],rh=Math.min(60,(sp.bh-8)/rows.length),is=Math.min(rh*.86,sp.bw*.4),fs=Math.max(20,Math.min(30,rh*.62));
+      const pRows=cu.order.noPizza?[]:[...(cu.order.shape?[{shape:cu.order.shape}]:[]),...(cu.order.style?[{style:cu.order.style}]:[]),...cu.order.items];
+      const rows=[...pRows,...(cu.order.fries?[{fries:true}]:[])],rh=Math.min(60,(sp.bh-8)/rows.length),is=Math.min(rh*.86,sp.bw*.4),fs=Math.max(20,Math.min(30,rh*.62));
       const counts=hl&&bp&&bp.phase==='top'?countTops(bp.toppings):{};
       rows.forEach((row,k)=>{const y=sp.by+4+rh*(k+.5),x=sp.bx+8+is/2;
+        const got=row.fries?cu.gotFries:cu.gotPizza;ctx.globalAlpha=got?.4:1;
+        if(got)text('✔',sp.bx+sp.bw-16,y,fs,'#3aa64a');
+        if(row.fries){const dp=cu.order.dip;drawFries(ctx,{fried:'golden',salt:1,dip:dp},x,y,is*1.1);text('薯条',x+is*.55,y,Math.max(20,fs*.8),'#6a3d22','left');if(dp){ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+is*.42,y+is*.22,is*.3,0,7);ctx.fill();ctx.strokeStyle=DIPS[dp].color;ctx.lineWidth=3;ctx.stroke();drawDipBottle(ctx,dp,x+is*.42,y+is*.22,is*.5)}ctx.globalAlpha=1;return}
         if(row.shape){drawMold(ctx,row.shape,x,y,is*.42);if(hl&&bp&&bp.shape===row.shape)text('✔',sp.bx+sp.bw-16,y,fs,'#3aa64a')}
         else if(row.style){drawStyleIcon(ctx,row.style,x,y,is*.8);text(PRODUCTS[row.style].name.replace('披萨',''),x+is*.55,y,Math.max(20,fs*.8),'#6a3d22','left');if(hl&&bp&&bp.style===row.style)text('✔',sp.bx+sp.bw-16,y,fs,'#3aa64a')}
         else{drawIng(ctx,row.id,x,y,is);text('×'+row.n,x+is*.55,y,fs,'#6a3d22','left');if(hl&&counts[row.id]>=row.n)text('✔',sp.bx+sp.bw-16,y,fs,'#3aa64a')}});
@@ -613,27 +814,51 @@ function drawCounter(){
     ctx.restore();});
   if(L.chef&&IMG.chef){const r=L.chef,im=IMG.chef,h=r.h,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,r.x+(r.w-w)/2,r.y+r.h-h,w,h)}
 }
-const STEPS=[['👐','揉'],['⭕','压'],['🥄','酱'],['🍅','料'],['🔥','烤']];
-function curStep(){const b=G.board;if(b)return{knead:0,mold:1,sauce:2,top:3}[b.phase];return G.ovens.some(Boolean)?4:-1}
+// 步骤条：当前步骤的小药丸变宽，直接写出「现在做什么」。
+const STEPS=[['👐','揉','来回搓面团'],['⭕','压','点模具压一压'],['🥄','酱','手指涂满酱'],['🍅','料','照气泡放配料'],['🔥','烤','等计时圈变绿'],['🛎️','端','端给客人']];
+const FSTEPS=[['🥔','削','划一划削皮'],['🔪','切','划一划切薯条'],['🧺','下锅','点薯条下锅'],['🍟','炸','变金黄点炸锅'],['👋','抖','左右抖抖油'],['🧂','盐','点一点撒盐'],['🥫','酱','挑一种蘸酱'],['🛎️','端','端给客人']];
+function curStep(){
+  if(G.station==='fries'){const f=G.fry;return{peel:0,cut:1,basket:2,fry:3,shake:4,salt:5,dip:6,pack:6,ready:7}[f.phase]}
+  const b=G.board,ready=G.pass.length||G.ovens.some(o=>o&&o.t/o.dur>=.6);
+  if(b)return{knead:0,mold:1,sauce:2,top:3}[b.phase];return ready?5:G.ovens.some(Boolean)?4:-1}
+function stepText(i){
+  if(G.station==='pizza'&&i===3){const b=G.board,t=targetCustomer();if(b&&b.phase==='top'&&(!t||matchOrder(t.order,b).enough)&&b.toppings.length)return'点披萨去烤'}
+  return(G.station==='fries'?FSTEPS:STEPS)[i][2];
+}
 function drawSteps(){
-  const r=L.steps,cur=curStep(),n=STEPS.length,g=8,w=(r.w-g*(n-1))/n;
-  STEPS.forEach(([e,t],i)=>{const x=r.x+i*(w+g),on=i===cur,done=cur>i;
-    ctx.fillStyle=on?'#ffcf4a':done?'#c9ecb8':'#fff8eedd';rr(x,r.y,w,r.h,r.h/2);ctx.fill();ctx.strokeStyle=on?'#f09a1c':'#fff';ctx.lineWidth=on?4:2;ctx.stroke();
-    text((done?'✔':e)+' '+t,x+w/2,r.y+r.h/2,Math.max(20,Math.min(26,r.h*.45)),on?'#7a4313':done?'#3d7a2a':'#a07a5a')});
+  const list=G.station==='fries'?FSTEPS:STEPS,r=L.steps,cur=curStep(),n=list.length,g=6,big=2.8,unit=(r.w-g*(n-1))/(n-1+big);
+  let x=r.x;
+  list.forEach(([e,t],i)=>{const on=i===cur,done=cur>i,w=on?unit*big:unit;
+    const pulse=on?1+.04*Math.sin(G.t*5):1;
+    ctx.save();ctx.translate(x+w/2,r.y+r.h/2);ctx.scale(pulse,pulse);
+    ctx.fillStyle=on?'#ffcf4a':done?'#c9ecb8':'#fff8eedd';rr(-w/2,-r.h/2,w,r.h,r.h/2);ctx.fill();ctx.strokeStyle=on?'#f09a1c':'#fff';ctx.lineWidth=on?4:2;ctx.stroke();
+    text(on?e+' '+stepText(i):done?'✔':e,0,1,Math.max(20,Math.min(26,r.h*.45)),on?'#7a4313':done?'#3d7a2a':'#a07a5a');ctx.restore();
+    x+=w+g});
+}
+// 推荐的模具：客人点了形状就用那个，否则圆形。
+function suggestMold(){const t=targetCustomer();return t&&t.order.shape?t.order.shape:'circle'}
+// 酱料罐：玻璃罐 + 木盖 + 罐身里的酱 + 标签。
+function drawJar(c,id,x,y,s){
+  const w=s*1.5,h=s*1.7,top=y-h/2;
+  c.fillStyle='#ffffffcc';rrc(c,x-w/2,top+h*.12,w,h*.88,w*.28);c.fill();c.strokeStyle='#d9c6b6';c.lineWidth=Math.max(2,s*.06);c.stroke();
+  const g=c.createLinearGradient(x-w/2,0,x+w/2,0);const L2=SAUCE_LOOK[id];g.addColorStop(0,L2.dark);g.addColorStop(.35,L2.hi);g.addColorStop(1,L2.base);
+  c.fillStyle=g;rrc(c,x-w/2+s*.1,top+h*.3,w-s*.2,h*.66,w*.22);c.fill();
+  c.fillStyle='#fff8e8';rrc(c,x-w*.32,top+h*.5,w*.64,h*.24,h*.06);c.fill();c.fillStyle=L2.base;c.beginPath();c.arc(x,top+h*.62,h*.07,0,7);c.fill();
+  c.fillStyle='#ffffff90';rrc(c,x-w*.36,top+h*.3,w*.09,h*.5,w*.05);c.fill();
+  c.fillStyle='#c98a5a';rrc(c,x-w*.56,top,w*1.12,h*.18,h*.06);c.fill();c.fillStyle='#e0a878';rrc(c,x-w*.5,top+h*.02,w,h*.06,h*.03);c.fill();
 }
 function drawLeft(){
   const r=L.left,b=G.board;panel(r);
-  if(b&&b.phase==='mold'){const t=targetCustomer(),ids=moldList();moldCells().forEach((cell,i)=>{const id=ids[i],own=save.molds.includes(id);
-      ctx.fillStyle=own?'#fff':'#f1e8df';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();
-      if(drag&&drag.type==='mold'&&drag.id===id)return;
-      ctx.globalAlpha=own?1:.45;drawMold(ctx,id,cell.x+cell.w/2,cell.y+cell.h/2,Math.min(cell.w,cell.h)*.34,own&&t&&t.order.shape===id&&Math.sin(G.t*6)>0);ctx.globalAlpha=1;
-      if(!own)text('🔒',cell.x+cell.w/2,cell.y+cell.h/2,30)});return}
-  if(b&&b.phase==='sauce'){sauceCells().forEach((cell,i)=>{const id=SAUCE_IDS[i],own=save.sauces.includes(id),on=b.sauce===id;
+  if(G.station==='fries'){drawFryer();return}
+  if(b&&b.phase==='mold'){const sug=suggestMold(),ids=moldList();moldCells().forEach((cell,i)=>{const id=ids[i],hot=id===sug;
+      const k=hot?1+.08*Math.sin(G.t*6):1;
+      ctx.fillStyle=hot?'#fff1c4':'#fff';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();if(hot){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}
+      if(drag&&drag.type==='mold'&&drag.id===id||G.stampAnim&&G.stampAnim.id===id)return;
+      drawMold(ctx,id,cell.x+cell.w/2,cell.y+cell.h/2,Math.min(cell.w,cell.h)*.34*k,hot)});return}
+  if(b&&b.phase==='sauce'){sauceCells().forEach((cell,i)=>{const id=SAUCE_IDS[i],on=b.sauce===id;
       ctx.fillStyle=on?'#fff1c4':'#fff';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();if(on){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}
-      const jx=cell.x+cell.w/2,jy=cell.y+cell.h*.42,js=Math.min(cell.w,cell.h)*.26;
-      ctx.fillStyle=own?SAUCES[id].color:'#ddd';rr(jx-js,jy-js*.8,js*2,js*1.8,js*.5);ctx.fill();ctx.fillStyle='#fff8';rr(jx-js*.7,jy-js*.5,js*.4,js*1.1,js*.2);ctx.fill();
-      ctx.fillStyle='#c98a5a';rr(jx-js*1.05,jy-js*1.05,js*2.1,js*.4,js*.15);ctx.fill();
-      text(own?SAUCES[id].name:'🔒',jx,cell.y+cell.h-20,20,'#6a3d22')});return}
+      const js=Math.min(cell.w*.36,(cell.h-34)*.42);drawJar(ctx,id,cell.x+cell.w/2,cell.y+(cell.h-28)/2+4,js);
+      text((on?'✔ ':'')+SAUCES[id].name,cell.x+cell.w/2,cell.y+cell.h-16,20,'#6a3d22')});return}
   if(b&&b.phase==='top'&&styleList().length){const t=targetCustomer();styleCells().forEach((cell,i)=>{const id=styleList()[i],on=b.style===id,want=t&&t.order.style===id;
       ctx.fillStyle=on?'#fff1c4':'#fff';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();if(on||want&&Math.sin(G.t*6)>0){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}
       drawStyleIcon(ctx,id,cell.x+cell.w/2,cell.y+cell.h*.42,Math.min(cell.w,cell.h)*.42);text((on?'✔ ':'')+(id==='crust'?'卷边':'对折'),cell.x+cell.w/2,cell.y+cell.h-20,20,'#6a3d22')});return}
@@ -646,6 +871,7 @@ function drawLeft(){
 }
 function drawBoard(){
   const b=G.board,{cx,cy,R}=L;
+  if(G.station==='fries'){drawFryBoard();return}
   // 圆木案板。
   ctx.fillStyle='#8a4b2a30';ctx.beginPath();ctx.arc(cx,cy+6,R*1.08,0,7);ctx.fill();
   const g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.2,cx,cy,R*1.1);g.addColorStop(0,'#f3c98f');g.addColorStop(1,'#d79a5b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.08,0,7);ctx.fill();
@@ -654,37 +880,166 @@ function drawBoard(){
   if(drag&&drag.type==='pizza'&&drag.pz===b)return;
   ctx.save();if(shakeT>0)ctx.translate(0,Math.sin(shakeT*60)*4);drawPizza(ctx,b,cx,cy,R);ctx.restore();
   if(b.phase==='knead'){const n=KNEAD_NEED,s=Math.max(28,R*.13);for(let i=0;i<n;i++)text(i<b.knead.count?'⭐':'☆',cx-(n-1)/2*s+i*s,cy+R*.86,s,i<b.knead.count?'#f5a623':'#c9a27a')}
-  if(b.phase==='sauce'){const w=R*1.3,h=20,x=cx-w/2,y=cy+R*1.0-h;ctx.fillStyle='#fff';rr(x,y,w,h,10);ctx.fill();ctx.fillStyle=SAUCES[b.sauce].color;rr(x,y,w*Math.min(1,b.cov/SAUCE_DONE),h,10);ctx.fill();ctx.strokeStyle='#e0c2a4';ctx.lineWidth=2;rr(x,y,w,h,10);ctx.stroke()}
+  // 压模：面团外一圈会呼吸的虚线圈 = 「放这里」。
+  if(b.phase==='mold'&&!G.stampAnim){const k=1+.04*Math.sin(G.t*5);ctx.save();ctx.setLineDash([16,12]);ctx.lineDashOffset=-G.t*30;ctx.strokeStyle='#ff9a3c';ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,R*.72*k,0,7);ctx.stroke();ctx.restore();
+    outlineText('模具放这里',cx,cy+R*.88,Math.max(22,R*.12),'#e2553e')}
+  if(b.phase==='sauce'){const w=R*1.3,h=22,x=cx-w/2,y=cy+R*1.0-h;ctx.fillStyle='#fff';rr(x,y,w,h,11);ctx.fill();ctx.fillStyle=SAUCES[b.sauce].color;rr(x,y,w*Math.min(1,b.cov/SAUCE_DONE),h,11);ctx.fill();ctx.strokeStyle='#e0c2a4';ctx.lineWidth=2;rr(x,y,w,h,11);ctx.stroke()}
   if(b.phase==='sauce'&&(b.helping||spoonAt)){const q=.15+((b.phaseT*.12)%.7),p=b.helping?{x:cx+Math.cos(b.phaseT*5)*q*R,y:cy+Math.sin(b.phaseT*5)*q*R}:spoonAt;text('🥄',p.x+12,p.y-14,Math.max(44,R*.24))}
+  // 压模飞行动画。
+  if(G.stampAnim){const a=G.stampAnim,k=Math.min(1,a.t/.4),e=1-(1-k)**3,x=a.x+(cx-a.x)*e,y=a.y+(cy-a.y)*e-Math.sin(k*Math.PI)*R*.4;drawMold(ctx,a.id,x,y,R*(.3+.62*e),true)}
+}
+// ===== 薯条绘制 =====
+// 薯条颜色：生（灰白）→ 金黄 → 浅褐（封顶）。
+function friesColor(p){const lerp=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),A=[232,226,200],B=[247,196,64],C=[214,140,52];
+  const v=p<.6?lerp(A,B,p/.6):lerp(B,C,Math.min(1,(p-.6)/.4));return`rgb(${v})`}
+const FRIED_P={raw:.2,golden:.6,brown:1};
+function drawStrips(c,x,y,s,p,n=9,salt=0,spread=1){
+  const col=friesColor(p),rnd=rngFrom(11);
+  for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.13*spread+(rnd()-.5)*.1,len=s*(.75+rnd()*.3),w=s*.13,bx=x+(i-(n-1)/2)*s*.09*spread;
+    c.save();c.translate(bx,y);c.rotate(a);c.fillStyle=col;rrc(c,-w/2,-len,w,len,w*.3);c.fill();c.strokeStyle='#00000018';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#ffffff40';c.fillRect(-w/2+w*.15,-len+w*.3,w*.22,len*.8);
+    if(salt){c.fillStyle='#fff';for(let k=0;k<salt*2;k++){c.fillRect(-w*.3+((k*37)%10)/10*w*.6,-len*((k*53)%10)/10,2,2)}}c.restore()}
+}
+// 红白条纹纸筒薯条。item.fried / item.salt。
+function drawFries(c,item,x,y,s){
+  const p=FRIED_P[item.fried]||.6,top=y-s*.05,bw=s*.62,tw=s*.42,h=s*.5;
+  drawStrips(c,x,top+s*.05,s*.62,p,7,item.salt?1:0,.8);
+  c.save();c.beginPath();c.moveTo(x-bw/2,top);c.lineTo(x+bw/2,top);c.lineTo(x+tw/2,top+h);c.lineTo(x-tw/2,top+h);c.closePath();c.fillStyle='#e8453c';c.fill();c.clip();
+  c.fillStyle='#fff';for(let k=-3;k<=3;k++){c.fillRect(x+k*bw*.2-bw*.04,top,bw*.08,h)}c.restore();
+  c.fillStyle='#ffd54a';c.beginPath();c.arc(x,top+h*.5,s*.07,0,7);c.fill();
+  c.strokeStyle='#b8322a';c.lineWidth=Math.max(1.5,s*.02);c.beginPath();c.moveTo(x-bw/2,top);c.lineTo(x+bw/2,top);c.lineTo(x+tw/2,top+h);c.lineTo(x-tw/2,top+h);c.closePath();c.stroke();
+  // 蘸酱：在薯条尖上挤一道波浪。
+  const d=item.dip&&DIPS[item.dip];if(d){c.strokeStyle=d.color;c.lineCap='round';c.lineWidth=Math.max(3,s*.07);c.beginPath();for(let k=0;k<=12;k++){const px=x-bw*.36+bw*.72*k/12,py=top-s*.2+Math.sin(k*1.3)*s*.05;k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
+    c.strokeStyle=d.hi;c.lineWidth=Math.max(1,s*.02);c.stroke()}
+}
+// 蘸酱瓶：有图用图，没图画一个挤瓶。
+function drawDipBottle(c,id,x,y,s){const im=IMG['dip_'+id];if(im){c.drawImage(im,x-s/2,y-s/2,s,s);return}
+  const d=DIPS[id],w=s*.46,h=s*.7;c.fillStyle=d.color;rrc(c,x-w/2,y-h/2+s*.12,w,h,w*.3);c.fill();c.fillStyle=d.hi;rrc(c,x-w*.32,y-h*.2,w*.18,h*.5,w*.08);c.fill();
+  c.fillStyle='#fff';rrc(c,x-w*.36,y,w*.72,h*.26,6);c.fill();c.fillStyle=d.color;c.beginPath();c.arc(x,y+h*.13,h*.07,0,7);c.fill();
+  c.fillStyle='#f4f4f4';c.beginPath();c.moveTo(x-w*.3,y-h/2+s*.12);c.lineTo(x+w*.3,y-h/2+s*.12);c.lineTo(x+w*.06,y-h/2-s*.08);c.lineTo(x-w*.06,y-h/2-s*.08);c.closePath();c.fill()}
+// 土豆：椭圆、浅褐色带小斑点；切过的地方有刀缝，切得越多缝越开。
+function drawPotato(c,P,cuts,peeled=1){
+  const n=cuts+1,gap=Math.min(8,cuts*1.5);
+  for(let i=0;i<n;i++){c.save();const x0=P.x+P.w*i/n,x1=P.x+P.w*(i+1)/n,off=(i-(n-1)/2)*gap;c.beginPath();c.rect(x0+off,P.y-20,x1-x0,P.h+40);c.clip();c.translate(off,0);
+    const g=c.createRadialGradient(P.x+P.w*.4,P.y+P.h*.35,4,P.x+P.w/2,P.y+P.h/2,P.w*.6);g.addColorStop(0,'#fff0b8');g.addColorStop(1,'#f0cf7a');c.fillStyle=g;c.beginPath();c.ellipse(P.x+P.w/2,P.y+P.h/2,P.w/2,P.h/2,0,0,7);c.fill();
+    // 没削掉的皮：按 peeled 比例从左到右剩一段褐色皮 + 小斑点。
+    if(peeled<1){c.save();c.beginPath();c.rect(P.x+P.w*peeled,P.y-20,P.w*(1-peeled)+2,P.h+40);c.clip();const g2=c.createRadialGradient(P.x+P.w*.4,P.y+P.h*.35,4,P.x+P.w/2,P.y+P.h/2,P.w*.6);g2.addColorStop(0,'#d9a866');g2.addColorStop(1,'#a8743c');c.fillStyle=g2;c.beginPath();c.ellipse(P.x+P.w/2,P.y+P.h/2,P.w/2,P.h/2,0,0,7);c.fill();
+      c.fillStyle='#7f5428';for(const[a,b]of[[.3,.3],[.6,.6],[.75,.35],[.4,.7],[.2,.55],[.85,.6]]){c.beginPath();c.arc(P.x+P.w*a,P.y+P.h*b,P.h*.035,0,7);c.fill()}c.restore()}
+    if(i>0){c.fillStyle='#fff3cf';c.fillRect(x0,P.y+P.h*.1,P.w*.02,P.h*.8)}c.restore()}
+}
+function drawCuttingBoard(){const{cx,cy,R}=L,w=R*1.9,h=R*1.45;
+  ctx.fillStyle='#8a4b2a30';rr(cx-w/2,cy-h/2+6,w,h,R*.18);ctx.fill();
+  const g=ctx.createLinearGradient(0,cy-h/2,0,cy+h/2);g.addColorStop(0,'#f6d6a2');g.addColorStop(1,'#dca56a');ctx.fillStyle=g;rr(cx-w/2,cy-h/2,w,h,R*.18);ctx.fill();
+  ctx.strokeStyle='#c4844a55';ctx.lineWidth=2;for(const k of[-.3,0,.3]){ctx.beginPath();ctx.moveTo(cx-w*.45,cy+h*k);ctx.lineTo(cx+w*.45,cy+h*k+6);ctx.stroke()}
+  ctx.fillStyle='#c4844a';ctx.beginPath();ctx.arc(cx+w*.42,cy-h*.36,R*.05,0,7);ctx.fill()}
+function drawFryBoard(){
+  const f=G.fry,{cx,cy,R}=L;drawCuttingBoard();
+  ctx.save();if(shakeT>0)ctx.translate(Math.sin(shakeT*80)*4,0);
+  if(f.phase==='peel'){const P=potatoRect();drawPotato(ctx,P,0,f.peel/FRY_PEELS);
+    const s=Math.max(28,R*.13);for(let i=0;i<FRY_PEELS;i++)text(i<f.peel?'✨':'·',cx-(FRY_PEELS-1)/2*s+i*s,cy+R*.62,s,'#c9a27a');
+    if(drag&&drag.type==='peel'&&drag.trail){ctx.strokeStyle='#fff3cfcc';ctx.lineCap='round';ctx.lineWidth=10;ctx.beginPath();drag.trail.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke()}}
+  else if(f.phase==='cut'){const P=potatoRect();drawPotato(ctx,P,f.cuts,1);
+    const s=Math.max(28,R*.13);for(let i=0;i<FRY_CUTS;i++)text(i<f.cuts?'🔪':'·',cx-(FRY_CUTS-1)/2*s+i*s,cy+R*.62,s,'#c9a27a');
+    if(drag&&drag.type==='cut'&&drag.trail){ctx.strokeStyle='#ffffffcc';ctx.lineCap='round';ctx.lineWidth=8;ctx.beginPath();drag.trail.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke()}}
+  else if(f.phase==='basket'){if(!(drag&&drag.type==='strips'))drawStrips(ctx,cx,cy+R*.3,R*.7,0,10,0,1.4);outlineText('点一下，放进炸锅',cx,cy+R*.62,Math.max(22,R*.12),'#e2553e')}
+  else if(f.phase==='fry'){outlineText(f.p<.45?'滋滋滋… 炸一炸':'金黄啦！点炸锅捞起来',cx,cy,Math.max(24,R*.13),f.p<.45?'#8a5a35':'#2f8a35')}
+  else if(f.phase==='shake'){const sx=Math.sin(G.t*(drag&&drag.type==='shake'?0:3))*R*.04+(f.knead.down?(f.knead.ext-f.knead.start)*.08:0);drawBasket(ctx,cx+sx,cy,R*.9,FRIED_P[f.fried]||.6,0);
+    for(let i=0;i<FRY_SHAKES;i++)text(i<f.shakes?'💧':'○',cx-(FRY_SHAKES-1)/2*R*.16+i*R*.16,cy+R*.62,Math.max(26,R*.12),'#c9a27a')}
+  else if(f.phase==='salt'){drawBasket(ctx,cx,cy,R*.9,FRIED_P[f.fried]||.6,f.salt);
+    const tilt=-.6+Math.sin(G.t*6)*.15;ctx.save();ctx.translate(cx+R*.35,cy-R*.55);ctx.rotate(tilt);ctx.fillStyle='#ffffff';rr(-R*.1,-R*.2,R*.2,R*.32,R*.06);ctx.fill();ctx.strokeStyle='#bfc9d4';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#9fb0c2';rr(-R*.11,-R*.26,R*.22,R*.08,R*.03);ctx.fill();text('盐',0,-R*.03,Math.max(20,R*.09),'#5a6a7a');ctx.restore();
+    for(let i=0;i<FRY_SALTS;i++)text(i<f.salt?'✨':'○',cx-(FRY_SALTS-1)/2*R*.16+i*R*.16,cy+R*.62,Math.max(26,R*.12),'#c9a27a')}
+  else if(f.phase==='dip'){drawBasket(ctx,cx,cy,R*.7,FRIED_P[f.fried]||.6,f.salt);const want=dipWanted(),rs=dipRects();
+    for(const id of DIP_IDS){const r=rs[id],on=want===id,pul=on?1+.05*Math.sin(G.t*6):1;ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.scale(pul,pul);
+      ctx.fillStyle=on?'#fff4c8':'#ffffffd8';rr(-r.w/2,-r.h/2,r.w,r.h,20);ctx.fill();ctx.strokeStyle=on?'#f09a1c':'#e8d6c4';ctx.lineWidth=on?5:3;ctx.stroke();
+      drawDipBottle(ctx,id,0,-r.h*.08,Math.min(r.w*.8,r.h*.62));text(DIPS[id].name,0,r.h/2-22,Math.max(20,Math.min(24,r.w*.16)),'#6a3d22');ctx.restore()}
+    outlineText(want?'客人要'+DIPS[want].name+'！':'挑一种蘸酱',cx,cy+R*.62,Math.max(22,R*.12),'#e2553e')}
+  else if(f.phase==='pack'){const k=Math.min(1,f.t/.6);drawFries(ctx,{fried:f.fried,salt:f.salt,dip:f.dip},cx,cy+R*.1,R*(.5+.4*k))}
+  else if(f.phase==='ready'&&f.item&&!(drag&&drag.pz===f.item)){drawFries(ctx,f.item,cx,cy+R*.1,R*.9);outlineText('点我端给客人',cx,cy+R*.62,Math.max(22,R*.12),'#e2553e')}
+  ctx.restore();
+}
+// 不锈钢网篮装薯条。
+function drawBasket(c,x,y,s,p,salt){
+  c.strokeStyle='#8f9aa6';c.lineWidth=Math.max(3,s*.03);c.beginPath();c.moveTo(x+s*.45,y-s*.05);c.lineTo(x+s*.85,y-s*.35);c.stroke();
+  c.fillStyle='#6b4a32';rrc(c,x+s*.75,y-s*.42,s*.22,s*.1,s*.04);c.fill();
+  drawStrips(c,x,y+s*.15,s*.5,p,11,salt,1.3);
+  c.save();c.beginPath();c.moveTo(x-s*.5,y-s*.05);c.lineTo(x+s*.5,y-s*.05);c.lineTo(x+s*.4,y+s*.35);c.lineTo(x-s*.4,y+s*.35);c.closePath();c.fillStyle='#c8d2dc66';c.fill();c.clip();
+  c.strokeStyle='#8f9aa6aa';c.lineWidth=1.5;for(let k=-10;k<=10;k++){c.beginPath();c.moveTo(x+k*s*.06,y-s*.1);c.lineTo(x+k*s*.06+s*.2,y+s*.4);c.stroke();c.beginPath();c.moveTo(x+k*s*.06,y-s*.1);c.lineTo(x+k*s*.06-s*.2,y+s*.4);c.stroke()}c.restore();
+  c.strokeStyle='#7d8894';c.lineWidth=Math.max(3,s*.03);c.beginPath();c.moveTo(x-s*.5,y-s*.05);c.lineTo(x+s*.5,y-s*.05);c.lineTo(x+s*.4,y+s*.35);c.lineTo(x-s*.4,y+s*.35);c.closePath();c.stroke();
+}
+// 炸锅（左栏）：锅身 + 金色油 + 气泡；炸的时候网篮泡在油里，计时圈：灰=还白、金=刚好、褐=封顶。
+function drawFryer(){
+  const r=L.left,f=G.fry,cx=r.x+r.w/2,s=Math.min(r.w*.9,r.h*.6),py=r.y+r.h*.52;
+  const frying=f.phase==='fry';
+  const ring=Math.min(r.w*.2,r.h*.1);timerRing(ctx,cx,r.y+ring*1.5+8,ring,frying?f.p:null,[[0,.45,'#d9cbb8'],[.45,.85,'#f7c440'],[.85,1,'#d38b32']]);
+  // 锅。
+  ctx.fillStyle='#55606c';rr(cx-s*.52,py-s*.2,s*1.04,s*.12,s*.05);ctx.fill();
+  const g=ctx.createLinearGradient(cx-s/2,0,cx+s/2,0);g.addColorStop(0,'#9aa6b2');g.addColorStop(.4,'#e4eaf0');g.addColorStop(1,'#8a96a2');ctx.fillStyle=g;rr(cx-s*.48,py-s*.12,s*.96,s*.5,s*.1);ctx.fill();
+  // 油面。
+  const og=ctx.createLinearGradient(0,py-s*.12,0,py);og.addColorStop(0,'#ffd66b');og.addColorStop(1,'#e9a93a');ctx.fillStyle=og;ctx.beginPath();ctx.ellipse(cx,py-s*.12,s*.46,s*.07,0,0,7);ctx.fill();
+  if(frying){drawStrips(ctx,cx,py-s*.1,s*.32,f.p,9,0,1);ctx.fillStyle='#ffd66bcc';ctx.beginPath();ctx.ellipse(cx,py-s*.1,s*.44,s*.05,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff6c8';for(let i=0;i<8;i++){const q=(G.t*1.5+i*.37)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.arc(cx+Math.sin(i*2.1)*s*.36,py-s*.12-q*s*.14,s*.02+q*s*.015,0,7);ctx.fill()}ctx.globalAlpha=1;
+    ctx.strokeStyle='#8f9aa6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx+s*.3,py-s*.14);ctx.lineTo(cx+s*.48,py-s*.36);ctx.stroke();ctx.fillStyle='#6b4a32';rr(cx+s*.42,py-s*.42,s*.16,s*.08,s*.03);ctx.fill()}
+  ctx.fillStyle='#3d4650';for(const k of[-.36,.36]){rr(cx+k*s-s*.06,py+s*.36,s*.12,s*.06,s*.02);ctx.fill()}
+  const lbl=f.phase==='basket'?'放进来':frying?(f.p<.45?'炸一炸…':'金黄！点我'):'炸锅';
+  if(frying&&f.p>=.45&&Math.sin(G.t*6)>0||f.phase==='basket'){ctx.strokeStyle='#ffb02e';ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke()}
+  text(lbl,cx,r.y+r.h-24,22,frying&&f.p>=.45?'#2f8a35':'#8a6a50');
 }
 function drawTray(){
   panel(L.tray,'#fff4e4e0');
-  const b=G.board,active=b&&b.phase==='top';
-  ING_IDS.forEach((id,i)=>{const r=L.boxes[i],own=save.ings.includes(id),n=save.stock[id]||0;
-    ctx.globalAlpha=own?(active?1:.7):.5;ctx.fillStyle='#fff';rr(r.x,r.y,r.w,r.h,18);ctx.fill();ctx.strokeStyle=INGS[id].color+'88';ctx.lineWidth=3;ctx.stroke();
+  const b=G.board,active=G.station==='pizza'&&b&&b.phase==='top';
+  ING_IDS.forEach((id,i)=>{const r=L.boxes[i],n=save.stock[id]||0;
+    ctx.globalAlpha=G.station==='fries'?.4:active?1:.7;ctx.fillStyle='#fff';rr(r.x,r.y,r.w,r.h,18);ctx.fill();ctx.strokeStyle=INGS[id].color+'88';ctx.lineWidth=3;ctx.stroke();
     const s=Math.min(r.w*.55,r.h*.58);drawIng(ctx,id,r.x+r.w/2,r.y+r.h*.42,s);
-    ctx.globalAlpha=1;
-    if(!own){text('🔒',r.x+r.w/2,r.y+r.h*.42,30);text('商店解锁',r.x+r.w/2,r.y+r.h-18,20,'#8a6a50');return}
     text(save.english?INGS[id].en:INGS[id].name,r.x+r.w/2,r.y+r.h-18,20,'#6a3d22');
-    const bx=r.x+r.w-22,by=r.y+22;ctx.fillStyle=n?'#ff7a59':'#bbb';ctx.beginPath();ctx.arc(bx,by,18,0,7);ctx.fill();text(String(n),bx,by+1,20,'#fff')});
+    const bx=r.x+r.w-22,by=r.y+22;ctx.fillStyle=n?'#ff7a59':'#bbb';ctx.beginPath();ctx.arc(bx,by,18,0,7);ctx.fill();text(String(n),bx,by+1,20,'#fff');ctx.globalAlpha=1});
 }
 function drawPass(){
   panel(L.pass,'#fff8eee0');text('出餐台',L.pass.x+L.pass.w/2,L.pass.y+22,20,'#8a6a50');
   passSlots().forEach((s,i)=>{ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.strokeStyle='#e8d6c4';ctx.lineWidth=3;ctx.stroke();
-    const pz=G.pass[i];if(pz&&!(drag&&drag.pz===pz))drawPizza(ctx,pz,s.x,s.y,s.r*.86)});
+    const pz=G.pass[i];if(pz&&!(drag&&drag.pz===pz)){const bob=Math.sin(G.t*4+i)*2;isFries(pz)?drawFries(ctx,pz,s.x,s.y+bob,s.r*1.5):drawPizza(ctx,pz,s.x,s.y+bob,s.r*.86)}});
 }
-// 空闲提示：几秒没动作，在该操作的地方出现会动的小手。
+// 引导：小手 + 半透明「幽灵」物件沿虚线从起点滑到终点（教拖动）；或者在原地点一点（教点按）、左右摆（教搓/抖）。
+function ghostPath(a,c,e,obj){
+  ctx.save();ctx.setLineDash([10,10]);ctx.lineDashOffset=-G.t*40;ctx.strokeStyle='#ff9a3caa';ctx.lineWidth=5;ctx.lineCap='round';
+  const mx=(a.x+c.x)/2,my=Math.min(a.y,c.y)-Math.abs(c.x-a.x)*.15;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,c.x,c.y);ctx.stroke();ctx.restore();
+  // 二次贝塞尔上的点。
+  const q=1-e,x=q*q*a.x+2*q*e*mx+e*e*c.x,y=q*q*a.y+2*q*e*my+e*e*c.y;
+  if(obj){ctx.globalAlpha=.6;obj(x,y);ctx.globalAlpha=1}
+  return{x,y};
+}
+function hand(x,y,press){const s=Math.max(56,L.R*.3);ctx.save();ctx.translate(x+s*.18,y+s*.42);if(press)ctx.scale(.85,.85);ctx.shadowColor='#0005';ctx.shadowBlur=8;text('👆',0,0,s);ctx.restore()}
 function drawHint(){
-  if(!G.playing||drag||G.idle<(save.day<=2?2.5:5))return;const b=G.board,k=(G.t*1.2)%1,e=1-(1-k)**2;let x,y;
-  const path=(a,c)=>{x=a.x+(c.x-a.x)*e;y=a.y+(c.y-a.y)*e};const mid=r=>({x:r.x+r.w/2,y:r.y+r.h/2}),center={x:L.cx,y:L.cy};
-  if(b&&b.phase==='knead'){x=L.cx+Math.sin(G.t*4)*L.R*.4;y=L.cy+L.R*.2}
-  else if(b&&b.phase==='mold'){const t=targetCustomer(),id=t&&t.order.shape&&save.molds.includes(t.order.shape)?t.order.shape:'circle';path(mid(moldCells()[moldList().indexOf(id)]),center)}
-  else if(b&&b.phase==='sauce'){x=L.cx+Math.cos(G.t*3)*L.R*.4;y=L.cy+Math.sin(G.t*3)*L.R*.4}
+  if(!G.playing||drag||G.stampAnim)return;
+  const b=G.board,mold=G.station==='pizza'&&b&&b.phase==='mold';
+  // 压模一直有引导；其它步骤停 1.5 秒（第 1、2 天）/ 3 秒没动作才出现。
+  if(!mold&&G.idle<(save.day<=2?1.5:3))return;
+  const k=(G.t*.8)%1,e=Math.min(1,k/.75),ease=1-(1-e)**2;
+  const mid=r=>({x:r.x+r.w/2,y:r.y+r.h/2}),center={x:L.cx,y:L.cy};
+  const tap=p=>hand(p.x,p.y,Math.sin(G.t*8)>0),drag2=(a,c,obj)=>{const p=ghostPath(a,c,ease,obj);hand(p.x,p.y,e<1)};
+  if(G.station==='fries'){const f=G.fry;
+    if(f.phase==='peel'){const P=potatoRect();hand(P.x+P.w*(.2+.6*ease),P.y+P.h*.4,false)}
+    else if(f.phase==='dip'){const r=dipRects()[dipWanted()||'ketchup'];tap({x:r.x+r.w/2,y:r.y+r.h/2})}
+    else if(f.phase==='cut'){const P=potatoRect(),i=Math.min(FRY_CUTS-1,f.cuts),x=P.x+P.w*(i+1)/(FRY_CUTS+1);hand(x,P.y-10+P.h*1.1*ease,false)}
+    else if(f.phase==='basket')drag2({x:L.cx,y:L.cy+L.R*.2},mid(L.left),(x,y)=>drawStrips(ctx,x,y+L.R*.2,L.R*.4,0,7,0,1));
+    else if(f.phase==='fry'){if(f.p>=.45)tap(mid(L.left))}
+    else if(f.phase==='shake')hand(L.cx+Math.sin(G.t*6)*L.R*.4,L.cy+L.R*.1,false);
+    else if(f.phase==='salt')tap({x:L.cx,y:L.cy});
+    else if(f.phase==='ready'){const s=bestSeatFor(f.item);if(s>=0){const sr=seatRects()[s];drag2(center,{x:sr.x+sr.w*.25,y:sr.y+sr.h*.5})}}
+    else serveHint(drag2);
+    return}
+  if(b&&b.phase==='knead'){hand(L.cx+Math.sin(G.t*4)*L.R*.4,L.cy+L.R*.2,false);outlineText('⟵ ⟶',L.cx,L.cy-L.R*.15,Math.max(36,L.R*.2),'#ff9a3c')}
+  else if(mold){const id=suggestMold();drag2(mid(moldCells()[moldList().indexOf(id)]),center,(x,y)=>drawMold(ctx,id,x,y,L.R*(.18+.35*ease),false))}
+  else if(b&&b.phase==='sauce'){hand(L.cx+Math.cos(G.t*3)*L.R*.4,L.cy+Math.sin(G.t*3)*L.R*.4,false)}
   else if(b&&b.phase==='top'){const t=targetCustomer(),c=countTops(b.toppings),need=t&&t.order.items.find(it=>(c[it.id]||0)<it.n);
-    if(need)path(mid(L.boxes[ING_IDS.indexOf(need.id)]),center);else if(t&&t.order.style&&b.style!==t.order.style){x=mid(styleCells()[styleList().indexOf(t.order.style)]).x;y=mid(styleCells()[styleList().indexOf(t.order.style)]).y}else{const i=freeOven();if(i<0)return;path(center,mid(L.ovens[i]))}}
-  else{const ready=G.pass[0]||(G.ovens.find(o=>o&&o.t/o.dur>=.6)||{}).pizza;if(!ready)return;const s=bestSeatFor(ready);if(s<0)return;const sr=seatRects()[s];
-    const from=G.pass[0]?passSlots()[0]:mid(L.ovens[G.ovens.findIndex(o=>o&&o.pizza===ready)]);path(from,{x:sr.x+sr.w*.25,y:sr.y+sr.h*.5})}
-  text('👆',x+10,y+30,Math.max(52,L.R*.28));
+    if(need)drag2(mid(L.boxes[ING_IDS.indexOf(need.id)]),center,(x,y)=>drawIng(ctx,need.id,x,y,L.R*.36));
+    else if(t&&t.order.style&&b.style!==t.order.style)tap(mid(styleCells()[styleList().indexOf(t.order.style)]));
+    else{const i=freeOven();if(i<0)return;drag2(center,mid(L.ovens[i]),(x,y)=>drawPizza(ctx,b,x,y,L.R*.35))}}
+  else serveHint(drag2);
+}
+// 有做好的东西：从出餐台 / 烤箱拖到客人身上。
+function serveHint(drag2){
+  const ready=G.pass[0]||(G.ovens.find(o=>o&&o.t/o.dur>=.6)||{}).pizza;if(!ready)return;const s=bestSeatFor(ready);if(s<0)return;const sr=seatRects()[s];
+  const from=G.pass[0]?passSlots()[0]:(r=>({x:r.x+r.w/2,y:r.y+r.h/2}))(L.ovens[G.ovens.findIndex(o=>o&&o.pizza===ready)]);drag2(from,{x:sr.x+sr.w*.25,y:sr.y+sr.h*.5});
 }
 function draw(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
@@ -694,9 +1049,10 @@ function draw(dt){
   // 拖动中的东西画在最上层。
   if(drag){
     if(drag.type==='ing')drawIng(ctx,drag.id,drag.x,drag.y,L.R*.42);
-    else if(drag.type==='mold')drawMold(ctx,drag.id,drag.x,drag.y,L.R*.55);
-    else if(drag.type==='pizza')drawPizza(ctx,drag.pz,drag.x,drag.y,drag.src==='board'?L.R*.6:L.R*.45);
+    else if(drag.type==='mold')drawMold(ctx,drag.id,drag.x,drag.y,L.R*.55,true);
+    else if(drag.type==='pizza'){if(isFries(drag.pz))drawFries(ctx,drag.pz,drag.x,drag.y,L.R*.6);else drawPizza(ctx,drag.pz,drag.x,drag.y,drag.src==='board'?L.R*.6:L.R*.45)}
     else if(drag.type==='top')drawIng(ctx,drag.id,drag.x,drag.y,L.R*.36,drag.rot);
+    else if(drag.type==='strips')drawStrips(ctx,drag.x,drag.y+L.R*.2,L.R*.5,0,9,0,1);
   }
   drawHint();
   particles=particles.filter(q=>(q.life-=dt)>0);for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;ctx.globalAlpha=Math.min(1,q.life*2);if(q.star)text('★',q.x,q.y,q.r*3,q.c);else{ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}}ctx.globalAlpha=1;
@@ -718,29 +1074,30 @@ function passAt(p){const s=passSlots();for(let i=0;i<s.length;i++)if(G.pass[i]&&
 cv.addEventListener('pointerdown',e=>{
   if(!G.playing||G.paused||activeId!==null)return;e.preventDefault();activeId=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const p=ptOf(e),b=G.board;G.idle=0;
-  // 出餐台 / 烤好的烤箱：拖（或点）披萨给客人。
+  // 出餐台 / 烤好的烤箱：拖（或点）给客人。
   const pi=passAt(p);if(pi>=0){drag={type:'pizza',src:'pass',pz:G.pass[pi],...p,sx:p.x,sy:p.y};return}
   const oi=ovenAt(p);
   if(oi>=0){const o=G.ovens[oi];
     if(o&&o.t/o.dur>=.6){drag={type:'pizza',src:'oven',i:oi,pz:o.pizza,...p,sx:p.x,sy:p.y};return}
     if(o){takeOut(oi);return}
-    if(oi>=save.ovens){toast('第 2 个烤箱在商店里解锁');return}
-    if(b&&b.phase==='top'){putInOven(oi);return}
+    if(G.station==='pizza'&&b&&b.phase==='top'){putInOven(oi);return}
     toast(b?'先把披萨做好再烤哦':'烤箱空着呢');return}
   const si=seatAt(p);
   if(si>=0){const pz=bestPizzaFor(si);if(pz){if(serve(pz,si))removeReady(pz)}else if(G.pass.length){G.seats[si].shake=.6;sfx.no();toast('这不是我点的哦')}else{sfx.click();toast('看看气泡，客人想要这些')}return}
-  // 配料盒。
+  // 配料盒（在薯条站点配料 = 切回披萨）。
   for(let i=0;i<ING_IDS.length;i++)if(inR(p,L.boxes[i])){const id=ING_IDS[i];
-    if(!save.ings.includes(id)){toast('打烊后去商店解锁'+INGS[id].name);sfx.no();return}
+    if(G.station==='fries'){setStation('pizza');return}
     if(!b||b.phase!=='top'){toast(b?'先把面饼做好，再放配料':'等面团来了再放');return}
-    if(!G.free&&!(save.stock[id]>0)){const need=waiting().some(c=>c.order.items.some(it=>it.id===id));
-      if(need){save.stock[id]=5;persist();toast('送你 5 个'+INGS[id].name+'！')}else{toast(INGS[id].name+'用完啦，打烊后去商店买');return}}
+    if(!G.free&&!(save.stock[id]>0)){save.stock[id]=5;persist();toast('送你 5 个'+INGS[id].name+'！')}
     drag={type:'ing',id,...p};sfx.click();if(save.english)voice('en_'+id);return}
+  if(G.station==='fries'){friesDown(p);return}
   if(!b)return;
-  // 左侧工具：模具 / 酱料。
-  if(b.phase==='mold'){const cells=moldCells(),ids=moldList();for(let i=0;i<cells.length;i++)if(inR(p,cells[i])){const id=ids[i];if(!save.molds.includes(id)){toast(MOLDS[id].name+'模具在商店解锁');return}drag={type:'mold',id,...p};sfx.click();return}}
+  // 左侧工具：模具（拖或点）/ 卷边对折 / 酱料。
+  if(b.phase==='mold'&&!G.stampAnim){const cells=moldCells(),ids=moldList();for(let i=0;i<cells.length;i++)if(inR(p,cells[i])){drag={type:'mold',id:ids[i],...p,sx:p.x,sy:p.y,cell:cells[i]};sfx.click();return}}
   if(b.phase==='top'){const cells=styleCells(),ids=styleList();for(let i=0;i<cells.length;i++)if(inR(p,cells[i])){const id=ids[i];b.style=b.style===id?null:id;sfx.stamp();shakeT=.2;burst(L.cx,L.cy,'#ffe27a',14);G.idle=0;return}}
-  if(b.phase==='sauce'){const cells=sauceCells();for(let i=0;i<cells.length;i++)if(inR(p,cells[i])){const id=SAUCE_IDS[i];if(!save.sauces.includes(id)){toast(SAUCES[id].name+'在商店解锁');return}setSauce(b,id);return}}
+  if(b.phase==='sauce'){const cells=sauceCells();for(let i=0;i<cells.length;i++)if(inR(p,cells[i])){setSauce(b,SAUCE_IDS[i]);return}}
+  // 压模阶段直接点面团：用推荐的模具压下去。
+  if(b.phase==='mold'&&!G.stampAnim&&inR(p,L.board)){const id=suggestMold(),c=moldCells()[moldList().indexOf(id)];G.stampAnim={id,t:0,x:c.x+c.w/2,y:c.y+c.h/2};sfx.click();return}
   // 案板上：揉面、涂酱、拖走配料、拖披萨去烤箱。
   if((p.x-L.cx)**2+(p.y-L.cy)**2>(L.R*1.1)**2)return;
   if(b.phase==='knead'){kneadDown(b.knead,p.x);drag={type:'knead'};return}
@@ -750,72 +1107,127 @@ cv.addEventListener('pointerdown',e=>{
     if(onPizza(p,b))drag={type:'pizza',src:'board',pz:b,...p,sx:p.x,sy:p.y};
   }
 });
+// 薯条站按下：按当前步骤分派。点按都算数（切一刀 / 下锅 / 捞起 / 抖一下 / 撒一下），也支持对应的手势。
+function friesDown(p){
+  const f=G.fry,onPot=inR(p,L.left),onBoard=inR(p,L.board);
+  if(f.phase==='peel'&&onBoard){drag={type:'peel',sx:p.x,sy:p.y,minX:p.x,maxX:p.x,trail:[p]};return}
+  if(f.phase==='dip'){const rs=dipRects();for(const id of DIP_IDS)if(inR(p,rs[id])){addDip(id);return}return}
+  if(f.phase==='cut'&&onBoard){drag={type:'cut',sx:p.x,sy:p.y,minX:p.x,maxX:p.x,minY:p.y,maxY:p.y,trail:[p]};return}
+  if(f.phase==='basket'){if(onPot){dropIn();return}if(onBoard){drag={type:'strips',...p,sx:p.x,sy:p.y};return}}
+  if(f.phase==='fry'&&(onPot||onBoard)){liftFries(false);return}
+  if(f.phase==='shake'&&onBoard){kneadDown(f.knead,p.x);drag={type:'shake',sx:p.x,sy:p.y};return}
+  if(f.phase==='salt'&&onBoard){saltOnce();drag={type:'salt',lastX:p.x,dir:0};return}
+  if(f.phase==='ready'&&f.item&&onBoard){drag={type:'pizza',src:'fry',pz:f.item,...p,sx:p.x,sy:p.y};return}
+}
 cv.addEventListener('pointermove',e=>{
   if(e.pointerId!==activeId||!drag)return;const p=ptOf(e),b=G.board;G.idle=0;
   if(drag.type==='knead'){if(b&&b.phase==='knead'){const before=b.knead.count;kneadMove(b.knead,p.x,L.R*1.2);if(b.knead.count>before){sfx.knead();b.wob+=1.3;if(b.knead.count>=KNEAD_NEED){drag=null;kneadDone(b)}}}return}
   if(drag.type==='sauce'){if(b&&b.phase==='sauce'){spoonAt=p;const u=toUnit(p);if(u.x*u.x+u.y*u.y<1.3){paintSauce(b,u.x,u.y);if(Math.random()<.25)sfx.squish()}}if(!b||b.phase!=='sauce'){drag=null;spoonAt=null}return}
+  // 削皮：一笔横着划过土豆 4 成宽就削一下，同一笔来回可以削好几下。
+  if(drag.type==='peel'){const P=potatoRect(),d=drag;d.trail.push(p);if(d.trail.length>14)d.trail.shift();d.minX=Math.min(d.minX,p.x);d.maxX=Math.max(d.maxX,p.x);
+    if(d.maxX-d.minX>P.w*.4){peelOnce();d.minX=d.maxX=p.x;if(G.fry.phase!=='peel')drag=null}return}
+  // 切土豆：一笔划过土豆一大半（竖着或横着都行）就切一刀，同一笔可以来回切好几刀。
+  if(drag.type==='cut'){const P=potatoRect(),d=drag;d.trail.push(p);if(d.trail.length>14)d.trail.shift();
+    if(p.x>P.x-20&&p.x<P.x+P.w+20){d.minY=Math.min(d.minY,p.y);d.maxY=Math.max(d.maxY,p.y)}d.minX=Math.min(d.minX,p.x);d.maxX=Math.max(d.maxX,p.x);
+    if(d.maxY-d.minY>P.h*.55||d.maxX-d.minX>P.w*.5){d.cutOnce=true;chop();d.minX=d.maxX=p.x;d.minY=d.maxY=p.y;if(G.fry.phase!=='cut')drag=null}return}
+  if(drag.type==='shake'){const f=G.fry;if(f.phase!=='shake'){drag=null;return}const before=f.knead.count;kneadMove(f.knead,p.x,L.R*.6);if(f.knead.count>before){drag.moved=true;shakeOnce();if(f.phase!=='shake')drag=null}return}
+  if(drag.type==='salt'){const d=drag,dx=p.x-d.lastX;if(Math.abs(dx)>30){const dir=Math.sign(dx);if(d.dir&&dir!==d.dir)saltOnce();d.dir=dir;d.lastX=p.x}if(G.fry.phase!=='salt')drag=null;return}
   drag.x=p.x;drag.y=p.y;
 });
 function endPointer(e,cancel){
   if(e.pointerId!==activeId)return;activeId=null;const d=drag;drag=null;spoonAt=null;if(!d)return;
   const b=G.board,p=ptOf(e);if(b&&d.type==='knead')b.knead.down=false;
   if(cancel){if(d.type==='top'&&b)b.toppings.push({id:d.id,x:d.ox,y:d.oy,rot:d.rot});return}
+  const moved=d.sx!=null&&Math.hypot(p.x-d.sx,p.y-d.sy)>20;
+  if(d.type==='peel'){if(!moved&&inR(p,potatoRect()))peelOnce();return}
+  if(d.type==='cut'){if(!d.cutOnce&&inR(p,potatoRect()))chop();return}
+  if(d.type==='strips'){if(!moved||inR(p,L.left)||p.x<L.board.x+L.board.w*.3)dropIn();else sfx.no();return}
+  if(d.type==='shake'){G.fry.knead.down=false;if(!moved&&!d.moved)shakeOnce();return}
+  if(d.type==='salt')return;
   if(d.type==='ing'){if(b&&b.phase==='top'&&onPizza(p,b)){const u=toUnit(p);addTopping(b,d.id,u.x,u.y)}else sfx.no();return}
   // 把摆好的配料拖出披萨 = 拿掉（还回配料盒）。
   if(d.type==='top'){if(b&&onPizza(p,b)){const u=toUnit(p);b.toppings.push({id:d.id,x:u.x,y:u.y,rot:d.rot})}else{if(!G.free){save.stock[d.id]=(save.stock[d.id]||0)+1;persist()}sfx.click()}return}
-  if(d.type==='mold'){if(b&&b.phase==='mold'&&(p.x-L.cx)**2+(p.y-L.cy)**2<=(L.R*1.05)**2)stampMold(b,d.id);else sfx.no();return}
+  // 模具：点一下 = 自动飞过去压；拖到案板任何地方松手都算；拖回左栏才取消。
+  if(d.type==='mold'){if(!b||b.phase!=='mold')return;
+    if(!moved){const c=d.cell;G.stampAnim={id:d.id,t:0,x:c.x+c.w/2,y:c.y+c.h/2};return}
+    if(inR(p,L.left)){toast('拖到面团上，或者点一下模具');sfx.no();return}
+    if((p.x-L.cx)**2+(p.y-L.cy)**2<=(L.R*.6)**2)stampMold(b,d.id);else G.stampAnim={id:d.id,t:.15,x:p.x,y:p.y};return}
   if(d.type==='pizza'){
-    const moved=Math.hypot(p.x-d.sx,p.y-d.sy)>20;
-    if(d.src==='board'){const oi=ovenAt(p);if(oi>=0&&!G.ovens[oi]&&oi<save.ovens)putInOven(oi);else if(!moved){const i=freeOven();if(i>=0)putInOven(i);else toast('烤箱都满啦，等一等')}return}
+    if(d.src==='board'){const oi=ovenAt(p);if(oi>=0&&!G.ovens[oi])putInOven(oi);else if(!moved){const i=freeOven();if(i>=0)putInOven(i);else toast('烤箱都满啦，等一等')}return}
     if(!moved){tapReady(d.pz);return}
     const si=seatAt(p);if(si>=0){if(serve(d.pz,si))removeReady(d.pz);return}
     if(d.src==='oven'&&inR(p,L.pass))takeOut(d.i);
+    if(d.src==='fry'&&inR(p,L.pass)&&G.pass.length<PASS_CAP){G.pass.push(d.pz);G.fry=newFry()}
   }
 }
 cv.addEventListener('pointerup',e=>endPointer(e,false));
 cv.addEventListener('pointercancel',e=>endPointer(e,true));
 
 // ===== HUD / 浮层 =====
-function updateHud(){$('#coins b').textContent=save.coins;$('#mute').textContent=save.muted?'🔇':'♪';$('#pauseBtn').hidden=!G.playing}
-let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,1900)}
-function hideScreens(){for(const id of['home','shop','settings','album','pauseScreen','result'])$('#'+id).hidden=true}
+function updateHud(){$('#coins b').textContent=save.coins;$('#mute').textContent=save.muted?'🔇':'♪';$('#pauseBtn').hidden=!G.playing;updateStationBtn(true)}
+// 披萨 / 薯条切换按钮：另一边有客人在等时会发光跳动。
+let stationKey='';
+function updateStationBtn(force){
+  const el=$('#station'),show=save.fries&&G.playing&&!G.paused&&$('#home').hidden;
+  const other=G.station==='pizza'?(friesUncovered().length>0||G.fry&&(G.fry.phase==='ready'||G.fry.phase==='fry'&&G.fry.p>=.45)):(!!G.board&&uncovered().length>0);
+  const key=[show,G.station,other].join();if(key===stationKey&&!force)return;stationKey=key;
+  el.hidden=!show;el.textContent=G.station==='pizza'?'🍟 薯条':'🍕 披萨';el.classList.toggle('call',!!other);
+  const b=L.board;if(b&&show){el.style.left=(b.x+b.w-el.offsetWidth-6)+'px';el.style.top=(b.y+6)+'px'}
+}
+let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2200)}
+function hideScreens(){clearTimeout(toastTimer);$('#toast').hidden=true;for(const id of['home','shop','settings','album','pauseScreen','result','celebrate'])$('#'+id).hidden=true}
 function showAlbum(){hideScreens();$('#album').hidden=false;const a=loadAlbum();$('#albumEmpty').hidden=a.length>0;$('#albumGrid').innerHTML=a.map((u,i)=>`<img src="${u}" alt="我做的第 ${a.length-i} 份披萨">`).join('')}
 function showHome(){
   hideScreens();G.playing=false;G.board=null;G.paused=false;$('#home').hidden=false;
   $('#homeKid').src=window.KidAvatar?KidAvatar.url('assets/kid_chef.png'):'assets/kid_chef.png';
   $('#homeDay').textContent=`第 ${save.day} 天 · 今天有 ${customersFor(save.day)} 位客人`;
-  const it=nextUnlock(save);$('#homeGoal').textContent=it?`下一个可以解锁：${it.name}（${it.price} 🪙${save.day<it.day?'，第 '+it.day+' 天开放':''}）`:'全部解锁啦！';
+  $('#homeGoal').innerHTML=goalHTML();
   updateHud();dirty=true;
 }
-function iconURL(kind,id){if(kind==='ing'&&ING_SPR[id])return ING_SPR[id].src;const k=kind+id;if(iconCache[k])return iconCache[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+// 商店图标：配料用素材，模具 / 酱 / 产品 / 烤箱 / 薯条用同一套画法现画。
+function samplePizza(style,fruit){const pz=newPizza();pz.phase='top';pz.shape='circle';pz.mask=shapeMask('circle');pz.sauce=fruit?'cheese':'tomato';pz.wob=1.7;ensureSauceCv(pz).getContext('2d').fillRect(0,0,SAUCE_M,SAUCE_M);pz.sauceCv.getContext('2d').fillStyle='#fff';pz.sauceCv.getContext('2d').fillRect(0,0,SAUCE_M,SAUCE_M);
+  pz.style=style;pz.bake='good';const ids=fruit?['strawberry','blueberry','strawberry','blueberry']:['tomato','mushroom','pepper','olive'];pz.toppings=ids.map((id,i)=>({id,x:Math.cos(i*1.57+.6)*.42,y:Math.sin(i*1.57+.6)*.42,rot:i}));return pz}
+// 商店图标：画到小画布再转图片。本地 file:// 打开时画过图片的画布会被浏览器锁住（导出报错），这时改用纯矢量重画一次，避免空白破图。
+function iconURL(kind,id){if(kind==='ing'&&ING_SPR[id])return ING_SPR[id].src;const k=kind+id;if(iconCache[k])return iconCache[k];
+  try{return iconCache[k]=paintIcon(kind,id)}catch(_){vectorOnly=true;try{return iconCache[k]=paintIcon(kind,id)}catch(_2){return''}finally{vectorOnly=false}}}
+function paintIcon(kind,id){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   if(kind==='ing')drawIng(x,id,64,64,110);else if(kind==='mold')drawMold(x,id,64,64,46);
-  else{x.fillStyle=SAUCES[id].color;rrc(x,30,32,68,76,22);x.fill();x.fillStyle='#c98a5a';rrc(x,26,22,76,18,8);x.fill()}
-  try{return iconCache[k]=c.toDataURL()}catch(_){return''}}
-const TABS=[['food','🥫 食材'],['mold','⭕ 模具'],['ing','🍅 配料'],['new','🍕 新产品'],['gear','🔥 设备'],['deco','🎀 装扮']];
+  else if(kind==='sauce')drawJar(x,id,64,70,40);
+  else if(kind==='product')drawPizza(x,samplePizza(id==='fruit'?null:id,id==='fruit'),64,64,52);
+  else if(kind==='normal')drawPizza(x,samplePizza(null,false),64,64,52);
+  else if(kind==='oven')ovenArt(x,14,14,100,100,id==='fast'?{pizza:samplePizza(null,false),t:.7,dur:1}:null,0);
+  else if(kind==='fries')drawFries(x,{fried:'golden',salt:1},64,72,110);
+  return c.toDataURL()}
+const TABS=[['food','🥫 食材'],['deco','🎀 装扮'],['kitchen','🍕 我的厨房']];
 let shopTab='food';
 function showShop(){hideScreens();$('#shop').hidden=false;renderShop()}
 function renderShop(){
-  $('#shopCoins').textContent=save.coins;
+  $('#shopCoins').textContent=save.coins;$('#shopGoal').innerHTML=goalHTML();
   $('#tabs').innerHTML=TABS.map(([id,t])=>`<button class="tab${id===shopTab?' on':''}" data-tab="${id}">${t}</button>`).join('');
   $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;sfx.click();renderShop()});
-  const list=SHOP.filter(it=>it.cat===shopTab&&(it.kind!=='pack'||save.ings.includes(it.ing)));
+  const list=SHOP.filter(it=>it.cat===shopTab);
   $('#cards').innerHTML=list.map(it=>{const st=canBuy(save,it);
-    const icon=it.kind==='pack'||it.kind==='ing'?`<img src="${iconURL('ing',it.ing)}" alt="">`:it.kind==='mold'?`<img src="${iconURL('mold',it.mold)}" alt="">`:it.kind==='sauce'?`<img src="${iconURL('sauce',it.sauce)}" alt="">`:it.kind==='product'?`<span class="emo">${PRODUCTS[it.product].emo}</span>`:it.kind==='cloth'?`<span class="swatch" style="background:repeating-linear-gradient(45deg,${CLOTHS[it.cloth].top} 0 12px,#fff 12px 18px)"></span>`:`<span class="emo">${it.kind==='oven'?'🔥':'⚡'}</span>`;
-    const extra=it.kind==='pack'?`<small>还剩 ${save.stock[it.ing]||0} 个</small>`:'';
-    const btn=st==='owned'&&it.kind==='cloth'?`<button class="buy wear" data-wear="${it.cloth}">${save.cloth===it.cloth?'✔ 用着呢':'换上'}</button>`:st==='owned'?'<small>✔ 已拥有</small>':`<button class="buy" data-id="${it.id}"${st==='ok'?'':' disabled'}>${st==='day'?'🔒 第 '+it.day+' 天':it.price+' 🪙'}</button>`;
-    return`<div class="item${st==='owned'?' owned':''}">${icon}<div>${it.name}</div>${extra}${btn}</div>`}).join('');
+    const img=u=>`<img src="${u}" alt="">`;
+    const icon=it.kind==='pack'?img(iconURL('ing',it.ing)):it.kind==='mold'?img(iconURL('mold',it.mold)):it.kind==='sauce'?img(iconURL('sauce',it.sauce)):it.kind==='product'?img(iconURL('product',it.product))
+      :it.kind==='cloth'?`<span class="swatch" style="background:repeating-linear-gradient(45deg,${CLOTHS[it.cloth].top} 0 12px,#fff 12px 18px)"></span>`:it.kind==='oven'?img(iconURL('oven','2')):it.kind==='fast'?img(iconURL('oven','fast')):img(iconURL('fries',''));
+    let cls='item',foot;
+    if(it.kind==='pack')foot=`<small>还剩 ${save.stock[it.ing]||0} 个</small><button class="buy" data-id="${it.id}"${st==='ok'?'':' disabled'}>${it.price} 🪙 买一包</button>`;
+    else if(it.kind==='cloth'){const on=save.cloth===it.cloth;cls+=on?' equipped':' owned';foot=on?'<span class="chip on">✔ 用着呢</span>':`<button class="buy wear" data-wear="${it.cloth}">换上</button>`}
+    else if(st==='goal'){cls+=' locked';foot=`<span class="chip lock">🔒 四种披萨各卖 1 份（${save.made.length}/4）</span>`}
+    else{cls+=' owned';foot='<span class="chip own">✔ 已拥有</span>'}
+    return`<div class="${cls}"><div class="ic">${icon}</div><div>${it.name}</div>${foot}</div>`}).join('');
   $('#cards').querySelectorAll('.wear').forEach(b=>b.onclick=()=>{save.cloth=b.dataset.wear;persist();sfx.click();renderShop()});
   $('#cards').querySelectorAll('.buy:not(.wear)').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.id);const s=buy(save,it);if(!s)return;save=s;persist();sfx.coin();voice('zh_buy');toast('买好啦：'+it.name);renderShop();updateHud()});
   // 钱不够的按钮点了也给个提示（禁用按钮不触发 click，所以挂在卡片上）。
-  $('#cards').querySelectorAll('.item').forEach((card,i)=>{const it=list[i];card.addEventListener('click',e=>{if(e.target.closest('.buy:not(:disabled)'))return;const st=canBuy(save,it);if(st==='coins'){toast('再卖几份披萨吧！');voice('zh_poor')}else if(st==='day')toast(`第 ${it.day} 天就能买啦`)})});
+  $('#cards').querySelectorAll('.item').forEach((card,i)=>{const it=list[i];card.addEventListener('click',e=>{if(e.target.closest('.buy:not(:disabled)'))return;const st=canBuy(save,it);if(st==='coins'){toast('再卖几份披萨吧！');voice('zh_poor')}else if(st==='goal')toast('四种披萨各卖 1 份，就能炸薯条啦')})});
 }
 function showSettings(){hideScreens();$('#settings').hidden=false;renderSettings()}
 function renderSettings(){
   const busy=$('#busyT');busy.hidden=save.day<4;busy.classList.toggle('on',!save.busyOff);busy.querySelector('b').textContent=save.busyOff?'关':'开';
   const en=$('#enT');en.classList.toggle('on',save.english);en.querySelector('b').textContent=save.english?'开':'关';
 }
-function pause(){if(!G.playing||G.paused)return;G.paused=true;drag=null;activeId=null;spoonAt=null;$('#toast').hidden=true;$('#pauseScreen').hidden=false}
-function resume(){G.paused=false;$('#pauseScreen').hidden=true;lastT=performance.now()}
+function pause(){if(!G.playing||G.paused)return;G.paused=true;drag=null;activeId=null;spoonAt=null;$('#toast').hidden=true;$('#pauseScreen').hidden=false;updateStationBtn(true)}
+function resume(){G.paused=false;$('#pauseScreen').hidden=true;lastT=performance.now();updateStationBtn(true)}
 
 $('#openBtn').onclick=startDay;$('#freeBtn').onclick=startFree;$('#albumBtn').onclick=()=>{sfx.click();showAlbum()};$('#albumBack').onclick=()=>{sfx.click();showHome()};$('#shopBtn').onclick=()=>{sfx.click();showShop()};$('#setBtn').onclick=()=>{sfx.click();showSettings()};
 $('#shopBack').onclick=()=>{sfx.click();showHome()};$('#setClose').onclick=()=>{sfx.click();showHome()};
@@ -824,13 +1236,15 @@ $('#enT').onclick=()=>{save.english=!save.english;persist();sfx.click();renderSe
 $('#voiceT').onclick=()=>window.KidVoice&&KidVoice.openPanel();
 $('#toShop').onclick=()=>{sfx.click();showShop()};$('#nextDay').onclick=startDay;
 $('#mute').onclick=()=>{save.muted=!save.muted;persist();updateHud()};
-$('#pauseBtn').onclick=pause;$('#resume').onclick=resume;$('#quit').onclick=()=>{resume();showHome()};
+$('#pauseBtn').onclick=pause;
+$('#station').onclick=()=>setStation(G.station==='pizza'?'fries':'pizza');
+$('#celebrateGo').onclick=()=>{$('#celebrate').hidden=true;sfx.click();if(G.playing){G.paused=false;lastT=performance.now();setStation('fries')}else showHome();updateHud()};$('#resume').onclick=resume;$('#quit').onclick=()=>{resume();showHome()};
 $('#pauseScreen').addEventListener('click',e=>{if(e.target.id==='pauseScreen')resume()});
 addEventListener('keydown',e=>{if(e.key==='Escape')G.paused?resume():pause();else if(e.key==='m'||e.key==='M')$('#mute').click()});
 // 切后台、旋转屏幕自动暂停，点一下继续。
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 let lastLand=innerWidth>=innerHeight;
-const onResize=()=>{layout();const land=innerWidth>=innerHeight;if(land!==lastLand){lastLand=land;pause()}};
+const onResize=()=>{layout();updateStationBtn(true);const land=innerWidth>=innerHeight;if(land!==lastLand){lastLand=land;pause()}};
 addEventListener('resize',onResize);visualViewport&&visualViewport.addEventListener('resize',onResize);
 addEventListener('kidavatarchange',()=>{if(!$('#home').hidden)showHome()});
 
@@ -841,14 +1255,21 @@ if(qa)window.__pizzaQA={
   state:()=>({playing:G.playing,paused:G.paused,busy:G.busy,seatN:G.seatN,queue:G.queue,served:G.served,total:G.total,stars:G.stars,earned:G.earned,
     board:G.board&&{phase:G.board.phase,shape:G.board.shape,kneads:G.board.knead.count,cov:G.board.cov,toppings:countTops(G.board.toppings)},
     ovens:G.ovens.map(o=>o&&{p:o.t/o.dur}),pass:G.pass.length,seats:G.seats.map(c=>c&&{animal:c.animal,state:c.state,order:c.order,hearts:c.hearts}),
-    target:(t=>t&&t.order)(targetCustomer()),save:clone(save)}),
+    target:(t=>t&&t.order)(targetCustomer()),save:clone(save),station:G.station,fryPhase:G.fry&&G.fry.phase,passKinds:G.pass.map(x=>isFries(x)?'fries':'pizza')}),
   layout:()=>({W,H,land:L.land,cx:L.cx,cy:L.cy,R:L.R,boxes:L.boxes,ovens:L.ovens,pass:L.pass,passSlots:passSlots(),seats:seatRects(),molds:moldCells(),sauces:sauceCells(),styles:styleCells(),left:L.left,steps:L.steps,counter:L.counter,tray:L.tray}),
-  startDay,startFree,closeDay,pause,resume,putInOven,takeOut,showShop,showAlbum,showHome,showSettings,album:()=>loadAlbum().length,
+  startDay,startFree,closeDay,pause,resume,putInOven,takeOut,showShop,showAlbum,showHome,showSettings,celebrate,album:()=>loadAlbum().length,
   setStyle(id){if(G.board)G.board.style=id},
+  station:id=>setStation(id),setFryP(p){if(G.fry)G.fry.p=p},
+  setOrder(i,o){const c=G.seats[i];if(c){c.order={shape:null,items:[],product:null,style:null,fries:false,noPizza:false,...o};c.gotPizza=c.gotFries=false}},
+  layoutFry:()=>({potato:potatoRect(),dips:dipRects(),pot:L.left,board:L.board,station:$('#station').getBoundingClientRect().toJSON()}),fry:()=>({...G.fry,knead:undefined,item:G.fry&&G.fry.item}),
+  // 一键完成薯条当前步骤。
+  fryStep(dip){const f=G.fry;if(f.phase==='peel'){while(f.phase==='peel')peelOnce()}else if(f.phase==='dip')addDip(dip||dipWanted()||'ketchup');else if(f.phase==='cut'){while(f.phase==='cut')chop()}else if(f.phase==='basket')dropIn();else if(f.phase==='fry'){f.p=.6;liftFries(false)}else if(f.phase==='shake'){while(f.phase==='shake')shakeOnce()}else if(f.phase==='salt'){while(f.phase==='salt')saltOnce()}else if(f.phase==='pack')finishFries()},
+  // 强制通关：直接把四种披萨记成已卖出并弹出庆祝。
+  complete(){let newly=false;for(const k of GOAL_KINDS)newly=recordServe(save,k)||newly;persist();celebrate();return save.fries},
   // 一键完成当前步骤（揉→压→酱）；配料按目标客人摆够。
   finishStep(){const b=G.board;if(!b)return;if(b.phase==='knead'){b.knead.count=KNEAD_NEED;kneadDone(b)}else if(b.phase==='mold'){const t=targetCustomer();stampMold(b,t&&t.order.shape&&save.molds.includes(t.order.shape)?t.order.shape:'circle')}else if(b.phase==='sauce')sauceDone(b);else if(b.phase==='top'){const t=targetCustomer();if(t&&t.order.style)b.style=t.order.style;if(t)for(const it of t.order.items){const c=countTops(b.toppings)[it.id]||0;for(let k=c;k<it.n;k++)addTopping(b,it.id,(Math.random()-.5)*.9,(Math.random()-.5)*.9)}}},
   bake(i=0,p=.75){const o=G.ovens[i];if(o)o.t=o.dur*p},
-  serveAll(){for(const pz of[...G.pass]){const s=bestSeatFor(pz);if(s>=0&&serve(pz,s))removeReady(pz)}},
+  serveAll(){for(const pz of[...G.pass,...(G.fry&&G.fry.item?[G.fry.item]:[])]){const s=bestSeatFor(pz);if(s>=0&&serve(pz,s))removeReady(pz)}},
   spawnNow(){G.spawnT=0},
   setSave(o){save=loadSave({...save,...o});persist();updateHud()},
   flowers:()=>window.KidRewards?KidRewards.getState().flowers:0
