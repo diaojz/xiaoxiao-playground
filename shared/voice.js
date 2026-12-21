@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const DEFAULTS = { en: 'ana', zh: 'xiaoxiao' };
+  const DEFAULTS = { en: 'ava', zh: 'xiaoxiao' };
   const PACKS = {
     en: [
       { id: 'ana', name: '安娜（Ana）', description: '卡通小女孩' },

@@ -26,6 +26,18 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 #home{background:url(assets/bg_shopfront.png) center/cover no-repeat,linear-gradient(170deg,#ffe3c4,#fff4df);padding:0}
 .homeWrap{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;padding:max(84px,env(safe-area-inset-top)) 4vw 4vh}
 .homeKid{width:100%;max-width:520px;max-height:76dvh;object-fit:contain;filter:drop-shadow(0 12px 18px #6b3a1f55)}
+.rank{margin:6px auto 0;display:flex;align-items:center;gap:10px;justify-content:center;font-size:22px;font-weight:900;color:#7a4313}.rank .bar{width:180px;height:16px;border-radius:9px;background:#f3dcc6;overflow:hidden}.rank .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc54a,#ff8a3d);border-radius:9px;transition:width .6s}.rank small{font-size:20px;color:#a07a5a}.rank.big{font-size:26px;margin:0 0 12px}
+.bookScroll{overflow:auto;min-height:0;padding:4px 6px 10px}.bookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:4px}
+.bcard{position:relative;display:grid;justify-items:center;gap:2px;padding:12px 8px;border-radius:26px;background:#fff;border:5px solid #eadbcd;box-shadow:0 5px #efd6bf;font-weight:900;color:#6a3d22;font-size:22px;min-height:180px}
+.bcard img{width:96px;height:96px;object-fit:contain}.bcard .en{font-size:20px;color:#e2553e}.bcard .st{font-size:20px;letter-spacing:2px;color:#f0a020}
+.bcard.lock{background:#f6efe8;color:#b9a593}.bcard.lock img{filter:brightness(0) opacity(.18)}.bcard.lv2{border-color:#c4ccd6;box-shadow:0 5px #aeb8c4}.bcard.lv3{border-color:#ffc54a;box-shadow:0 5px #e0a030;background:linear-gradient(#fffbe8,#fff)}
+.bcard.lv3::after{content:'';position:absolute;inset:0;border-radius:22px;background:linear-gradient(110deg,transparent 40%,#ffffff99 50%,transparent 60%);background-size:250% 100%;animation:shine 2.4s infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.tipHead{margin:16px 0 8px;font-size:26px;color:#7a4313}.tipHead small{font-size:20px;color:#a07a5a}
+.tipList{display:grid;gap:10px}.tip{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border-radius:20px;background:#fff;border:3px solid #f5dcc6;font-size:22px;font-weight:800;color:#6a3d22;text-align:left}.tip b{font-size:30px}.tip.lock{color:#c0ad9b;background:#f8f2ec}.tip small{font-size:20px;color:#e2553e;margin-left:auto;font-style:italic}
+.cardPanel{text-align:center;max-width:560px}.cardPanel .bigImg{width:200px;height:200px;object-fit:contain;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}.cardPanel h2{margin:4px 0;font-size:40px}.cardPanel .enBig{font-size:44px;font-weight:900;color:#e2553e;margin:0}.cardPanel .fact{font-size:24px;line-height:1.5;color:#6a3d22;margin:10px 0}.cardPanel .say{font-size:22px;color:#8a6a50;font-style:italic}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.learned{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}.learned:empty{display:none}.learned .lc{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:20px;background:#fff6d6;border:3px solid #ffd36b;font-size:20px;font-weight:900;color:#7a4313;animation:pop .5s both}.learned .lc img{width:44px;height:44px;object-fit:contain}
 .iconRow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
 .iconBtn{min-width:112px;min-height:104px;border-radius:26px;background:#fff;border:3px solid #f5cfb4;box-shadow:0 5px #f0c39f;font-size:44px;display:grid;place-items:center;line-height:1.1;padding:8px}
 .iconBtn span{font-size:22px;font-weight:900;color:#9a5a35}
@@ -74,13 +86,15 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 <a id="back" class="card" href="../index.html">‹ 合集</a>
 <div id="hudR"><div id="coins" class="card pill" aria-label="金币">🪙 <b>0</b></div><button id="mute" class="round card" aria-label="静音">♪</button><button id="pauseBtn" class="round card" aria-label="暂停">Ⅱ</button></div>
 <div id="toast" hidden></div><button id="station" hidden>🍟 薯条</button>
-<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.png" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><p id="homeDay">第 1 天</p><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn">🎨<span>自由厨房</span></button><button id="albumBtn" class="iconBtn">📷<span>我的菜单</span></button><button id="shopBtn" class="iconBtn">🛒<span>商店</span></button><button id="setBtn" class="iconBtn">⚙️<span>设置</span></button></div><div id="homeGoal" class="goal"></div></div></div></section>
+<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.png" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><p id="homeDay">第 1 天</p><div id="homeRank" class="rank"></div><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn">🎨<span>自由厨房</span></button><button id="bookBtn" class="iconBtn">📖<span>小厨师图鉴</span></button><button id="albumBtn" class="iconBtn">📷<span>我的菜单</span></button><button id="shopBtn" class="iconBtn">🛒<span>商店</span></button><button id="setBtn" class="iconBtn">⚙️<span>设置</span></button></div><div id="homeGoal" class="goal"></div></div></div></section>
 <section id="shop" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="shopBack" class="ghost">‹ 返回</button><h2>商店</h2><div class="pill">🪙 <b id="shopCoins">0</b></div></div><div class="goal shopGoal" id="shopGoal"></div><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div></div></section>
 <section id="settings" class="screen" hidden><div class="panel"><h2>设置</h2><button id="busyT" class="toggle"><span>🍕 忙碌餐厅（多位客人）</span><b></b></button><button id="enT" class="toggle"><span>🔤 配料说英语</span><b></b></button><button id="voiceT" class="toggle"><span>🔊 声音设置</span><b style="background:#ffe08a;color:#7a4313">选</b></button><div class="btns"><button id="setClose" class="primary">好了</button></div></div></section>
 <section id="album" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="albumBack" class="ghost">‹ 返回</button><h2>我的菜单</h2><span style="min-width:120px"></span></div><p id="albumEmpty">还没有照片哦～去「自由厨房」做一份披萨吧！</p><div class="albumGrid" id="albumGrid"></div></div></section>
+<section id="book" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="bookBack" class="ghost">‹ 返回</button><h2>小厨师图鉴</h2><span style="min-width:120px"></span></div><div id="bookRank" class="rank big"></div><div class="bookScroll"><div class="bookGrid" id="bookGrid"></div><h3 class="tipHead">🍳 厨房小知识 <small id="tipCount"></small></h3><div class="tipList" id="tipList"></div></div></div></section>
+<section id="cardPop" class="screen" hidden><div class="panel cardPanel"><div id="cardBody"></div><div class="btns"><button id="cardEn" class="primary">🔊 English</button><button id="cardZh" class="ghost">🔊 中文</button><button id="cardClose" class="ghost">好了</button></div></div></section>
 <section id="pauseScreen" class="screen" hidden><div class="panel"><h2>休息一下</h2><p>披萨等你回来！</p><div class="btns"><button id="resume" class="primary">继续做</button><button id="quit" class="ghost">回店门口</button></div></div></section>
 <section id="celebrate" class="screen" hidden><div class="panel"><div class="bigEmo">🍕🍓🧀🥟 → 🍟</div><h2>通关啦！小小大厨师！</h2><p>四种披萨都做过啦，薯条店开张！<br>削皮、切条、下锅炸、抖抖油、撒点盐、挤蘸酱，端给客人吧！</p><div id="celebrateGoal" class="goal"></div><div class="btns"><button id="celebrateGo" class="primary big">去炸薯条 🍟</button></div></div></section>
-<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.png" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="goal" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
+<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.png" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="learned" id="resultLearn"></div><div class="goal" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
 <script src="../shared/avatar.js"></script><script src="../shared/voice.js"></script><script src="../shared/rewards.js"></script>
 <script>
 (()=>{'use strict';
@@ -126,7 +140,7 @@ const GOAL_INFO={normal:{name:'普通披萨',emo:'🍕'},fruit:{name:'水果甜�
 // 订单或做好的披萨属于哪一种（披萨饺 > 卷边 > 水果 > 普通）。
 const productKind=o=>o.style==='fold'?'fold':o.style==='crust'?'crust':o.product==='fruit'?'fruit':'normal';
 
-function newSave(){return{v:3,day:1,coins:0,stock:Object.fromEntries(ING_IDS.map(id=>[id,10])),ings:[...ING_IDS],molds:[...MOLD_IDS],sauces:[...SAUCE_IDS],products:Object.keys(PRODUCTS),cloths:Object.keys(CLOTHS),cloth:'plain',ovens:2,fast:true,busyOff:false,english:true,muted:false,totalStars:0,sold:0,made:[],fries:false,friesSold:0}}
+function newSave(){return{v:3,day:1,coins:0,stock:Object.fromEntries(ING_IDS.map(id=>[id,10])),ings:[...ING_IDS],molds:[...MOLD_IDS],sauces:[...SAUCE_IDS],products:Object.keys(PRODUCTS),cloths:Object.keys(CLOTHS),cloth:'plain',ovens:2,fast:true,busyOff:false,english:true,muted:false,totalStars:0,sold:0,made:[],fries:false,friesSold:0,book:{},perfect:0}}
 const nat=(v,d=0)=>Number.isSafeInteger(v)&&v>=0?v:d;
 // 读档容错：未知字段丢掉，缺的补默认。老存档自动升级成「全部解锁」，只保留金币、天数、库存、装扮、通关进度等。
 function loadSave(raw){
@@ -139,6 +153,9 @@ function loadSave(raw){
   s.fries=raw.fries===true||s.made.length===GOAL_KINDS.length;
   // 配料说英语默认开（老存档没有这个开关时也算开）。
   s.english=raw.english!==false;
+  // 图鉴分数、满分次数（老存档没有就从 0 开始）。
+  if(raw.book&&typeof raw.book==='object'&&!Array.isArray(raw.book))for(const id of BOOK_IDS){const v=nat(raw.book[id]);if(v)s.book[id]=v}
+  s.perfect=nat(raw.perfect);
   return s;
 }
 // 通关进度：done 已做过的种类，left 还差的，all 是否全部完成。
@@ -270,7 +287,47 @@ function kneadMove(k,x,w){
   return k;
 }
 function rngFrom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const API={INGS,ING_IDS,MOLD_IDS,SAVORY,FRUITS,PRODUCTS,STYLE_IDS,CLOTHS,MOLDS,SAUCES,SHOP,KNEAD_NEED,newSave,loadSave,customersFor,isBusy,seatsFor,bakeTime,bakeState,freeStock,genOrder,rescueStock,countTops,matchOrder,heartTip,payout,dayFlowers,owns,canBuy,buy,GOAL_KINDS,GOAL_INFO,productKind,goalProgress,recordServe,FRY_CUTS,FRY_SHAKES,FRY_SALTS,friesState,friesPayout,FRY_PEELS,DIPS,DIP_IDS,pickDip,SHAPES,inside,shapeMask,paintAt,coverage,newKnead,kneadDown,kneadMove,rngFrom};
+// ===== 小厨师图鉴 / 厨房小知识 / 等级：边玩边学 =====
+// 每张卡：中文名、英文单词、一句中文小知识、一句英文短句（都有配音）。cat：veg 蔬菜 / fruit 水果 / fries 薯条站。
+const BOOK={
+  tomato:{name:'番茄',en:'Tomato',cat:'veg',fact:'番茄红红的，里面藏着好多小籽。',say:'A tomato is red and juicy.'},
+  mushroom:{name:'蘑菇',en:'Mushroom',cat:'veg',fact:'蘑菇长得像一把小伞，喜欢阴凉的地方。',say:'A mushroom looks like a little umbrella.'},
+  pepper:{name:'青椒',en:'Pepper',cat:'veg',fact:'青椒切开是空心的，里面有白白的籽。',say:'A green pepper is crunchy.'},
+  corn:{name:'玉米',en:'Corn',cat:'veg',fact:'一根玉米上有好几百颗玉米粒！',say:'Corn is yellow and sweet.'},
+  olive:{name:'橄榄',en:'Olive',cat:'veg',fact:'橄榄长在树上，可以榨出橄榄油。',say:'Olives grow on olive trees.'},
+  pineapple:{name:'菠萝',en:'Pineapple',cat:'fruit',fact:'菠萝外面扎手，里面又甜又香。',say:'A pineapple is sweet and prickly.'},
+  strawberry:{name:'草莓',en:'Strawberry',cat:'fruit',fact:'草莓的小籽长在外面，数都数不完！',say:'A strawberry is red and sweet.'},
+  blueberry:{name:'蓝莓',en:'Blueberry',cat:'fruit',fact:'蓝莓小小圆圆，一串一串长在小树上。',say:'Blueberries are small and blue.'},
+  potato:{name:'土豆',en:'Potato',cat:'fries',fact:'土豆长在泥土里，削皮切条就能炸薯条。',say:'Potatoes grow under the ground.'},
+  ketchup:{name:'番茄酱',en:'Ketchup',cat:'fries',fact:'番茄酱是用番茄做的，酸酸甜甜。',say:'Ketchup is made from tomatoes.'},
+  cheese:{name:'芝士酱',en:'Cheese',cat:'fries',fact:'芝士是用牛奶做的，烤热了会拉出长长的丝。',say:'Cheese is made from milk.'}
+};
+const BOOK_IDS=Object.keys(BOOK);
+// 卡片星级按「做得好不好」攒分：每次端出去加这份的星星数（1~3）。1 分点亮，8 分银卡，20 分金卡。
+const BOOK_LV=[1,8,20];
+const bookLevel=pts=>BOOK_LV.filter(n=>pts>=n).length;
+// 记一次上菜：ids 用到的卡，stars 这份的星星。返回新点亮 / 升级的卡。
+function recordBook(save,ids,stars){const out=[];for(const id of new Set(ids)){if(!BOOK[id])continue;const a=bookLevel(save.book[id]||0);save.book[id]=(save.book[id]||0)+stars;const b=bookLevel(save.book[id]);if(b>a)out.push({id,lv:b})}return out}
+// 厨房小知识：每做出 2 份三星（满分）解锁下一张。
+const TIPS=[
+  {t:'做饭前先洗手，搓搓手心和手背！',say:'Wash your hands!'},
+  {t:'烤箱很烫，要请大人帮忙哦。',say:'The oven is hot!'},
+  {t:'面团多揉一揉，烤出来软软的。',say:'Knead the dough.'},
+  {t:'水果和蔬菜要先洗干净再吃。',say:'Wash the fruit.'},
+  {t:'刀很锋利，切菜要大人陪着。',say:'Knives are very sharp.'},
+  {t:'热油会溅出来，炸东西时站远一点。',say:'Hot oil! Stand back.'},
+  {t:'吃东西要慢慢嚼，不着急。',say:'Eat slowly.'},
+  {t:'每天吃不同颜色的蔬菜水果。',say:'Eat a rainbow!'},
+  {t:'做完饭，一起把厨房收拾干净。',say:'Clean up the kitchen.'},
+  {t:'好吃的东西和大家一起分享。',say:'Sharing is caring.'}
+];
+const TIP_EVERY=2;
+const tipsUnlocked=save=>Math.min(TIPS.length,Math.floor(save.perfect/TIP_EVERY));
+// 等级：按累计星星。
+const RANKS=[{at:0,name:'小学徒',en:'Little helper',emo:'🥄'},{at:20,name:'小厨师',en:'Little cook',emo:'🧑‍🍳'},{at:60,name:'大厨师',en:'Chef',emo:'👨‍🍳'},{at:120,name:'披萨大师',en:'Pizza master',emo:'🍕'},{at:200,name:'金牌大厨',en:'Super chef',emo:'🏅'}];
+function rankOf(stars){let i=0;RANKS.forEach((r,k)=>{if(stars>=r.at)i=k});const next=RANKS[i+1];return{i,...RANKS[i],next:next||null,toNext:next?next.at-stars:0}}
+
+const API={INGS,ING_IDS,MOLD_IDS,SAVORY,FRUITS,PRODUCTS,STYLE_IDS,CLOTHS,MOLDS,SAUCES,SHOP,KNEAD_NEED,newSave,loadSave,customersFor,isBusy,seatsFor,bakeTime,bakeState,freeStock,genOrder,rescueStock,countTops,matchOrder,heartTip,payout,dayFlowers,owns,canBuy,buy,GOAL_KINDS,GOAL_INFO,productKind,goalProgress,recordServe,FRY_CUTS,FRY_SHAKES,FRY_SALTS,friesState,friesPayout,BOOK,BOOK_IDS,BOOK_LV,bookLevel,recordBook,TIPS,TIP_EVERY,tipsUnlocked,RANKS,rankOf,FRY_PEELS,DIPS,DIP_IDS,pickDip,SHAPES,inside,shapeMask,paintAt,coverage,newKnead,kneadDown,kneadMove,rngFrom};
 globalThis.__test=API;if(typeof document==='undefined')return;
 
 // ===== 存档 =====
@@ -298,7 +355,10 @@ const sfx={
   shake:()=>tone(420+Math.random()*80,.08,'triangle',.08,0,1.3),
   salt:()=>{for(let i=0;i<3;i++)tone(2400+Math.random()*900,.03,'square',.02,i*.03)}
 };
-let voiceEl;function voice(id){if(save.muted||!window.KidVoice)return;try{voiceEl=voiceEl||new Audio();voiceEl.pause();voiceEl.src=KidVoice.url(id);voiceEl.play().catch(()=>{})}catch(_){}}
+let voiceEl,voiceRun=0;function voice(id){voiceSeq([id])}
+// 按顺序连着念几条（上一条念完再念下一条）；新的一次会打断旧的。
+function voiceSeq(ids){if(save.muted||!window.KidVoice||!ids.length)return;const run=++voiceRun;try{voiceEl=voiceEl||new Audio();let k=0;
+  const next=()=>{if(run!==voiceRun||k>=ids.length)return;voiceEl.onended=next;voiceEl.onerror=next;voiceEl.src=KidVoice.url(ids[k++]);voiceEl.play().catch(()=>{})};voiceEl.pause();next()}catch(_){}}
 
 // ===== 图片：全部可缺省，缺了用矢量画法顶上 =====
 const IMG={},ING_SPR={};
@@ -382,7 +442,7 @@ const PASS_CAP=2;
 function startDay(){
   hideScreens();sfx.click();G.free=false;
   G.busy=isBusy(save);G.seatN=seatsFor(save.day,G.busy);G.seats=[];G.queue=customersFor(save.day);G.total=G.queue;
-  G.spawnT=.8;G.board=null;G.ovens=[null,null];G.pass=[];G.station='pizza';G.fry=newFry();G.stampAnim=null;G.served=0;G.stars=0;G.earned=0;G.t=0;G.idle=0;G.said={};
+  G.spawnT=.8;G.board=null;G.ovens=[null,null];G.pass=[];G.station='pizza';G.fry=newFry();G.stampAnim=null;G.served=0;G.stars=0;G.earned=0;G.t=0;G.idle=0;G.said={};G.learned=[];
   G.rng=qa?rngFrom(save.day*131+7):Math.random;G.playing=true;G.paused=false;drag=null;activeId=null;particles=[];floats=[];
   if(save.day===4&&G.busy)toast('今天客人变多啦！烤披萨的时候可以做下一份');
   else toast(`第 ${save.day} 天，开店啦！`);
@@ -519,12 +579,17 @@ function serve(pz,seat){
     kind=productKind({style:pz.style,product:c.order.product});newly=recordServe(save,kind)||false;
     if(!newly&&save.made.length<GOAL_KINDS.length&&!G.said['goal_'+kind]&&save.made.includes(kind)){G.said['goal_'+kind]=1;setTimeout(()=>toast(`${GOAL_INFO[kind].emo} ${GOAL_INFO[kind].name}做好啦！（${save.made.length}/4 种）`),700)}
   }
+  // 图鉴：披萨按用到的配料，薯条记土豆和蘸酱；满分记一次，攒够解锁小知识；等级看总星星。
+  const used=isFries(pz)?['potato',...(pz.dip?[pz.dip]:[])]:pz.toppings.map(t=>t.id);
+  const rankBefore=rankOf(save.totalStars).i,tipBefore=tipsUnlocked(save);
+  const ups=recordBook(save,used,pay.stars);if(pay.stars>=3)save.perfect++;
   c.ate=pz;save.coins+=pay.coins;save.totalStars+=pay.stars;persist();
+  learnNews(ups,tipsUnlocked(save)>tipBefore,rankOf(save.totalStars).i>rankBefore);
   G.stars+=pay.stars;G.earned+=pay.coins;
   const done=(c.order.noPizza||c.gotPizza)&&(!c.order.fries||c.gotFries);
   if(done){c.state='eat';c.t=0;G.served++}else{c.t=0;setTimeout(()=>toast(needF(c)?'还要一份薯条 🍟':'还要一份披萨 🍕'),300)}
   const sr=seatRects()[seat];if(sr){burst(sr.x+sr.w*.25,sr.y+sr.h*.5,'#ffd54a',20);flyCoins(sr.x+sr.w*.25,sr.y+sr.h*.4,pay.coins)}
-  sfx.coin();if(done)setTimeout(()=>voice('zh_yum'),250);G.idle=0;
+  sfx.coin();if(done)setTimeout(()=>voice(save.english&&Math.random()<.5?'en_yummy':'zh_yum'),250);G.idle=0;
   if(newly)setTimeout(celebrate,1100);
   return true;
 }
@@ -596,8 +661,41 @@ function closeDay(){
     clearTimeout(toastTimer);$('#toast').hidden=true;$('#result').hidden=false;$('#resultTitle').textContent=`打烊啦！第 ${day} 天`;
     const avg=G.served?G.stars/G.served:0,st=avg>=2.6?3:avg>=1.8?2:1;$('#resultStars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
     $('#resultRewards').innerHTML=[`🍕 卖出 ${G.served} 份`,`🪙 +${G.earned}`,`🌺 小红花 +${flowers}`].map(r=>`<span>${r}</span>`).join('');
+    const ln=G.learned||[],more=ln.length-4;
+    $('#resultLearn').innerHTML=ln.slice(0,4).map(x=>`<span class="lc">${x.img?`<img src="${x.img}" alt="">`:`<b>${x.emo}</b>`}${x.text}</span>`).join('')+(more>0?`<span class="lc"><b>📖</b>还有 ${more} 项，去图鉴看看</span>`:'');
     renderUnlock($('#resultUnlock'));updateHud();
   },900);
+}
+// ===== 图鉴 / 小知识 / 等级 界面 =====
+const cardImg=id=>id==='ketchup'||id==='cheese'?`assets/dip_${id}.png`:`assets/ing_${id}.png`;
+const stars3=lv=>'★'.repeat(lv)+'☆'.repeat(3-lv);
+function rankHTML(){const r=rankOf(save.totalStars),pct=r.next?Math.round((save.totalStars-r.at)/(r.next.at-r.at)*100):100;
+  return`<span>${r.emo} ${r.name}</span><span class="bar"><i style="width:${pct}%"></i></span><small>${r.next?`再得 ${r.toNext} ⭐ 升级`:'最高级啦！'}</small>`}
+// 边玩边学：新卡点亮 / 卡片升级 / 新知识 / 升级，弹提示 + 配音，并记进今天的「学到了」。
+function learnNews(ups,newTip,rankUp){
+  const said=[];G.learned=G.learned||[];
+  for(const u of ups){const b=BOOK[u.id];G.learned.push({img:cardImg(u.id),text:u.lv===1?`新卡片：${b.name} ${b.en}`:`${b.name} 升到 ${stars3(u.lv)}`});said.push('en_'+u.id)}
+  if(newTip){const i=tipsUnlocked(save)-1;G.learned.push({emo:'🍳',text:'新知识：'+TIPS[i].t});said.push('zh_tip_'+i)}
+  if(rankUp){const r=rankOf(save.totalStars);G.learned.push({emo:r.emo,text:`升级啦：${r.name}！`});said.unshift('zh_rank_'+r.i);setTimeout(confetti,1200)}
+  if(!ups.length&&!newTip&&!rankUp)return;
+  const top=G.learned[G.learned.length-1];setTimeout(()=>{toast('📖 '+top.text);sfx.win();voiceSeq(said.slice(0,3))},1300);
+}
+function showBook(){hideScreens();$('#book').hidden=false;renderBook();if(!G.said.book){G.said.book=1;voice('zh_book')}}
+function renderBook(){
+  $('#bookRank').innerHTML=rankHTML();
+  $('#bookGrid').innerHTML=BOOK_IDS.map(id=>{const b=BOOK[id],lv=bookLevel(save.book[id]||0);
+    return`<button class="bcard ${lv?'lv'+lv:'lock'}" data-id="${id}" aria-label="${b.name}"><img src="${cardImg(id)}" alt="" onerror="this.style.visibility='hidden'"><span>${lv?b.name:'？？'}</span><span class="en">${lv?b.en:''}</span><span class="st">${stars3(lv)}</span></button>`}).join('');
+  $('#bookGrid').querySelectorAll('.bcard').forEach(el=>el.onclick=()=>openCard(el.dataset.id));
+  const n=tipsUnlocked(save);$('#tipCount').textContent=`${n}/${TIPS.length}`;
+  $('#tipList').innerHTML=TIPS.map((t,i)=>i<n?`<button class="tip" data-i="${i}"><b>🔊</b>${t.t}<small>${t.say}</small></button>`:`<div class="tip lock"><b>🔒</b>再做 ${(i+1)*TIP_EVERY-save.perfect} 份三星披萨解锁</div>`).join('');
+  $('#tipList').querySelectorAll('button.tip').forEach(el=>el.onclick=()=>{sfx.click();voiceSeq(['zh_tip_'+el.dataset.i,'en_tip_'+el.dataset.i])});
+}
+let cardId=null;
+function openCard(id){const b=BOOK[id],lv=bookLevel(save.book[id]||0);sfx.click();
+  if(!lv){toast(b.cat==='fries'?'去薯条站做一份就能点亮！':'做一份放了它的披萨就能点亮！');voice('zh_lock');return}
+  cardId=id;$('#cardPop').hidden=false;
+  $('#cardBody').innerHTML=`<img class="bigImg" src="${cardImg(id)}" alt="${b.name}"><h2>${b.name}</h2><p class="enBig">${b.en}</p><div class="st" style="font-size:30px;color:#f0a020">${stars3(lv)}</div><p class="fact">${b.fact}</p><p class="say">“${b.say}”</p>${lv<3?`<small style="font-size:20px;color:#a07a5a">做出更好的作品（多拿星星），卡片会升级成${lv<2?'银卡':'金卡'}</small>`:''}`;
+  voiceSeq(['en_'+id,'en_say_'+id]);
 }
 // 通关进度条：四种披萨各一格，后面跟薯条。
 // HTML 里的小图标：有图用图，图坏了退回 emoji（不会出现破图框）。
@@ -1175,13 +1273,13 @@ function updateStationBtn(force){
   const b=L.board;if(b&&show){el.style.left=(b.x+b.w-el.offsetWidth-6)+'px';el.style.top=(b.y+6)+'px'}
 }
 let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2200)}
-function hideScreens(){clearTimeout(toastTimer);$('#toast').hidden=true;for(const id of['home','shop','settings','album','pauseScreen','result','celebrate'])$('#'+id).hidden=true}
+function hideScreens(){clearTimeout(toastTimer);$('#toast').hidden=true;for(const id of['home','shop','settings','album','book','cardPop','pauseScreen','result','celebrate'])$('#'+id).hidden=true}
 function showAlbum(){hideScreens();$('#album').hidden=false;const a=loadAlbum();$('#albumEmpty').hidden=a.length>0;$('#albumGrid').innerHTML=a.map((u,i)=>`<img src="${u}" alt="我做的第 ${a.length-i} 份披萨">`).join('')}
 function showHome(){
   hideScreens();G.playing=false;G.board=null;G.paused=false;$('#home').hidden=false;
   $('#homeKid').src=window.KidAvatar?KidAvatar.url('assets/kid_chef.png'):'assets/kid_chef.png';
   $('#homeDay').textContent=`第 ${save.day} 天 · 今天有 ${customersFor(save.day)} 位客人`;
-  $('#homeGoal').innerHTML=goalHTML();
+  $('#homeGoal').innerHTML=goalHTML();$('#homeRank').innerHTML=rankHTML();
   updateHud();dirty=true;
 }
 // 商店图标：配料用素材，模具 / 酱 / 产品 / 烤箱 / 薯条用同一套画法现画。
@@ -1229,6 +1327,8 @@ function renderSettings(){
 function pause(){if(!G.playing||G.paused)return;G.paused=true;drag=null;activeId=null;spoonAt=null;$('#toast').hidden=true;$('#pauseScreen').hidden=false;updateStationBtn(true)}
 function resume(){G.paused=false;$('#pauseScreen').hidden=true;lastT=performance.now();updateStationBtn(true)}
 
+$('#bookBtn').onclick=()=>{sfx.click();showBook()};$('#bookBack').onclick=()=>{sfx.click();showHome()};
+$('#cardClose').onclick=()=>{sfx.click();$('#cardPop').hidden=true};$('#cardEn').onclick=()=>cardId&&voiceSeq(['en_'+cardId,'en_say_'+cardId]);$('#cardZh').onclick=()=>cardId&&voiceSeq(['zh_fact_'+cardId]);
 $('#openBtn').onclick=startDay;$('#freeBtn').onclick=startFree;$('#albumBtn').onclick=()=>{sfx.click();showAlbum()};$('#albumBack').onclick=()=>{sfx.click();showHome()};$('#shopBtn').onclick=()=>{sfx.click();showShop()};$('#setBtn').onclick=()=>{sfx.click();showSettings()};
 $('#shopBack').onclick=()=>{sfx.click();showHome()};$('#setClose').onclick=()=>{sfx.click();showHome()};
 $('#busyT').onclick=()=>{save.busyOff=!save.busyOff;persist();sfx.click();renderSettings()};
@@ -1257,7 +1357,7 @@ if(qa)window.__pizzaQA={
     ovens:G.ovens.map(o=>o&&{p:o.t/o.dur}),pass:G.pass.length,seats:G.seats.map(c=>c&&{animal:c.animal,state:c.state,order:c.order,hearts:c.hearts}),
     target:(t=>t&&t.order)(targetCustomer()),save:clone(save),station:G.station,fryPhase:G.fry&&G.fry.phase,passKinds:G.pass.map(x=>isFries(x)?'fries':'pizza')}),
   layout:()=>({W,H,land:L.land,cx:L.cx,cy:L.cy,R:L.R,boxes:L.boxes,ovens:L.ovens,pass:L.pass,passSlots:passSlots(),seats:seatRects(),molds:moldCells(),sauces:sauceCells(),styles:styleCells(),left:L.left,steps:L.steps,counter:L.counter,tray:L.tray}),
-  startDay,startFree,closeDay,pause,resume,putInOven,takeOut,showShop,showAlbum,showHome,showSettings,celebrate,album:()=>loadAlbum().length,
+  startDay,startFree,closeDay,pause,resume,putInOven,takeOut,showShop,showAlbum,showHome,showBook,openCard,showSettings,celebrate,album:()=>loadAlbum().length,
   setStyle(id){if(G.board)G.board.style=id},
   station:id=>setStation(id),setFryP(p){if(G.fry)G.fry.p=p},
   setOrder(i,o){const c=G.seats[i];if(c){c.order={shape:null,items:[],product:null,style:null,fries:false,noPizza:false,...o};c.gotPizza=c.gotFries=false}},
