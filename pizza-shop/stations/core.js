@@ -1,0 +1,115 @@
+// 站点登记处 + 各站共用的画法。每个站是一个独立文件，调用 PizzaStations.define(id, kit=>站点对象)。
+// 站点对象约定（index.html 的框架只认这些字段，加新站不用改框架）：
+//   name 站名, icon 图标（assets 下的文件名）, kind 做出来的东西（menu.js 登记的种类）
+//   steps [[图标,做什么]…]；cur() 现在第几步（-1 没活）
+//   fresh() 一份全新的状态；框架放在 G.st[id]，做完一份自动换新的
+//   busy() 手上有没有做到一半的活（有就不自动切走）
+//   alert() 有没有东西等着孩子点（切换条会跳）
+//   update(dt) / draw() / loops() 正在响的循环音名字
+//   down(p) 按下，返回拖动对象或 null；move(p,d)、up(p,d,moved,cancel)、drawDrag(d)
+//   act() 现在推荐的手势，提示小手和自动测试共用：{do:'tap'|'drag'|'rub'|'hold'|'paint',…}；没事可做返回 null
+//   art(c,item,x,y,s) 画成品；card(rect,part,item) 画订单大图；step() 测试用：直接做完这一步
+globalThis.PizzaStations=(()=>{'use strict';
+const defs=[];
+const define=(id,make)=>defs.push([id,make]);
+const build=kit=>Object.fromEntries(defs.map(([id,make])=>[id,{id,...make(kit)}]));
+
+// ===== 图片：[宽高比(高/宽), 缺图时的矢量画法(c,w,h)]。画的时候原点在图片中心。 =====
+const el=(c,x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,7);c.fill()};
+const box=(c,x,y,w,h,r,f)=>{r=Math.min(r,w/2,h/2);c.fillStyle=f;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fill()};
+const disc=(a,b)=>(c,w,h)=>{el(c,0,h*.12,w/2,h*.38,b);el(c,0,-h*.08,w/2,h*.38,a)};
+const sticks=(a,b)=>(c,w,h)=>{for(let i=0;i<16;i++){const x=((i*37)%100/100-.5)*w*.7,y=((i*61)%100/100-.5)*h*.6;c.save();c.translate(x,y);c.rotate((i*1.3)%3-1.5);box(c,-w*.2,-h*.05,w*.4,h*.1,4,i%2?a:b);c.restore()}};
+const metal=(c,w,h,f)=>{box(c,-w/2,-h/2,w,h*.92,w*.06,'#aab4be');box(c,-w*.44,-h*.44,w*.88,h*.5,w*.04,f);box(c,-w/2,h*.16,w,h*.14,4,'#d8343a')};
+const drinkArt=(col)=>(c,w,h)=>{c.fillStyle=col;c.beginPath();c.moveTo(-w*.42,-h*.2);c.lineTo(w*.42,-h*.2);c.lineTo(w*.28,h*.5);c.lineTo(-w*.28,h*.5);c.closePath();c.fill();el(c,0,-h*.2,w*.5,h*.06,'#ffffffcc');c.fillStyle='#e8453c';c.fillRect(-w*.04,-h*.5,w*.08,h*.32)};
+const ART={
+  bun_bottom:[.552,disc('#f6c877','#d98a35')],
+  bun_top:[.575,(c,w,h)=>{c.fillStyle='#e0943c';c.beginPath();c.ellipse(0,h*.3,w/2,h*.8,0,Math.PI,0);c.closePath();c.fill();el(c,0,h*.3,w/2,h*.18,'#d98a35');for(const[a,b]of[[-.25,-.05],[0,-.25],[.25,-.05],[-.1,.1],[.12,.1]])el(c,a*w,b*h,w*.03,h*.03,'#fff2cc')}],
+  patty_raw:[.76,disc('#e0605c','#b8403e')],patty_cooked:[.76,disc('#8a4f2c','#5e3017')],
+  lay_lettuce:[.42,disc('#8ad85a','#4fa52e')],lay_tomato:[.45,disc('#f06a50','#c93020')],lay_cheese:[.5,disc('#ffd45a','#f0a91e')],lay_pickle:[.45,disc('#a5cc58','#6f9a2c')],lay_onion:[.45,disc('#f4e6fa','#b887cc')],lay_sauce:[.4,disc('#e8453c','#b8231c')],
+  burger_wrap:[1.17,(c,w,h)=>{el(c,0,-h*.18,w*.4,h*.28,'#e0943c');c.fillStyle='#ffd35c';c.beginPath();c.moveTo(-w/2,-h*.1);c.lineTo(0,h*.12);c.lineTo(w/2,-h*.1);c.lineTo(w*.38,h/2);c.lineTo(-w*.38,h/2);c.closePath();c.fill()}],
+  griddle:[.64,(c,w,h)=>metal(c,w,h,'#4a4744')],
+  toaster:[.92,(c,w,h)=>{box(c,-w/2,-h/2,w,h*.95,w*.12,'#e0322e');box(c,-w*.46,-h*.14,w*.92,h*.52,w*.06,'#ffe9c4');for(const k of[-.42,-.28])box(c,-w*.3,h*k,w*.6,h*.09,6,'#5a2f16')}],
+  plate:[.613,(c,w,h)=>{el(c,0,0,w/2,h/2,'#e0322e');el(c,0,0,w*.47,h*.46,'#fff');el(c,0,0,w*.36,h*.34,'#f1ece6')}],
+  board:[.6,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.06,'#dca56a');box(c,-w*.47,-h*.46,w*.94,h*.84,w*.05,'#f3cf9a')}],
+  knife:[3.77,(c,w,h)=>{box(c,-w/2,-h/2,w,h*.45,w*.3,'#e0322e');box(c,-w*.4,-h*.05,w*.8,h*.55,w*.35,'#dfe5ea')}],
+  peeler:[2.2,(c,w,h)=>{box(c,-w*.2,-h*.1,w*.4,h*.6,w*.2,'#e0322e');box(c,-w/2,-h/2,w,h*.3,w*.1,'#cfd8e0')}],
+  potato_skin:[.7,(c,w,h)=>{el(c,0,0,w/2,h/2,'#b98247');for(const[a,b]of[[-.2,-.1],[.15,.1],[.25,-.15],[-.05,.2]])el(c,a*w,b*h,w*.015,w*.015,'#7f5428')}],
+  potato_peeled:[.7,(c,w,h)=>{el(c,0,0,w/2,h/2,'#ecc967');el(c,-w*.05,-h*.06,w*.4,h*.36,'#ffeeb0')}],
+  fries_raw:[.824,sticks('#f2e9b8','#e3d692')],fries_heap:[.723,sticks('#ffcf4a','#f0aa22')],
+  fryer:[.907,(c,w,h)=>metal(c,w,h,'#eab12a')],
+  warmer:[.6,(c,w,h)=>metal(c,w,h,'#6d747c')],
+  basket_back:[1.06,(c,w,h)=>{box(c,-w*.08,-h/2,w*.16,h*.33,w*.05,'#e0322e');c.strokeStyle='#8f9aa6';c.lineWidth=Math.max(2,w*.02);for(let k=0;k<=8;k++){c.beginPath();c.moveTo(-w*.45+w*.9*k/8,-h*.12);c.lineTo(-w*.38+w*.76*k/8,h*.5);c.stroke()}for(let k=0;k<=4;k++){c.beginPath();c.moveTo(-w*.45+w*.017*k,-h*.12+h*.155*k);c.lineTo(w*.45-w*.017*k,-h*.12+h*.155*k);c.stroke()}}],
+  fry_box:[1.014,(c,w,h)=>{c.fillStyle='#b81f1c';c.beginPath();c.ellipse(0,-h*.18,w*.42,h*.32,0,Math.PI,0);c.fill();c.fillStyle='#e0322e';c.beginPath();c.moveTo(-w/2,-h*.2);c.quadraticCurveTo(0,h*.1,w/2,-h*.2);c.lineTo(w*.36,h/2);c.lineTo(-w*.36,h/2);c.closePath();c.fill();el(c,0,h*.18,w*.14,w*.14,'#fff')}],
+  scoop:[1,(c,w,h)=>{box(c,-w*.08,-h/2,w*.16,h*.5,6,'#e0322e');box(c,-w*.35,0,w*.7,h*.45,10,'#cfd8e0')}],
+  shaker_salt:[1.37,(c,w,h)=>{box(c,-w/2,-h*.25,w,h*.75,w*.25,'#fff');box(c,-w*.4,-h/2,w*.8,h*.28,8,'#b9c2cb')}],
+  drink_machine:[1.433,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.1,'#e0322e');box(c,-w*.4,h*.05,w*.8,h*.35,w*.05,'#c9c9cc');el(c,-w*.206,-h*.169,w*.17,w*.17,'#7a2a16');el(c,w*.2,-h*.169,w*.17,w*.17,'#ff9010')}],
+  cup_empty:[1.142,(c,w,h)=>{c.fillStyle='#cfe4ff66';c.beginPath();c.moveTo(-w*.44,-h*.36);c.lineTo(w*.44,-h*.36);c.lineTo(w*.28,h*.48);c.lineTo(-w*.28,h*.48);c.closePath();c.fill();c.strokeStyle='#a9c4ee';c.lineWidth=Math.max(2,w*.03);c.stroke();c.beginPath();c.ellipse(0,-h*.36,w*.48,h*.12,0,0,7);c.stroke()}],
+  lid:[1.088,(c,w,h)=>{c.fillStyle='#e6eefccc';c.beginPath();c.ellipse(0,h*.34,w*.4,h*.4,0,Math.PI,0);c.fill();el(c,0,h*.38,w/2,h*.1,'#d5e2f5');c.fillStyle='#e8453c';c.fillRect(-w*.05,-h/2,w*.1,h*.7)}],
+  ice:[1.043,(c,w,h)=>{box(c,-w*.45,-h*.45,w*.9,h*.9,w*.16,'#a9dbfaee');box(c,-w*.34,-h*.34,w*.3,h*.22,w*.06,'#ffffffaa')}],
+  ice_bucket:[1,(c,w,h)=>{box(c,-w*.42,-h*.2,w*.84,h*.68,w*.12,'#b9c6d2');for(let i=0;i<5;i++)box(c,-w*.38+i*w*.15,-h*.42,w*.17,w*.2,5,'#c4e8ff')}],
+  cola:[1.692,drinkArt('#5a2412')],juice:[1.694,drinkArt('#ff9d1e')],
+  coin:[1.042,(c,w,h)=>{el(c,0,0,w/2,h/2,'#e59a14');el(c,0,0,w*.4,h*.4,'#ffd34a')}],
+  fries:[1.2,(c,w,h)=>{c.save();c.translate(0,-h*.18);sticks('#ffcf4a','#f0aa22')(c,w*.9,h*.6);c.restore();c.save();c.translate(0,h*.12);ART.fry_box[1](c,w*.9,h*.7);c.restore()}]
+};
+const PRELOAD=Object.keys(ART);
+
+// 画法工具：img(name) 由 index.html 提供，拿不到图就用矢量。
+function makeArt(img){
+  // 炸过头的深色版：把图染深一点，缓存起来。
+  const tints={};
+  function tinted(name,im){if(tints[name])return tints[name];const k=document.createElement('canvas');k.width=im.naturalWidth;k.height=im.naturalHeight;const x=k.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#8a42104a';x.fillRect(0,0,k.width,k.height);return tints[name]=k}
+  // 画一张图：中心在 (x,y)，宽 w；o={rot 旋转, r 强行指定高宽比(压扁), sx/sy 缩放, a 透明度}。
+  function pic(c,name,x,y,w,o={}){const im0=img(name),im=im0&&o.tint?tinted(name,im0,o.tint):im0,def=ART[name],ratio=o.r||(im0?im0.naturalHeight/im0.naturalWidth:def[0]),h=w*ratio;
+    c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.sx!=null||o.sy!=null)c.scale(o.sx==null?1:o.sx,o.sy==null?1:o.sy);if(o.a!=null)c.globalAlpha*=o.a;
+    if(im)c.drawImage(im,-w/2,-h/2,w,h);else def[1](c,w,h);c.restore();return h}
+  const ratio=name=>{const im=img(name);return im?im.naturalHeight/im.naturalWidth:ART[name][0]};
+  // 只画图片的一段（按高度比例 a~b），用来把锅沿、篮子前壁盖回食物上面。
+  function slice(c,name,x,y,w,a,b,o={}){const h=w*(o.r||ratio(name));c.save();c.beginPath();c.rect(x-w,y-h/2+h*a,w*2,h*(b-a));c.clip();pic(c,name,x,y,w,o);c.restore()}
+  const shadow=(c,x,y,w,h,a=.2)=>{c.save();c.globalAlpha*=a;el(c,x,y,w/2,h/2,'#5a2a10');c.restore()};
+
+  // ===== 汉堡：从下往上叠。layers 是夹层 id；o.lift(i) 每层额外抬高多少（落下动画），o.sq 整体压扁，o.top 盖不盖面包。返回塔顶高度。 =====
+  const LAY={patty:['patty_cooked',.98,.52],cheese:['lay_cheese',1.02,.5],lettuce:['lay_lettuce',1.12,.42],tomato:['lay_tomato',.98,.44],pickle:['lay_pickle',.94,.42],onion:['lay_onion',.96,.42],ketchup:['lay_sauce',.9,.4]};
+  const F=globalThis.PizzaMenu.FILLS;
+  const towerH=(ids,top)=>.27+ids.reduce((s,id)=>s+F[id].h,0)+(top?.42:.12);
+  function tower(c,ids,x,base,w,o={}){const sq=o.sq||0,ky=1-sq,kx=1+sq*.5,lift=o.lift||(()=>0);
+    pic(c,'bun_bottom',x,base-w*.26*ky,w,{r:.52,sx:kx,sy:ky});let h=.2;
+    ids.forEach((id,i)=>{const[n,wk,r]=LAY[id],t=F[id].h;pic(c,n,x,base-(h+.13+t*.5)*w*ky-lift(i),w*wk,{r,sx:kx,sy:ky});h+=t});
+    if(o.top!=null&&o.top!==false)pic(c,'bun_top',x,base-(h+.27)*w*ky-(o.top===true?0:o.top),w*1.02,{sx:kx,sy:ky});
+    return h}
+  // 把整个汉堡塞进以 (x,y) 为中心、边长 s 的方框。
+  function burgerIn(c,ids,x,y,s){const H=towerH(ids,true)+.02,w=Math.min(s*.92,s*.98/H);tower(c,ids,x,y+H*w/2,w,{top:true})}
+
+  // ===== 薯条盒：盒子后壁 → 薯条 → 盒子前壁。fill 0~1 装了多少；p 炸的颜色。 =====
+  function friesBox(c,x,y,s,o={}){const w=s*.72,h=w*ratio('fry_box'),fill=o.fill==null?1:o.fill,n=o.fried==='raw'?'fries_raw':'fries_heap',cy=y+s*.12;
+    pic(c,'fry_box',x,cy,w);
+    if(fill>0){c.save();c.beginPath();c.moveTo(x-w*1.2,cy-h*1.6);c.lineTo(x+w*1.2,cy-h*1.6);c.lineTo(x+w*.47,cy-h*.14);c.quadraticCurveTo(x,cy+h*.12,x-w*.47,cy-h*.14);c.closePath();c.clip();
+      for(const[dx,dy,r]of[[-.17,-.02,1.35],[.17,-.02,1.8],[0,-.12,1.57],[-.08,.1,1.2],[.1,.1,1.9]])pic(c,n,x+dx*w,cy-h*(.2+dy+(fill-1)*.42)+0,w*.62,{rot:r,tint:o.fried==='brown'?'brown':null});
+      c.restore();
+      // 前壁：沿盒口的弧线把盒子下半截盖回来。
+      c.save();c.beginPath();c.moveTo(x-w*.6,cy-h*.2);c.lineTo(x-w*.47,cy-h*.14);c.quadraticCurveTo(x,cy+h*.12,x+w*.47,cy-h*.14);c.lineTo(x+w*.6,cy-h*.2);c.lineTo(x+w*.6,cy+h*.6);c.lineTo(x-w*.6,cy+h*.6);c.closePath();c.clip();pic(c,'fry_box',x,cy,w);c.restore()}
+    if(o.salt&&fill>0){c.fillStyle='#fff';for(let i=0;i<14;i++)c.fillRect(x+((i*37)%100/100-.5)*w*.7,cy-h*(.2+((i*53)%100)/100*.45),Math.max(1.5,s*.012),Math.max(1.5,s*.012))}
+    if(o.dip)dipCup(c,o.dip,x+s*.3,y+s*.34,s*.34)}
+  const DIPC={ketchup:['#d8322a','#ff7a62'],cheese:['#f2b318','#ffe58a']};
+  // 小酱碟。
+  function dipCup(c,id,x,y,w){const[a,b]=DIPC[id];c.fillStyle='#fff';c.beginPath();c.moveTo(x-w/2,y-w*.12);c.lineTo(x+w/2,y-w*.12);c.lineTo(x+w*.36,y+w*.32);c.lineTo(x-w*.36,y+w*.32);c.closePath();c.fill();c.strokeStyle='#e4d3c4';c.lineWidth=Math.max(1.5,w*.04);c.stroke();el(c,x,y-w*.12,w/2,w*.17,'#fff');el(c,x,y-w*.12,w*.42,w*.12,a);el(c,x-w*.1,y-w*.15,w*.16,w*.035,b)}
+
+  // ===== 杯子：后壁 → 饮料 → 冰 → 泡沫 → 杯身高光。x 是中线，base 是杯底，w 是杯口宽。 =====
+  const cupH=w=>w*ratio('cup_empty');
+  function cup(c,x,base,w,o={}){const h=cupH(w),top=base-h,Y=k=>top+h*k,half=k=>w*(.44-(k-.22)*.235);// k：杯口 .22 → 杯底 .9
+    const lv=o.level||0,surf=.9-lv*.62,F2=globalThis.PizzaMenu.FLAVORS;
+    pic(c,'cup_empty',x,base-h/2,w,{a:.55});
+    if(lv>0){const mix=Object.entries(o.mix||{}),sum=mix.reduce((s,[,v])=>s+v,0)||1,lerp=k=>{const v=[0,0,0];for(const[id,n]of mix){const q=F2[id][k];for(let i=0;i<3;i++)v[i]+=parseInt(q.slice(1+i*2,3+i*2),16)*n/sum}return`rgb(${v.map(Math.round)})`};
+      const col=lerp('color'),hi=lerp('hi');
+      c.save();c.beginPath();c.moveTo(x-half(surf),Y(surf));c.lineTo(x-half(.9),Y(.9));c.ellipse(x,Y(.9),half(.9),h*.06,0,Math.PI,0,true);c.lineTo(x+half(surf),Y(surf));c.closePath();
+      const g=c.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,col);g.addColorStop(.3,hi);g.addColorStop(.6,col);g.addColorStop(1,col);c.globalAlpha*=.93;c.fillStyle=g;c.fill();c.clip();
+      const t=o.t||0;c.fillStyle='#ffffff';for(let i=0;i<16;i++){const q=(t*(.35+i%4*.12)+i*.173)%1,k=.9-q*(.9-surf);c.globalAlpha=.5*(1-q*.5);c.beginPath();c.arc(x+(((i*41)%100)/100-.5)*half(k)*1.7+Math.sin(t*3+i)*2,Y(k),w*(.008+(i%3)*.005),0,7);c.fill()}
+      c.restore()}
+    // 冰块：没饮料时堆在杯底，有饮料就浮在上面。
+    const n=o.ice||0;for(let i=0;i<n;i++){const kb=.78-(i===2?.15:0),k=Math.min(kb,surf+.06+(i===2?.03:.02)+Math.sin((o.t||0)*2+i)*.006),q=(o.iceT&&o.iceT[i]!=null)?o.iceT[i]:1,dy=q<1?(1-q*q)*-h*.9:0;
+      pic(c,'ice',x+[-.13,.14,.01][i%3]*w,Y(k)+dy,w*.25,{rot:[-.2,.25,.05][i%3]+Math.sin((o.t||0)*1.5+i)*.04,a:.92})}
+    if(lv>0){const f=F2[o.flavor||'cola'].foam;c.save();c.globalAlpha*=.96;const fh=h*(.02+.05*(o.foam||0));for(let i=0;i<9;i++)el(c,x+(i/8-.5)*2*half(surf)*.86,Y(surf)-fh*.3+Math.sin(i*2.3)*fh*.3,half(surf)*.17,fh+h*.012,f);el(c,x,Y(surf),half(surf),h*.03+fh*.4,f);c.restore()}
+    pic(c,'cup_empty',x,base-h/2,w,{a:.75});return h}
+  return{pic,slice,ratio,shadow,tower,towerH,burgerIn,friesBox,dipCup,cup,cupH,el,box};
+}
+return{define,build,PRELOAD,makeArt,ids:()=>defs.map(d=>d[0])};
+})();
