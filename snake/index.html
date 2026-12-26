@@ -94,6 +94,10 @@
   .candy-toast small:empty { display:none; }
   .candy-toast .ui-icon { width:52px; height:52px; flex:none; }
   @keyframes toast-in { from{opacity:0; margin-top:-24px} }
+  /* 吃到什么学什么：与顶栏同高，绝不垂进棋盘，不挡操作 */
+  .learn-bubble { position:fixed; z-index:19; top:calc(9px + var(--safe-top)); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; height:64px; max-width:min(84vw,520px); padding:0 22px 0 12px; border:4px solid #fff; border-radius:32px; background:#fffffff5; box-shadow:0 0 0 3px var(--frame),0 8px 18px #0003; color:var(--ink); font-size:24px; font-weight:900; white-space:nowrap; pointer-events:none; animation:toast-in .18s both; }
+  .learn-bubble .learn-en { font-size:21px; font-weight:800; opacity:.82; }
+  .learn-bubble .learn-dot { opacity:.4; }
 
   /* ===== 开始页 ===== */
   .overlay { position:fixed; inset:0; z-index:30; overflow:hidden; display:grid; padding:calc(14px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left)); }
@@ -163,11 +167,21 @@
   .ammo-num { position:absolute; right:-4px; bottom:-6px; min-width:30px; padding:0 5px; border-radius:14px; background:#ff5c7f; color:#fff; font-size:20px; line-height:26px; text-align:center; }
   .ammo-lv { position:absolute; left:-4px; top:-6px; padding:0 5px; border-radius:12px; background:#7b5be0; color:#fff; font-size:20px; line-height:24px; }
   #ammoCount { flex:none; font-size:22px; }
-  .tools { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
-  .tool { position:relative; display:grid; justify-items:center; gap:4px; padding:10px 4px 8px; border-radius:26px; background:#fff; box-shadow:0 0 0 3px #0000000d,0 6px 0 #0000001a; font-size:22px; font-weight:900; }
-  .tool .ui-icon { width:70px; height:70px; }
+  .tools { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .tool { position:relative; display:grid; justify-items:center; gap:4px; min-height:96px; padding:10px 4px 8px; border-radius:26px; background:#fff; box-shadow:0 0 0 3px #0000000d,0 6px 0 #0000001a; font-size:21px; font-weight:900; }
+  .tool .ui-icon { width:64px; height:64px; }
   .tool:active { transform:translateY(4px); }
   .tool.on { background:#d8ffd0; box-shadow:0 0 0 5px #46c65c,0 8px 0 #2f9a44; }
+  .words-bar { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+  .words-action { flex:1 1 200px; min-height:66px; padding:10px 20px; border-radius:24px; border:4px solid #fff; background:#fff; box-shadow:0 0 0 3px var(--frame),0 6px 0 var(--frame); font-size:22px; font-weight:900; color:var(--ink); }
+  .words-action.on { background:#d8ffd0; box-shadow:0 0 0 3px #46c65c,0 6px 0 #2f9a44; color:#1f6e33; }
+  .words-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:12px; }
+  .word-card { display:flex; align-items:center; gap:10px; min-height:84px; padding:10px 14px; border-radius:24px; background:#fff; box-shadow:0 0 0 3px #0000000e,0 5px 0 #00000018; text-align:left; }
+  .word-card:active { transform:translateY(3px); }
+  .word-text { display:grid; gap:2px; min-width:0; }
+  .word-text b { font-size:22px; font-weight:900; color:var(--ink); }
+  .word-text span { font-size:20px; font-weight:700; color:#6d5d80; }
+  .words-empty { padding:28px 12px; text-align:center; font-size:22px; font-weight:800; color:#6d5d80; }
 
   /* ===== 图鉴 / 技能 / 皮肤面板 ===== */
   .dex { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom)); background:#2a1c5099; }
@@ -216,6 +230,7 @@
     .landscape .skill-belt { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .landscape .fire-btn { justify-self:center; }
     .candy-toast { top:calc(6px + var(--safe-top)); font-size:20px; } .candy-toast small { display:none; }
+    .learn-bubble { top:calc(6px + var(--safe-top)); height:52px; font-size:20px; padding:0 14px 0 8px; } .learn-bubble .learn-en { font-size:18px; }
     .overlay { padding-left:12px; padding-right:12px; } .maps, .skins { gap:8px; } .skins { padding:8px; border-radius:20px; }
     .map-card { border-width:3px; border-radius:16px; } .pause-panel .map-card span { font-size:12px; } .map-card span { font-size:14px; height:26px; line-height:24px; } .map-card img { height:calc(100% - 28px); }
     .map-card { height:104px !important; } .skin { height:56px !important; min-height:0; border-width:3px; border-radius:14px; }
@@ -226,7 +241,7 @@
     .landscape .map-card { height:76px !important; } .landscape .skin { height:38px !important; } .landscape .start-btn { height:56px; }
     .pause-panel { padding-top:70px; } .pause-card { padding:12px; gap:12px; overflow-y:auto; touch-action:pan-y; border-radius:26px; }
     .pause-top { gap:10px; } .resume-btn { height:84px; } .resume-btn .ui-icon { width:64px; height:64px; } .stat { min-width:130px; height:40px; font-size:18px; } .stat img { width:34px; height:34px; }
-    .tools { gap:8px; } .tool { font-size:15px; } .tool .ui-icon { width:46px; height:46px; }
+    .tools { grid-template-columns:repeat(3,1fr); gap:8px; } .tool { font-size:15px; min-height:72px; } .tool .ui-icon { width:46px; height:46px; }
     .skill-cards { grid-template-columns:repeat(2,1fr); } .panel-head { height:76px; font-size:26px; } .panel-body { padding:6px 12px 16px; }
     .trail-picker { grid-template-columns:repeat(3,1fr); } #skinModal .skins { grid-template-columns:repeat(3,1fr); }
   }
@@ -245,6 +260,7 @@
     <div class="rank" id="lbRows" aria-label="前三名"></div>
     <button class="candy-btn" id="pauseBtn" aria-label="暂停游戏" aria-keyshortcuts="P"><img class="ui-icon" src="assets/ui/b1/pause.webp" alt=""></button>
   </div>
+  <div class="learn-bubble hidden" id="learnBubble" aria-live="polite"></div>
   <div class="combat-controls" id="combatControls" aria-label="战斗按键">
     <div class="skill-belt" id="skillBelt" aria-label="糖果技能"></div>
     <button class="candy-btn fire-btn" id="fireBtn" aria-label="发射糖果弹" aria-keyshortcuts="F J Enter"><img class="ui-icon" src="assets/ui/b1/fire.webp" alt=""><span class="fire-next" id="fireNext"></span><b class="fire-count" id="fireCount">0</b></button>
@@ -280,6 +296,7 @@
         <button class="tool" data-act="skin"><img class="ui-icon" src="assets/ui/b1/skin.webp" alt="">皮肤</button>
         <button class="tool" data-act="skills"><img class="ui-icon" src="assets/ui/b1/wand.webp" alt="">技能</button>
         <button class="tool" data-act="dex"><img class="ui-icon" src="assets/ui/b1/dex.webp" alt="">图鉴</button>
+        <button class="tool" data-act="words"><img class="ui-icon" src="assets/ui/b1/trophy.webp" alt="">学单词</button>
         <button class="tool" id="autoBtn" aria-pressed="false"><img class="ui-icon" src="assets/ui/b1/auto.webp" alt="">自动吃</button>
         <button class="tool" data-act="mute" data-label="声音" aria-label="静音"></button>
       </div>
@@ -298,9 +315,20 @@
     <div class="panel-head"><img src="assets/ui/b1/skin.webp" alt="">皮肤<button class="candy-btn" data-close aria-label="关闭"><img class="ui-icon" src="assets/ui/b1/close.webp" alt=""></button></div>
     <div class="panel-body"><div class="skins" id="skinsModal"></div><div class="trail-picker" id="trailModal" aria-label="选择尾迹"></div></div>
   </div></div>
+  <div class="dex hidden" id="wordsModal"><div class="dex-panel">
+    <div class="panel-head"><img src="assets/ui/b1/trophy.webp" alt="">学到的词<button class="candy-btn" data-close aria-label="关闭"><img class="ui-icon" src="assets/ui/b1/close.webp" alt=""></button></div>
+    <div class="panel-body">
+      <div class="words-bar">
+        <button class="words-action" id="voiceToggleBtn" type="button" aria-pressed="true">边吃边读：开</button>
+        <button class="words-action" id="voicePackBtn" type="button">换音色</button>
+      </div>
+      <div class="words-grid" id="wordsGrid"></div>
+    </div>
+  </div></div>
 
 <dialog class="rotation-pause" id="rotationPause" aria-label="转屏后继续游戏"><button id="rotationResume" aria-label="继续游戏"><img class="ui-icon" src="assets/ui/b1/play.webp" alt=""></button></dialog>
 <script src="../shared/avatar.js"></script>
+<script src="../shared/voice.js"></script>
 <script>
 (function () {
   const canvas = document.getElementById('game');
@@ -342,23 +370,30 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   const expText = document.getElementById('expText'), expBar = document.getElementById('expBar');
   const trailModal = document.getElementById('trailModal');
   const skillBelt = document.getElementById('skillBelt'), pauseBtn = document.getElementById('pauseBtn');
+  const learnBubble = document.getElementById('learnBubble'), wordsModal = document.getElementById('wordsModal');
+  const wordsGrid = document.getElementById('wordsGrid'), voiceToggleBtn = document.getElementById('voiceToggleBtn'), voicePackBtn = document.getElementById('voicePackBtn');
 
   // ===== 地图数据表 =====
   // 加一张地图只要补一行：图片按 id 取 assets/maps/<id>_{land,port,card,island,corner}.webp。
   // boost：这些类别各占刷新量的多少，剩下的份额由其他类别按原权重分。
   // colors：a/b 棋盘格，frame 边框；其余写进 CSS 变量给按钮和面板用。
-  // events 是地图专属事件的接入点（onEnter/onEat/onTick），voice 留给配音文件，B2 填内容即可。
+  // events 是地图专属事件的接入点（onEnter/onEat/onTick），由下方 bindMapEvents() 挂入；voice 放地图名与事件语音键。
   const MAPS = [
     { id:'candy', name:'糖果花园', bgm:'assets/sfx/bgm_candy.m4a', boost:{treat:.28,fruit:.24,toy:.1},
-      colors:{a:'#dff7c8',b:'#cdeeb0',frame:'#ff8fc4',ink:'#a02f6b',soft:'#fff0f7',sky:'#c3f39a'}, events:{}, voice:{} },
+      colors:{a:'#dff7c8',b:'#cdeeb0',frame:'#ff8fc4',ink:'#a02f6b',soft:'#fff0f7',sky:'#c3f39a'},
+      events:{}, voice:{name:'map_candy',event:'event_candy'} },
     { id:'sea', name:'海底世界', bgm:'assets/sfx/bgm_sea.m4a', boost:{sea:.52,bird:.06,weather:.04},
-      colors:{a:'#c9f3fb',b:'#b2e8f5',frame:'#2fb6d8',ink:'#0b6a94',soft:'#e6faff',sky:'#5fd0ef'}, events:{}, voice:{} },
+      colors:{a:'#c9f3fb',b:'#b2e8f5',frame:'#2fb6d8',ink:'#0b6a94',soft:'#e6faff',sky:'#5fd0ef'},
+      events:{}, voice:{name:'map_sea',event:'event_sea'} },
     { id:'space', name:'太空星球', bgm:'assets/sfx/bgm_space.m4a', boost:{space:.36,vehicle:.14,fantasy:.12},
-      colors:{a:'#37308f',b:'#2d2780',frame:'#9a7bff',ink:'#4a2fa0',soft:'#f0ebff',sky:'#241f66'}, events:{}, voice:{} },
+      colors:{a:'#37308f',b:'#2d2780',frame:'#9a7bff',ink:'#4a2fa0',soft:'#f0ebff',sky:'#241f66'},
+      events:{}, voice:{name:'map_space',event:'event_space'} },
     { id:'ice', name:'冰雪乐园', bgm:'assets/sfx/bgm_ice.m4a', boost:{weather:.2,clothing:.14,sport:.14,bird:.14},
-      colors:{a:'#eaf6ff',b:'#d6eafc',frame:'#7dbdf0',ink:'#2b6cb0',soft:'#eef8ff',sky:'#cfeaff'}, events:{}, voice:{} },
+      colors:{a:'#eaf6ff',b:'#d6eafc',frame:'#7dbdf0',ink:'#2b6cb0',soft:'#eef8ff',sky:'#cfeaff'},
+      events:{}, voice:{name:'map_ice',event:'event_ice'} },
     { id:'dino', name:'恐龙丛林', bgm:'assets/sfx/bgm_dino.m4a', boost:{animal:.2,plant:.16,insect:.12,fantasy:.07,meat:.07},
-      colors:{a:'#ffeab3',b:'#fbdd98',frame:'#7cbf4a',ink:'#2f7a2c',soft:'#f4fbe2',sky:'#b5dc6b'}, events:{}, voice:{} },
+      colors:{a:'#ffeab3',b:'#fbdd98',frame:'#7cbf4a',ink:'#2f7a2c',soft:'#f4fbe2',sky:'#b5dc6b'},
+      events:{}, voice:{name:'map_dino',event:'event_dino'} },
   ];
   let currentMap = MAPS[0];
   function mapHook(name, ...args) { const fn = currentMap.events[name]; if (fn) fn(...args); }
@@ -783,6 +818,56 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   };
   const AMMO_LEVEL_HITS = [0, 5, 10, 18, 28];
   const AVOCADO_KIND = FOOD_KINDS.find(k => k.emoji === '🥑'); // 蛇死亡时按自身长度原地变成一排牛油果
+  // ===== 吃到什么学什么：全 160 种食物的中英文词典（[中文, English, 可选专属语音键]）=====
+  const FOOD_WORDS = {
+    '🍒':['樱桃','Cherry','cherry'],'🍓':['草莓','Strawberry','strawberry'],'🍇':['葡萄','Grape','grape'],'🫐':['蓝莓','Blueberry','blueberry'],
+    '🍅':['番茄','Tomato','tomato'],'🫒':['橄榄','Olive','olive'],'🍊':['橘子','Orange','orange'],'🍋':['柠檬','Lemon','lemon'],
+    '🥝':['猕猴桃','Kiwi','kiwi'],'🍎':['红苹果','Apple','apple'],'🍏':['青苹果','Green Apple','green_apple'],'🍐':['梨子','Pear','pear'],
+    '🍑':['桃子','Peach','peach'],'🍍':['菠萝','Pineapple','pineapple'],'🥥':['椰子','Coconut','coconut'],'🍌':['香蕉','Banana','banana'],
+    '🥑':['牛油果','Avocado','avocado'],'🍈':['哈密瓜','Melon','melon'],'🥭':['芒果','Mango','mango'],'🍉':['西瓜','Watermelon','watermelon'],
+    '🐰':['小兔子','Rabbit','rabbit'],'🐶':['小狗','Dog','dog'],'🐱':['小猫','Cat','cat'],'🐸':['青蛙','Frog','frog'],
+    '🦊':['小狐狸','Fox','fox'],'🐨':['考拉','Koala','koala'],'🐵':['小猴子','Monkey','monkey'],'🐯':['老虎','Tiger','tiger'],
+    '🦁':['狮子','Lion','lion'],'🐼':['熊猫','Panda','panda'],
+    '🍭':['棒棒糖','Lollipop','lollipop'],'🍬':['糖果','Candy','candy'],'🍪':['饼干','Cookie','cookie'],'🍯':['蜂蜜','Honey','honey'],
+    '🍫':['巧克力','Chocolate','chocolate'],'🍩':['甜甜圈','Donut','donut'],'🍦':['冰淇淋','Ice Cream','icecream'],'🧁':['纸杯蛋糕','Cupcake','cupcake'],
+    '🍰':['蛋糕','Cake','cake'],'🎂':['生日蛋糕','Birthday Cake','birthday_cake'],
+    '🐠':['热带鱼','Tropical Fish','fish'],'🐟':['小鱼','Fish','fish'],'🐡':['河豚','Pufferfish','fish'],'🦀':['螃蟹','Crab','crab'],
+    '🐙':['章鱼','Octopus','octopus'],'🦞':['龙虾','Lobster','lobster'],'🐢':['海龟','Turtle','turtle'],'🐬':['海豚','Dolphin','dolphin'],
+    '🐳':['鲸鱼','Whale','whale'],'🦈':['鲨鱼','Shark','shark'],
+    '🐛':['毛毛虫','Caterpillar'],'🐌':['蜗牛','Snail'],'🐜':['小蚂蚁','Ant'],'🐞':['瓢虫','Ladybug'],'🦋':['蝴蝶','Butterfly'],'🐝':['小蜜蜂','Bee'],
+    '🚲':['自行车','Bicycle','bike'],'🚗':['小汽车','Car','car'],'🚕':['出租车','Taxi','car'],'🚌':['公交车','Bus','bus'],
+    '🚓':['警车','Police Car','police_car'],'🚑':['救护车','Ambulance'],'🚒':['消防车','Fire Truck','fire_truck'],'🚜':['拖拉机','Tractor'],
+    '🚂':['火车','Train','train'],'🚁':['直升机','Helicopter'],'✈️':['飞机','Airplane','airplane'],'🚀':['火箭','Rocket','rocket'],
+    '☀️':['太阳','Sun','sun'],'🌙':['月亮','Moon','moon'],'⭐':['星星','Star','star'],'🌧️':['雨云','Rain Cloud'],
+    '❄️':['雪花','Snowflake'],'🌈':['彩虹','Rainbow','rainbow'],'🌊':['海浪','Ocean Wave'],'🌪️':['龙卷风','Tornado'],
+    '🌍':['地球','Earth'],'🪐':['土星','Saturn'],'☄️':['彗星','Comet'],'👽':['外星人','Alien'],'🌠':['流星','Shooting Star'],'🌌':['银河','Galaxy'],
+    '🎸':['吉他','Guitar'],'🎹':['钢琴','Piano'],'🎺':['小号','Trumpet'],'🥁':['小鼓','Drum'],'🎷':['萨克斯','Saxophone'],
+    '⚽':['足球','Soccer'],'🏀':['篮球','Basketball'],'🏈':['橄榄球','Football'],'⚾':['棒球','Baseball'],'🎾':['网球','Tennis'],
+    '🏐':['排球','Volleyball'],'🏓':['乒乓球','Ping Pong'],'🏸':['羽毛球','Badminton'],'🎳':['保龄球','Bowling'],'🥊':['拳击手套','Boxing'],
+    '🧑‍🍳':['小厨师','Chef'],'👮':['警察叔叔','Police'],'🧑‍🌾':['农夫','Farmer'],'🧑‍🏫':['老师','Teacher'],
+    '🧑‍⚕️':['医生','Doctor'],'🧑‍🚒':['消防员','Firefighter'],'🧑‍🚀':['宇航员','Astronaut'],
+    '🌸':['樱花','Cherry Blossom'],'🌹':['玫瑰花','Rose'],'🌻':['向日葵','Sunflower'],'🌼':['小雏菊','Daisy'],
+    '🌷':['郁金香','Tulip'],'🌵':['仙人掌','Cactus'],'🌴':['椰子树','Palm Tree'],'🍀':['四叶草','Clover'],
+    '🧸':['泰迪熊','Teddy Bear'],'🪀':['悠悠球','Yo-Yo'],'🎮':['游戏机','Game Pad'],'🪁':['风筝','Kite'],
+    '🎲':['骰子','Dice'],'🧩':['拼图','Puzzle'],'📚':['故事书','Books'],
+    '🦕':['长颈龙','Dinosaur','dinosaur'],'🦖':['霸王龙','T-Rex','trex'],'🦄':['独角兽','Unicorn','unicorn'],'🧚':['小仙女','Fairy'],'🐉':['飞龙','Dragon','dragon'],
+    '🐦':['小鸟','Bird'],'🐧':['企鹅','Penguin'],'🦆':['小鸭子','Duck'],'🕊️':['白鸽','Dove'],'🦉':['猫头鹰','Owl'],'🦅':['老鹰','Eagle'],
+    '🐮':['小奶牛','Cow'],'🐷':['小猪','Pig'],'🐔':['小鸡','Chicken'],'🐑':['小绵羊','Sheep'],'🐴':['小马','Horse'],
+    '🏠':['小房子','House'],'🏫':['学校','School'],'🏥':['医院','Hospital'],'🏰':['城堡','Castle'],'🎡':['摩天轮','Ferris Wheel'],
+    '👕':['T恤','T-Shirt'],'👗':['连衣裙','Dress'],'👟':['运动鞋','Sneaker'],'🎓':['博士帽','Graduation Cap'],
+    '🍕':['披萨','Pizza','pizza'],'🍔':['汉堡','Burger','burger'],'🍟':['薯条','French Fries','fries'],'🌭':['热狗','Hot Dog','hotdog'],
+    '🥐':['牛角包','Croissant'],'🍳':['煎蛋','Fried Egg'],
+    '🥩':['牛排','Steak'],'🍗':['鸡腿','Drumstick'],'🍖':['大骨肉','Meat'],'🥓':['培根','Bacon'],'🌮':['玉米卷','Taco'],
+    '🥟':['饺子','Dumpling','dumpling'],'🍤':['炸虾','Fried Shrimp'],'🍣':['寿司','Sushi','sushi'],'🍱':['便当','Bento'],'🍛':['咖喱饭','Curry'],
+  };
+  function foodWordInfo(emoji, category) {
+    const row = FOOD_WORDS[emoji];
+    const zh = row ? row[0] : (CATEGORY_META[category]?.label || '糖果');
+    const en = row ? row[1] : 'Candy';
+    const key = row && row[2] ? 'food_' + row[2] : 'cat_' + (category || 'fruit');
+    return { zh, en, zhVoice: 'zh_' + key, enVoice: 'en_' + key };
+  }
+  function shouldSpeakFood(now, lastAt, gapMs = 2200) { return !lastAt || now - lastAt >= gapMs; }
 
   // ===== 玩家蛇皮肤系统 =====
   // 每套皮肤定义如何画玩家蛇：body(i,now) 逐段返回主体颜色；edge 为底层勾边色（null 表示
@@ -876,14 +961,15 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   const SAVE_VERSION = 3;
   let save, obstacles = [], trailParticles = [], lastFoodSave = 0;
   function allUnlocks(){ return {skin:SKINS.map(s=>s.id),trail:TRAILS.map(t=>t.id),ammo:Object.keys(AMMO_FX),skill:SKILL_DEFS.map(s=>s.id)}; }
-  function defaultSave(){ return {version:SAVE_VERSION,level:1,exp:0,unlocks:allUnlocks(),stars:{},highestLevel:0,highScore:0,trail:'none',muted:false,map:'candy',loadout:null,run:null}; }
+  function defaultSave(){ return {version:SAVE_VERSION,level:1,exp:0,unlocks:allUnlocks(),stars:{},highestLevel:0,highScore:0,trail:'none',muted:false,voice:true,learned:[],map:'candy',loadout:null,run:null}; }
   // 旧 snakeSave 的长度、分数、等级和弹药照常保留；解锁字段统一迁移成全部可用。
-  function loadSave(){ try { const v=JSON.parse(localStorage.getItem('snakeSave')); if(!v) return defaultSave(); const d=defaultSave(); return {...d,...v,version:SAVE_VERSION,unlocks:allUnlocks(),stars:v.stars||{},run:v.run||null}; } catch(e){ return defaultSave(); } }
+  function loadSave(){ try { const v=JSON.parse(localStorage.getItem('snakeSave')); if(!v) return defaultSave(); const d=defaultSave(); return {...d,...v,version:SAVE_VERSION,unlocks:allUnlocks(),stars:v.stars||{},voice:v.voice!==false,learned:Array.isArray(v.learned)?v.learned.slice(0,160):[],run:v.run||null}; } catch(e){ return defaultSave(); } }
   function saveGame(force=false){ if(!save) return; try { const p=snakes&&snakes[0]; save.version=SAVE_VERSION; save.unlocks=allUnlocks(); save.highScore=Math.max(save.highScore||0,p?p.score:0); if(p) save.run={body:p.body,ammo:p.ammo,score:p.score,grow:p.grow,dir:p.dir,nextDir:p.nextDir,skillEnds,skillCooldowns,clockAt:paused?pauseStartedAt:performance.now()}; localStorage.setItem('snakeSave',JSON.stringify(save)); }catch(e){} }
   function isUnlocked(type,id){ return true; }
-  function gainExp(amount, why){ if(!save || save.level>=20) return; save.exp+=amount; let leveled=false; while(save.level<20 && save.exp>=LEVEL_EXP[save.level]) { save.level++; leveled=true; queueNotice('升到 '+save.level+' 级啦！',why||'','trophy'); playSound('level'); addAmmoParticles(snakes&&snakes[0]?snakes[0].body[0]:{x:COLS/2,y:ROWS/2},{color:'#ff7ab3'},3,28); } if(leveled) saveGame(true); } // 平时由吃糖处每 2 秒存一次，不再每颗糖都同步写 localStorage
+  function gainExp(amount, why){ if(!save || save.level>=20) return; save.exp+=amount; let leveled=false; while(save.level<20 && save.exp>=LEVEL_EXP[save.level]) { save.level++; leveled=true; queueNotice('升到 '+save.level+' 级啦！',why||'','trophy'); playSound('level'); speakBilingual('zh_levelup','en_levelup',true); addAmmoParticles(snakes&&snakes[0]?snakes[0].body[0]:{x:COLS/2,y:ROWS/2},{color:'#ff7ab3'},3,28); } if(leveled) saveGame(true); } // 平时由吃糖处每 2 秒存一次，不再每颗糖都同步写 localStorage
   // 所有游戏提示都只走顶部 toast，绝不暂停或遮住正在游玩的画面。
   function queueNotice(title, sub, icon) {
+    learnBubble.classList.add('hidden');
     document.querySelectorAll('.candy-toast').forEach(el => el.remove());
     const el = document.createElement('div'); el.className = 'candy-toast';
     el.innerHTML = `${icon ? iconMarkup(icon) : ''}<span>${title}</span><small>${sub || ''}</small>`;
@@ -993,7 +1079,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   const MAX_KILL_PARTICLES = 140;
   function skillActive(id, now=performance.now()){ return (skillEnds[id] || 0) > now; }
   // 直接用媒体元素预载，同目录双击 HTML 也能播，不依赖 fetch 的 file:// 权限。
-  const SOUND_NAMES = ['eat_low','eat_mid','eat_high','shoot','hit','kill','ghost','rainbow','giant','bomb','freeze','magnet','level','combo','ui','unlock'];
+  const SOUND_NAMES = ['eat_low','eat_mid','eat_high','shoot','shoot_heavy','shoot_magic','hit','kill','ghost','rainbow','giant','bomb','freeze','magnet','level','combo','ui','unlock','chest','fever','event_candy','event_sea','event_space','event_ice','event_dino'];
   const soundFiles = {}, soundVoices = new Map(), failedSounds = new Set(), fallbackVoices = new Map();
   let audioUnlocked = false, bgmStarting = false, audioSyncVersion = 0;
   for (const name of SOUND_NAMES) {
@@ -1001,8 +1087,83 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     sample.preload = 'auto'; sample.addEventListener('error',()=>failedSounds.add(name)); sample.load(); soundFiles[name] = sample;
   }
   const bgm = new Audio(currentMap.bgm); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = .22; bgm.load();
+  // ===== 共享中英文配音（单 <audio> 复用，零堆叠，受静音/暂停/跟读开关控制）=====
+  const SNAKE_VOICE_PACKS = { en: ['ava'], zh: ['xiaoxiao'] };
+  const voiceAudio = new Audio();
+  voiceAudio.preload = 'none';
+  let voiceQueue = [], voicePlaying = false, voicePriority = false, voiceSeqTimer = 0, lastFoodVoiceAt = 0, lastWordEmoji = '', lastWordAt = 0, learnHideTimer = 0;
+  function voiceUrl(id) {
+    const lang = id.startsWith('zh_') ? 'zh' : 'en';
+    const pack = window.KidVoice ? window.KidVoice.getSettings()[lang] : (lang === 'en' ? 'ava' : 'xiaoxiao');
+    const chosen = SNAKE_VOICE_PACKS[lang].includes(pack) ? pack : SNAKE_VOICE_PACKS[lang][0];
+    return `assets/voice/${lang}-${chosen}/${id}.mp3`;
+  }
+  function stopVoice() {
+    clearTimeout(voiceSeqTimer); voiceSeqTimer = 0;
+    voiceQueue.length = 0; voicePlaying = false; voicePriority = false;
+    try { voiceAudio.pause(); } catch (_) {}
+  }
+  function pumpVoice(allowWhenPaused = false) {
+    if (!voiceQueue.length) { voicePlaying = false; voicePriority = false; return; }
+    if (muted || document.hidden || (!allowWhenPaused && (!audioAllowed() || save.voice === false))) { stopVoice(); return; }
+    const nextId = voiceQueue.shift();
+    voicePlaying = true;
+    voiceAudio.src = voiceUrl(nextId);
+    voiceAudio.volume = .92;
+    voiceAudio.onended = () => { voiceSeqTimer = setTimeout(() => pumpVoice(allowWhenPaused), 110); };
+    voiceAudio.onerror = () => { pumpVoice(allowWhenPaused); };
+    try { Promise.resolve(voiceAudio.play()).catch(() => { voicePlaying = false; voicePriority = false; }); } catch (_) { voicePlaying = false; voicePriority = false; }
+  }
+  function speakBilingual(zhId, enId, priority = false, allowWhenPaused = false) {
+    if (muted || document.hidden) return;
+    if (!allowWhenPaused && (!audioAllowed() || save.voice === false)) return;
+    if (!priority && voicePlaying && voicePriority) return;
+    clearTimeout(voiceSeqTimer);
+    voiceQueue = [zhId, enId].filter(Boolean);
+    voicePriority = priority;
+    pumpVoice(allowWhenPaused);
+  }
+  function showLearnBubble(food, word) {
+    if (document.querySelector('.candy-toast')) return; // 重要通知正在显示时让位，不叠加
+    learnBubble.innerHTML = `${spriteMarkup('food', food.emoji, 44, food.emoji)}<span>${word.zh}</span><span class="learn-dot">·</span><span class="learn-en">${word.en}</span>`;
+    learnBubble.classList.remove('hidden');
+    clearTimeout(learnHideTimer);
+    learnHideTimer = setTimeout(() => learnBubble.classList.add('hidden'), 2400);
+  }
+  function onLearnFood(food) {
+    if (!food || food.chest || food.spore) return;
+    const word = foodWordInfo(food.emoji, food.category);
+    // 记录到已学词汇（最新排在最前面）
+    const list = save.learned || (save.learned = []);
+    const idx = list.indexOf(food.emoji);
+    if (idx !== 0) { if (idx > 0) list.splice(idx, 1); list.unshift(food.emoji); if (list.length > 160) list.length = 160; }
+    showLearnBubble(food, word);
+    const now = performance.now();
+    if (!shouldSpeakFood(now, lastFoodVoiceAt, 2200)) return;
+    lastFoodVoiceAt = now;
+    // 8 秒内刚吃过同一个词只播英文加深印象，否则中文+英文连读
+    if (lastWordEmoji === food.emoji && now - lastWordAt < 8000) speakBilingual(null, word.enVoice, false);
+    else speakBilingual(word.zhVoice, word.enVoice, false);
+    lastWordEmoji = food.emoji; lastWordAt = now;
+  }
+  function renderWordsModal() {
+    const on = save.voice !== false;
+    voiceToggleBtn.textContent = on ? '边吃边读：开' : '边吃边读：关';
+    voiceToggleBtn.classList.toggle('on', on);
+    voiceToggleBtn.setAttribute('aria-pressed', String(on));
+    const learned = save.learned || [];
+    if (!learned.length) {
+      wordsGrid.innerHTML = '<p class="words-empty">还没吃到糖果哦！去吃几颗糖果，就能在这里听中英文啦！</p>';
+      return;
+    }
+    wordsGrid.innerHTML = learned.map(emoji => {
+      const kind = kindForEmoji(emoji), w = foodWordInfo(emoji, kind.category);
+      return `<button type="button" class="word-card" data-word-emoji="${emoji}" aria-label="${w.zh} ${w.en}">${spriteMarkup('food', emoji, 52, emoji)}<span class="word-text"><b>${w.zh}</b><span>${w.en}</span></span></button>`;
+    }).join('');
+  }
   function audioAllowed(){ return audioUnlocked && !muted && !paused && !document.hidden; }
   function stopSoundVoices(){
+    stopVoice();
     for (const pool of Object.values(soundPools)) for (const voice of pool) voice.pause();
     for (const voices of bufferVoices.values()) for (const src of [...voices]) { try { src.stop(); } catch (_) {} voices.delete(src); }
     for (const voices of fallbackVoices.values()) for (const voice of [...voices]) { try { voice.stop(); } catch (_) {} voices.delete(voice); }
@@ -1063,6 +1224,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     try { voice.currentTime=0; Promise.resolve(voice.play()).catch(()=>oscillatorSound(kind)); } catch (_) { oscillatorSound(kind); }
   }
   function foodSoundKind(category){ return ['fruit','plant','farm'].includes(category)?'eat_low':['treat','worldfood','meat'].includes(category)?'eat_mid':'eat_high'; }
+  function shootSoundKind(category){ return ['meat','worldfood','building'].includes(category)?'shoot_heavy':['space','fantasy','weather','instrument'].includes(category)?'shoot_magic':'shoot'; }
   document.addEventListener('pointerdown',unlockAudio,{capture:true});
   document.addEventListener('keydown',unlockAudio,{capture:true});
   document.addEventListener('click',e=>{if(e.target.closest('button,.skin')&&!e.target.closest('.combat-controls'))playSound('ui');});
@@ -1151,12 +1313,147 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   function onPlayerEat(food) {
     mapHook('onEat', food);
     if (food.chest) { openChest(food); return; }
+    onLearnFood(food);
     if (!feverActive()) { feverMeter++; if (feverMeter >= FEVER_NEED) startFever(); }
   }
   function startFever() {
     const p = snakes[0]; feverMeter = 0; feverUntil = performance.now() + FEVER_MS;
     queueNotice('糖果狂欢！', '分数翻倍，糖果自己飞过来！', 'trail');
-    playSound('combo'); confetti(p.body[0], ['🌈', '⭐', '🍬', '✨'], 30);
+    playSound('fever'); speakBilingual('zh_fever', 'en_fever', true); confetti(p.body[0], ['🌈', '⭐', '🍬', '✨'], 30);
+  }
+  // ===== 五张地图专属事件（只给奖励、有画面与音效语音、暂停冻结计时）=====
+  const MAP_EVENT_DEFS = {
+    candy: { id:'candy_rain', title:'糖果雨来啦！', sub:'金色糖果双倍奖励！', sfx:'event_candy', duration:9000, count:6,
+      tag:'candyBonus', bonusScore:5, emojis:['🍬','🍭','🧁','🍩','🍓','✨'], color:'255,130,195' },
+    sea:   { id:'bubble_party', title:'魔法泡泡群！', sub:'戳破泡泡送海洋糖果弹！', sfx:'event_sea', duration:10000, count:5,
+      tag:'seaBubble', bonusScore:6, emojis:['🫧','🐠','🐬','🦀','🐢','✨'], color:'80,210,255' },
+    space: { id:'meteor_shower', title:'流星星尘雨！', sub:'轻盈加速 + 星尘大加分！', sfx:'event_space', duration:8500, count:5,
+      tag:'starDust', bonusScore:8, emojis:['🌠','⭐','🪐','🚀','✨'], color:'180,145,255' },
+    ice:   { id:'snow_crystals', title:'雪花冰晶降临！', sub:'小伙伴变慢了，快捡冰晶！', sfx:'event_ice', duration:9000, count:5,
+      tag:'iceCrystal', bonusScore:6, emojis:['❄️','💎','🐧','⛄','✨'], color:'130,215,255' },
+    dino:  { id:'dino_eggs', title:'发现恐龙蛋！', sub:'吃掉恐龙蛋孵出小恐龙！', sfx:'event_dino', duration:12000, count:4,
+      tag:'dinoEgg', bonusScore:10, emojis:['🥚','🦕','🦖','🌿','✨'], color:'135,210,90' },
+  };
+  function mapEventSchedule(now, first = false) { return now + (first ? 16000 : 28000); }
+  const mapEvent = { active: null, nextAt: 0, particles: [], spaceBoostUntil: 0 };
+  function clearMapEventItems() {
+    if (!foods) return;
+    for (let i = foods.length - 1; i >= 0; i--) if (foods[i].mapEventTag) foods.splice(i, 1);
+  }
+  function triggerMapEvent(map, now = performance.now()) {
+    const def = MAP_EVENT_DEFS[map.id]; if (!def || !snakes || !snakes[0]) return;
+    clearMapEventItems();
+    mapEvent.active = { mapId: map.id, def, born: now, until: now + def.duration };
+    mapEvent.nextAt = mapEventSchedule(now, false);
+    mapEvent.particles.length = 0;
+    queueNotice(def.title, def.sub, 'trail');
+    playSound(def.sfx);
+    if (map.voice?.event) speakBilingual('zh_' + map.voice.event, 'en_' + map.voice.event, true);
+    // 生成专属奖励食物（不压坏现有宝箱/软糖球）
+    const pickPool = map.id === 'candy' ? FOOD_KINDS.filter(k => k.category === 'treat' || k.category === 'fruit')
+      : map.id === 'sea' ? FOOD_KINDS.filter(k => k.category === 'sea')
+      : map.id === 'space' ? FOOD_KINDS.filter(k => k.category === 'space' || k.emoji === '⭐' || k.emoji === '🚀')
+      : map.id === 'ice' ? FOOD_KINDS.filter(k => k.category === 'weather' || k.emoji === '🐧')
+      : FOOD_KINDS.filter(k => k.emoji === '🦕' || k.emoji === '🦖' || k.category === 'animal');
+    for (let i = 0; i < def.count; i++) {
+      const pos = randomFreeCell(snakes[0].body[0], 3); if (!pos) break;
+      const base = pickPool[i % pickPool.length] || pickWeightedKind();
+      foods.push({ ...pos, ...base, mapEventTag: def.tag, mapEventUntil: now + def.duration });
+    }
+    if (map.id === 'space') mapEvent.spaceBoostUntil = now + def.duration;
+    if (map.id === 'ice') for (const foe of snakes.slice(1)) foe.slowedUntil = Math.max(foe.slowedUntil || 0, now + 5000);
+    confetti(snakes[0].body[0], def.emojis, 24);
+  }
+  function onMapEventEat(map, food) {
+    if (!food || !food.mapEventTag) return;
+    const def = MAP_EVENT_DEFS[map.id]; if (!def) return;
+    const p = snakes[0];
+    p.score += def.bonusScore;
+    if (food.mapEventTag === 'candyBonus' && !feverActive()) feverMeter = Math.min(FEVER_NEED - 1, feverMeter + 1);
+    if (food.mapEventTag === 'seaBubble' && p.ammo.length < AMMO_MAX) p.ammo.push(food.emoji);
+    if (food.mapEventTag === 'starDust') gainExp(3, '星尘奖励');
+    if (food.mapEventTag === 'dinoEgg') {
+      p.grow += 2; gainExp(4, '孵化恐龙蛋');
+      queueNotice('小恐龙孵出来啦！', '+10 分！', 'trophy');
+      playSound('event_dino'); speakBilingual('zh_dino_hatch', 'en_dino_hatch', true);
+    }
+    confetti(food, def.emojis, 16);
+  }
+  function bindMapEvents() {
+    for (const map of MAPS) {
+      map.events = {
+        onEnter() {
+          const now = performance.now();
+          clearMapEventItems();
+          mapEvent.active = null; mapEvent.particles.length = 0; mapEvent.spaceBoostUntil = 0;
+          mapEvent.nextAt = mapEventSchedule(now, true);
+          if (map.voice?.name && running) speakBilingual('zh_' + map.voice.name, 'en_' + map.voice.name, true);
+        },
+        onEat(food) { onMapEventEat(map, food); },
+        onTick(now) {
+          if (mapEvent.active && now >= mapEvent.active.until) {
+            clearMapEventItems();
+            mapEvent.active = null;
+          }
+          if (!mapEvent.active && mapEvent.nextAt && now >= mapEvent.nextAt) triggerMapEvent(map, now);
+        },
+      };
+    }
+  }
+  bindMapEvents();
+  function drawMapEvent(now) {
+    const active = mapEvent.active;
+    if (!active) return;
+    const { mapId, def } = active;
+    ctx.save();
+    // 1) 为地图专属奖励物画亮晶晶专属光环 / 泡泡 / 摇晃恐龙蛋
+    for (const f of foods) {
+      if (!f.mapEventTag) continue;
+      const c = cellCenter(f);
+      drawGlow(c.x, c.y, CELL * (2.3 + .25 * Math.sin(now / 150 + f.x)), def.color);
+      if (f.mapEventTag === 'seaBubble') {
+        const r = CELL * (.76 + .06 * Math.sin(now / 180 + f.y));
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(130,235,255,.22)';
+        ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(c.x - r * .32, c.y - r * .32, r * .18, 0, Math.PI * 2); ctx.fill();
+      } else if (f.mapEventTag === 'dinoEgg') {
+        const wob = Math.sin(now / 120 + f.x * 2) * .18;
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(wob);
+        ctx.fillStyle = '#fff9df'; ctx.strokeStyle = '#68b33b'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, CELL * .48, CELL * .62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8ad455'; ctx.beginPath(); ctx.arc(-CELL * .14, -CELL * .12, CELL * .11, 0, Math.PI * 2); ctx.arc(CELL * .16, CELL * .1, CELL * .09, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = `rgba(${def.color},.88)`; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(c.x, c.y, CELL * (.72 + .08 * Math.sin(now / 140 + f.x)), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    // 2) 全棋盘氛围粒子（限 24 个，极轻量，不掉帧）
+    if (mapEvent.particles.length < 24 && Math.random() < .35) {
+      const fromBottom = mapId === 'sea';
+      mapEvent.particles.push({
+        x: Math.random() * COLS, y: fromBottom ? ROWS + .3 : -.3,
+        vx: mapId === 'space' ? 3.2 : (Math.random() - .5) * .9,
+        vy: fromBottom ? -(1.4 + Math.random() * 1.4) : (mapId === 'space' ? 2.6 : 1.5 + Math.random() * 1.4),
+        born: now, life: 2200 + Math.random() * 1200,
+        emoji: def.emojis[Math.floor(Math.random() * def.emojis.length)],
+      });
+    }
+    let keep = 0;
+    for (const pt of mapEvent.particles) {
+      const t = (now - pt.born) / pt.life;
+      if (t >= 1) continue;
+      mapEvent.particles[keep++] = pt;
+      const px = OFFX + (pt.x + pt.vx * t * 3) * CELL, py = OFFY + (pt.y + pt.vy * t * 3) * CELL;
+      ctx.globalAlpha = Math.sin(t * Math.PI) * .85;
+      if (mapId === 'space') {
+        ctx.strokeStyle = '#fff4a8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - 22, py - 18); ctx.lineTo(px, py); ctx.stroke();
+      }
+      drawEmoji(pt.emoji, px, py, 20);
+    }
+    mapEvent.particles.length = keep;
+    ctx.restore();
   }
   function confetti(pos, emojis, count) {
     const now = performance.now();
@@ -1179,13 +1476,13 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     const pos = randomFreeCell(snakes[0].body[0], 6); if (!pos) return;
     chest = { ...pos, emoji: '🎁', score: 20, grow: 2, weight: 0, category: 'treat', chest: true, until: now + CHEST_LIFE_MS };
     foods.push(chest);
-    queueNotice('宝箱出现啦！', '快去把它吃掉！', 'chest'); playSound('unlock');
+    queueNotice('宝箱出现啦！', '快去把它吃掉！', 'chest'); playSound('chest'); speakBilingual('zh_chest', 'en_chest', true);
   }
   function openChest(food) {
     const p = snakes[0];
     chest = null;
     queueNotice('打开宝箱！', '哇，好多糖果！', 'chest');
-    playSound('level'); confetti(food, ['🎉', '🍬', '⭐', '🍭'], 36); screenShakeUntil = performance.now() + 160;
+    playSound('chest'); speakBilingual('zh_chest_open', 'en_chest_open', true); confetti(food, ['🎉', '🍬', '⭐', '🍭'], 36); screenShakeUntil = performance.now() + 160;
     // 宝箱爆出一圈各式糖果（不受场上上限约束，额外多给 12 颗）
     let n = 0;
     for (let r = 1; r <= 2 && n < 12; r++) for (let dx = -r; dx <= r && n < 12; dx++) for (let dy = -r; dy <= r && n < 12; dy++) {
@@ -1223,7 +1520,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     while (nextMilestone < MILESTONES.length && p.body.length >= MILESTONES[nextMilestone]) {
       const len = MILESTONES[nextMilestone++];
       queueNotice(`长到 ${len} 节啦！`, len >= 40 ? '最长的小蛇就是你！' : '真厉害，继续加油！', 'trophy');
-      playSound('level'); confetti(h, ['🎉', '🎈', '⭐', '✨'], 34); gainExp(5, '长大啦');
+      playSound('level'); speakBilingual('zh_milestone', 'en_milestone', true); confetti(h, ['🎉', '🎈', '⭐', '✨'], 34); gainExp(5, '长大啦');
     }
     // 宝箱：定时出现，超时没吃到就悄悄消失，过一会儿再来
     if (chest && now >= chest.until) { const i = foods.indexOf(chest); if (i >= 0) foods.splice(i, 1); chest = null; nextChestAt = now + 10000; }
@@ -1304,6 +1601,10 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
       if(decoy)decoy.until+=waited;if(blackHole)blackHole.until+=waited;if(weakUntil>pauseStartedAt)weakUntil+=waited;
       nextRingAt+=waited; if(sporeReadyAt>pauseStartedAt)sporeReadyAt+=waited;
       nextChestAt+=waited; if(feverUntil>pauseStartedAt)feverUntil+=waited; if(chest)chest.until+=waited;
+      if(mapEvent.nextAt>pauseStartedAt)mapEvent.nextAt+=waited;
+      if(mapEvent.active)mapEvent.active.until+=waited;
+      if(mapEvent.spaceBoostUntil>pauseStartedAt)mapEvent.spaceBoostUntil+=waited;
+      for(const f of foods||[])if(f.mapEventUntil>pauseStartedAt)f.mapEventUntil+=waited;
       for(const timers of [skillCooldowns,skillEnds])for(const id of Object.keys(timers))if(timers[id]>pauseStartedAt)timers[id]+=waited;
       for(const foe of snakes)for(const key of ['frozenUntil','slowedUntil','invincibleUntil'])if(foe[key]>pauseStartedAt)foe[key]+=waited;
       lastStepTime=now;lastFrameTime=now;schedule();
@@ -1827,7 +2128,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     });
     // 复用糖果星星粒子，给每一发一个夸张可爱的「噗」。
     candyBursts.push({ x: head.x, y: head.y, born: now });
-    if(snake.isPlayer) playSound('shoot');
+    if(snake.isPlayer) playSound(shootSoundKind(kind.category));
     updateHud();
     return true;
   }
@@ -2013,7 +2314,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     const size = FOOD_FONT_SIZE * pulse, padSide = CELL * 1.7;
     const target = snakes[0].auto ? snakes[0].targetFood : null;
     for (const f of foods) {
-      if (f.chest) continue; // 宝箱在 drawFun 里画
+      if (f.chest || f.mapEventTag === 'dinoEgg') continue; // 宝箱在 drawFun 里画，恐龙蛋在 drawMapEvent 里画
       const x = OFFX + f.x * CELL + CELL / 2, y = OFFY + f.y * CELL + CELL / 2;
       const bitmap = foodBitmap(f.spore ? '' : f.emoji), side = padSide * pulse;
       if (bitmap) ctx.drawImage(bitmap, x - side / 2, y - side / 2, side, side);
@@ -2337,7 +2638,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     for (const button of combatPointers.values()) {
       if (button === fireBtn) { requestFire(); break; }
     }
-    const speed = (spaceHeld ? BASE_SPEED / BOOST_DIVISOR : BASE_SPEED) / (skillActive('magnet') ? 1.4 : (now<weakUntil ? .8 : 1));
+    const speed = (spaceHeld ? BASE_SPEED / BOOST_DIVISOR : BASE_SPEED) / ((skillActive('magnet') ? 1.4 : (now<weakUntil ? .8 : 1)) * (now < mapEvent.spaceBoostUntil ? 1.25 : 1));
     let elapsed = now - lastStepTime;
     // 切到后台的标签页会被浏览器节流，requestAnimationFrame 可能几秒才回来一次；
     // 这时 elapsed 会暴涨，下面的 while 会把攒下的几十个 tick 在一帧里瞬间跑完——
@@ -2369,6 +2670,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     ctx.clearRect(0, 0, canvas.width / DPR, canvas.height / DPR);
     if (shaking) { ctx.save(); ctx.translate((Math.random()-.5)*7, (Math.random()-.5)*7); }
     drawFoods();
+    drawMapEvent(now);
     drawSkillWorld(now);
     drawFun(now);
     drawTrail();
@@ -2575,7 +2877,7 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     currentMap = map; save.map = id; saveGame(true);
     applyMapTheme(); preloadMap();
     bgm.pause(); bgm.src = map.bgm; bgm.load(); syncAudio();
-    if (foods) for (const f of foods) if (!f.chest && !f.spore) Object.assign(f, pickWeightedKind());
+    if (foods) for (const f of foods) if (!f.chest && !f.spore && !f.mapEventTag) Object.assign(f, pickWeightedKind());
     boardDirty = true; drawBoard();
     if (running) { mapHook('onEnter'); if (paused) paintGame(pauseStartedAt, 1, false); }
   }
@@ -2586,7 +2888,22 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
     dex: () => dexModal.classList.remove('hidden'),
     skills: () => { renderSkillCards(); document.getElementById('skillsInfo').classList.remove('hidden'); },
     skin: () => { skinModal.classList.remove('hidden'); renderSkins(); },
+    words: () => { renderWordsModal(); wordsModal.classList.remove('hidden'); },
   };
+  voiceToggleBtn.addEventListener('click', () => {
+    save.voice = save.voice === false;
+    saveGame(true);
+    if (!save.voice) stopVoice();
+    renderWordsModal();
+  });
+  voicePackBtn.addEventListener('click', () => {
+    if (window.KidVoice) window.KidVoice.openPanel({ previewBase: 'assets/voice/' });
+  });
+  wordsGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-word-emoji]'); if (!card) return;
+    const emoji = card.dataset.wordEmoji, kind = kindForEmoji(emoji), w = foodWordInfo(emoji, kind.category);
+    speakBilingual(w.zhVoice, w.enVoice, true, true);
+  });
   document.addEventListener('click', e => {
     const t = e.target, hit = attr => t.closest(`[data-${attr}]`)?.getAttribute('data-' + attr);
     if (t.classList.contains('dex') || t.closest('[data-close]')) { t.closest('.dex').classList.add('hidden'); return; }
@@ -2629,6 +2946,13 @@ let resizeTimer;function debouncedResize(){clearTimeout(resizeTimer);resizeTimer
   renderTrails(); refreshStart();
   window.addEventListener('beforeunload',()=>{saveGame(true);flushAmmoLevels();});window.addEventListener('pagehide',()=>{if(running&&!paused)togglePause();syncAudio();}); document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!paused)togglePause();saveGame(true);flushAmmoLevels();releaseInputs();}syncAudio();});
 
+  if (perfParams.has('qa')) {
+    window.__snakeQA = {
+      triggerEvent: () => triggerMapEvent(currentMap, performance.now()),
+      eatSample: () => { const f = (foods || []).find(x => !x.chest && !x.spore); if (f) onLearnFood(f); },
+      state: () => ({ map: currentMap.id, event: mapEvent.active?.def?.id || null, learned: (save.learned || []).length, voice: save.voice !== false }),
+    };
+  }
   resize();
 })();
 </script>

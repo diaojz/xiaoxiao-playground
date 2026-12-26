@@ -49,7 +49,35 @@ const ART={
   ice_bucket:[1,(c,w,h)=>{box(c,-w*.42,-h*.2,w*.84,h*.68,w*.12,'#b9c6d2');for(let i=0;i<5;i++)box(c,-w*.38+i*w*.15,-h*.42,w*.17,w*.2,5,'#c4e8ff')}],
   cola:[1.692,drinkArt('#5a2412')],juice:[1.694,drinkArt('#ff9d1e')],
   coin:[1.042,(c,w,h)=>{el(c,0,0,w/2,h/2,'#e59a14');el(c,0,0,w*.4,h*.4,'#ffd34a')}],
-  fries:[1.2,(c,w,h)=>{c.save();c.translate(0,-h*.18);sticks('#ffcf4a','#f0aa22')(c,w*.9,h*.6);c.restore();c.save();c.translate(0,h*.12);ART.fry_box[1](c,w*.9,h*.7);c.restore()}]
+  fries:[1.2,(c,w,h)=>{c.save();c.translate(0,-h*.18);sticks('#ffcf4a','#f0aa22')(c,w*.9,h*.6);c.restore();c.save();c.translate(0,h*.12);ART.fry_box[1](c,w*.9,h*.7);c.restore()}],
+  // ===== A2 新增素材（鸡块、冰淇淋、热狗、奶昔、托盘） =====
+  nug_star_raw:[.91,disc('#f5c0aa','#d99880')],nug_star_batter:[.91,disc('#fff2c8','#e5cf92')],nug_star_crumb:[.91,disc('#f0be6a','#c88e3a')],nug_star_fried:[.91,disc('#e89a2c','#b86d14')],
+  nug_dino_raw:[.76,disc('#f5c0aa','#d99880')],nug_dino_batter:[.76,disc('#fff2c8','#e5cf92')],nug_dino_crumb:[.76,disc('#f0be6a','#c88e3a')],nug_dino_fried:[.76,disc('#e89a2c','#b86d14')],
+  nug_heart_raw:[.81,disc('#f5c0aa','#d99880')],nug_heart_batter:[.81,disc('#fff2c8','#e5cf92')],nug_heart_crumb:[.81,disc('#f0be6a','#c88e3a')],nug_heart_fried:[.81,disc('#e89a2c','#b86d14')],
+  batter_bowl:[.86,(c,w,h)=>{el(c,0,h*.12,w*.48,h*.36,'#5aa0d6');el(c,0,-h*.06,w*.44,h*.28,'#fff3c8')}],
+  crumb_tray:[.54,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.08,'#cfd8e0');box(c,-w*.44,-h*.4,w*.88,h*.8,w*.05,'#f3c96b')}],
+  nugget_box:[.98,(c,w,h)=>{box(c,-w*.45,-h*.2,w*.9,h*.7,w*.08,'#e0322e');box(c,-w*.4,-h*.46,w*.8,h*.3,w*.06,'#c22522')}],
+  nugget_box_full:[.98,(c,w,h)=>{box(c,-w*.45,-h*.1,w*.9,h*.6,w*.08,'#e0322e');el(c,0,-h*.18,w*.38,h*.24,'#e89a2c')}],
+  dip_tomato:[.85,disc('#e0322e','#fff')],dip_honey:[.85,disc('#f0b830','#fff')],dip_chili:[.85,disc('#e04a2a','#fff')],
+  ice_machine:[1.44,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.1,'#ff8ab2');box(c,-w*.4,h*.05,w*.8,h*.36,w*.06,'#ffe9f0')}],
+  cone_empty:[1.79,(c,w,h)=>{c.fillStyle='#e5a045';c.beginPath();c.moveTo(-w*.46,-h*.46);c.lineTo(w*.46,-h*.46);c.lineTo(0,h*.48);c.closePath();c.fill()}],
+  swirl_vanilla:[1.07,disc('#fff6db','#eed9a8')],swirl_strawberry:[1.07,disc('#ffa8c8','#e5729c')],swirl_choco:[1.07,disc('#7a482e','#522b18')],
+  top_choco:[1.07,disc('#5a2d18','#3a1a0c')],top_sprinkles:[1.04,(c,w,h)=>{for(let i=0;i<10;i++)el(c,((i*37)%100/100-.5)*w*.7,((i*61)%100/100-.5)*h*.7,w*.08,h*.04,['#ff5a7a','#ffd54a','#57c15a','#5aa0f0'][i%4])}],
+  top_cherry:[1.42,(c,w,h)=>el(c,0,h*.1,w*.45,h*.36,'#d82238')],
+  icecream_done:[2.25,(c,w,h)=>{c.fillStyle='#e5a045';c.beginPath();c.moveTo(-w*.4,0);c.lineTo(w*.4,0);c.lineTo(0,h*.48);c.closePath();c.fill();el(c,0,-h*.16,w*.42,h*.24,'#fff4d2')}],
+  hotdog_bun:[.45,(c,w,h)=>{box(c,-w/2,-h/2,w,h,h*.48,'#e59a42');box(c,-w*.44,-h*.12,w*.88,h*.24,h*.12,'#c87228')}],
+  sausage_raw:[.27,(c,w,h)=>box(c,-w/2,-h/2,w,h,h*.48,'#e87a7a')],
+  sausage_cooked:[.27,(c,w,h)=>box(c,-w/2,-h/2,w,h,h*.48,'#b84828')],
+  wave_ketchup:[.14,(c,w,h)=>box(c,-w/2,-h*.3,w,h*.6,h*.3,'#d8322a')],
+  wave_mustard:[.14,(c,w,h)=>box(c,-w/2,-h*.3,w,h*.6,h*.3,'#eab818')],
+  hotdog_done:[.45,(c,w,h)=>{box(c,-w/2,-h/2,w,h,h*.48,'#e59a42');box(c,-w*.46,-h*.22,w*.92,h*.36,h*.18,'#b84828')}],
+  blender:[1.7,(c,w,h)=>{box(c,-w*.36,-h*.46,w*.72,h*.56,w*.1,'#dfe8f4cc');box(c,-w*.42,h*.12,w*.84,h*.36,w*.12,'#ff7a59')}],
+  shake_cup:[1.76,drinkArt('#fff4e6')],shake_strawberry:[1.93,drinkArt('#ff8ab2')],shake_banana:[1.93,drinkArt('#ffe27a')],shake_choco:[1.93,drinkArt('#8b5538')],
+  ing_banana:[1.08,(c,w,h)=>el(c,0,0,w*.42,h*.36,'#ffd84a')],ing_choco:[1.12,(c,w,h)=>box(c,-w*.4,-h*.4,w*.8,h*.8,w*.1,'#6a3820')],
+  milk:[1.84,(c,w,h)=>{box(c,-w*.42,-h*.32,w*.84,h*.78,w*.08,'#fff');box(c,-w*.42,-h*.05,w*.84,h*.28,4,'#6cb4ee')}],
+  tray_red:[.467,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.08,'#d8322a');box(c,-w*.44,-h*.38,w*.88,h*.76,w*.05,'#e8453c')}],
+  tray_combo:[.522,(c,w,h)=>{box(c,-w/2,-h/2,w,h,w*.08,'#d8322a');el(c,-w*.2,0,w*.18,h*.3,'#e0943c');el(c,w*.2,0,w*.14,h*.32,'#ffcf4a')}],
+  kids_box:[1.19,(c,w,h)=>{box(c,-w*.44,-h*.2,w*.88,h*.68,w*.08,'#ff5a4a');box(c,-w*.3,-h*.46,w*.6,h*.3,w*.1,'#ffd54a')}]
 };
 const PRELOAD=Object.keys(ART);
 
@@ -109,7 +137,43 @@ function makeArt(img){
       pic(c,'ice',x+[-.13,.14,.01][i%3]*w,Y(k)+dy,w*.25,{rot:[-.2,.25,.05][i%3]+Math.sin((o.t||0)*1.5+i)*.04,a:.92})}
     if(lv>0){const f=F2[o.flavor||'cola'].foam;c.save();c.globalAlpha*=.96;const fh=h*(.02+.05*(o.foam||0));for(let i=0;i<9;i++)el(c,x+(i/8-.5)*2*half(surf)*.86,Y(surf)-fh*.3+Math.sin(i*2.3)*fh*.3,half(surf)*.17,fh+h*.012,f);el(c,x,Y(surf),half(surf),h*.03+fh*.4,f);c.restore()}
     pic(c,'cup_empty',x,base-h/2,w,{a:.75});return h}
-  return{pic,slice,ratio,shadow,tower,towerH,burgerIn,friesBox,dipCup,cup,cupH,el,box};
+
+  // ===== 鸡块盒：后壁 → 4 块对应形状的金黄鸡块 → 前壁；旁边可选蘸料。 =====
+  function nuggetBox(c,x,y,s,o={}){const w=s*.78,h=w*ratio('nugget_box'),sh=o.shape||'star',n='nug_'+sh+'_fried',cy=y+s*.08;
+    pic(c,'nugget_box',x,cy,w);
+    const pts=[[-.22,-.18,-.3],[.2,-.18,.28],[-.08,-.3,-.1],[.1,-.08,.15]];
+    for(const[dx,dy,rot]of pts)pic(c,n,x+dx*w,cy+dy*h,w*.38,{rot,tint:o.fried==='brown'?'brown':null});
+    slice(c,'nugget_box',x,cy,w,.44,1);
+    if(o.dip)pic(c,'dip_'+o.dip,x+s*.32,y+s*.3,s*.38)}
+
+  // ===== 热狗：面包后半 → 香肠 → 沿切口弧线盖回前半边面包 → 番茄酱 / 黄芥末波浪（按 stack.py 比例）。 =====
+  function hotdogArt(c,x,y,w,o={}){const h=w*ratio('hotdog_bun');
+    pic(c,'hotdog_bun',x,y,w);
+    if(o.sausage!==false)pic(c,o.raw?'sausage_raw':'sausage_cooked',x,y-w*.03,w*.94);
+    // 前半边面包沿切口弧线盖回来，让香肠像真的夹在面包里。
+    c.save();c.beginPath();c.moveTo(x-w*.55,y+h*.6);
+    for(let i=0;i<=16;i++){const u=i/16,px=x-w/2+w*u,py=y-h/2+h*(.44+.078*(1-(2*u-1)**2));c.lineTo(px,py)}
+    c.lineTo(x+w*.55,y+h*.6);c.closePath();c.clip();pic(c,'hotdog_bun',x,y,w);c.restore();
+    const ss=o.sauces||[];
+    const wave=(name,dy,p)=>{if(p<=0)return;c.save();c.beginPath();c.rect(x-w*.45,y-h,w*.9*Math.min(1,p),h*2);c.clip();pic(c,name,x,y-w*dy,w*.82);c.restore()};
+    if(ss.includes('ketchup')||o.kP>0)wave('wave_ketchup',.055,o.kP==null?1:o.kP);
+    if(ss.includes('mustard')||o.mP>0)wave('wave_mustard',.012,o.mP==null?1:o.mP);
+  }
+
+  // ===== 冰淇淋：脆筒 + 旋涡（支持 fill 0..1 挤出进度）+ 巧克力酱/糖粒/樱桃（按 stack.py 比例）。 =====
+  function icecreamArt(c,x,y,s,o={}){
+    // 整个冰淇淋高约 cw * 3.1，按 s 适配。
+    const cw=s*.32,ch=cw*ratio('cone_empty'),top=y+s*.48-ch,base=top+ch*.225,sw=cw*1.12,fl=o.flavor||'vanilla',sh=sw*ratio('swirl_'+fl),fill=o.fill==null?1:o.fill;
+    pic(c,'cone_empty',x,top+ch/2,cw);
+    if(fill>0){c.save();const vis=sh*Math.min(1,fill);c.beginPath();c.rect(x-sw,base-vis-4,sw*2,vis+8);c.clip();pic(c,'swirl_'+fl,x,base-sh/2+(1-Math.min(1,fill))*sh*.12,sw);c.restore()}
+    const tops=o.tops||[];
+    if(fill>=.95){
+      if(tops.includes('choco'))pic(c,'top_choco',x,base-sh/2,sw);
+      if(tops.includes('sprinkles'))pic(c,'top_sprinkles',x,base-sh*.5,sw*.72);
+      if(tops.includes('cherry'))pic(c,'top_cherry',x+sw*.04,base-sh*1.02,sw*.27);
+    }
+  }
+  return{pic,slice,ratio,shadow,tower,towerH,burgerIn,friesBox,dipCup,cup,cupH,nuggetBox,hotdogArt,icecreamArt,el,box};
 }
 return{define,build,PRELOAD,makeArt,ids:()=>defs.map(d=>d[0])};
 })();

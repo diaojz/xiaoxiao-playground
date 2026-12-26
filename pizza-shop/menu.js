@@ -69,9 +69,49 @@ const POUR_RATE=.42;
 function pour(cup,flavor,dt){const add=Math.min(1-cup.level,POUR_RATE*dt/(cup.size==='l'?1.15:1));cup.level=Math.min(1,cup.level+add);cup.mix[flavor]=(cup.mix[flavor]||0)+add;if(cup.level>.9999)cup.level=1;return cup.level>=1}
 const mainFlavor=mix=>FLAVOR_IDS.reduce((a,b)=>(mix[b]||0)>(mix[a]||0)?b:a);
 
+// ===== 鸡块：形状（星星/恐龙/爱心）+ 蘸酱（番茄酱/蜂蜜芥末/甜辣酱）。 =====
+const NUG_SHAPES={star:{name:'星星',en:'star'},dino:{name:'恐龙',en:'dino'},heart:{name:'爱心',en:'heart'}};
+const NUG_SHAPE_IDS=Object.keys(NUG_SHAPES),NUG_COUNT=4;
+const NUG_DIPS={tomato:{name:'番茄酱',en:'ketchup',card:'ketchup',color:'#d8322a'},honey:{name:'蜂蜜芥末',en:'honey mustard',card:'honey',color:'#f0b830'},chili:{name:'甜辣酱',en:'sweet chili',card:'chili',color:'#e04a2a'}};
+const NUG_DIP_IDS=Object.keys(NUG_DIPS);
+const genNugget=(rng,save)=>({shape:pick(rng,NUG_SHAPE_IDS),dip:save.day>=2?pick(rng,NUG_DIP_IDS):null});
+function matchNugget(want,item){const s=want.shape===item.shape,d=!want.dip||want.dip===item.dip;return{ok:true,shapeOk:s,dipOk:d,perfect:s&&d,score:1+(s?1:0)+(d?1:0)}}
+function payNugget(want,item){const m=matchNugget(want,item),g=item.fried==='golden'?1:0,tip=(m.shapeOk?1:0)+(want.dip&&m.dipOk?1:0)+g;return{coins:5+tip,base:5,tip,stars:Math.min(3,1+(m.shapeOk?1:0)+(g||m.dipOk?1:0))}}
+
+// ===== 热狗：烤香肠夹面包 + 番茄酱/黄芥末波浪。 =====
+const HD_SAUCES={ketchup:{name:'番茄酱',en:'ketchup',color:'#d8322a'},mustard:{name:'黄芥末',en:'mustard',color:'#eab818'}};
+const HD_SAUCE_IDS=Object.keys(HD_SAUCES);
+const genHotdog=(rng,save)=>({sauces:save.day>=3&&rng()<.5?[...HD_SAUCE_IDS]:[pick(rng,HD_SAUCE_IDS)]});
+function matchHotdog(want,item){const need=want.sauces||[],have=item.sauces||[],all=need.every(id=>have.includes(id)),exact=all&&have.length===need.length;return{ok:true,all,exact,perfect:exact,score:1+(all?1:0)+(exact?1:0)}}
+function payHotdog(want,item){const m=matchHotdog(want,item),base=5+(want.sauces?want.sauces.length:0),tip=(m.all?1:0)+(m.exact?1:0);return{coins:base+tip,base,tip,stars:m.score}}
+
+// ===== 冰淇淋：三种口味旋涡 + 三种小配料。 =====
+const ICE_FLAVORS={vanilla:{name:'香草',en:'vanilla',color:'#fff2cc',hi:'#fffdf4',card:'vanilla'},strawberry:{name:'草莓',en:'strawberry',color:'#ff9ec0',hi:'#ffd2e4',card:'strawberry'},choco:{name:'巧克力',en:'chocolate',color:'#7a482e',hi:'#a96e4c',card:'choco'}};
+const ICE_FLAVOR_IDS=Object.keys(ICE_FLAVORS);
+const ICE_TOPS={choco:{name:'巧克力酱',en:'chocolate',color:'#5a2d18',card:'choco'},sprinkles:{name:'彩色糖粒',en:'sprinkles',color:'#ff7a9a',card:'icecream'},cherry:{name:'红樱桃',en:'cherry',color:'#d82238',card:'cherry'}};
+const ICE_TOP_IDS=Object.keys(ICE_TOPS);
+const genIcecream=(rng,save)=>({flavor:pick(rng,ICE_FLAVOR_IDS),tops:save.day<=2?[pick(rng,ICE_TOP_IDS)]:shuffle(rng,ICE_TOP_IDS).slice(0,1+(rng()<.5?1:0))});
+function matchIcecream(want,item){const f=want.flavor===item.flavor,need=want.tops||[],have=item.tops||[],t=need.every(id=>have.includes(id));return{ok:true,flavOk:f,topOk:t,perfect:f&&t,score:1+(f?1:0)+(f&&t?1:0)}}
+function payIcecream(want,item){const m=matchIcecream(want,item),base=4+(want.tops?want.tops.length:0),tip=(m.flavOk?1:0)+(m.topOk?1:0);return{coins:base+tip,base,tip,stars:m.score}}
+
+// ===== 奶昔：草莓 / 香蕉 / 巧克力 + 牛奶搅拌。 =====
+const SHAKE_FLAVORS={strawberry:{name:'草莓',en:'strawberry',color:'#ff8ab2',hi:'#ffc8dc',card:'strawberry'},banana:{name:'香蕉',en:'banana',color:'#ffe27a',hi:'#fff5c4',card:'banana'},choco:{name:'巧克力',en:'chocolate',color:'#8b5538',hi:'#b87d5b',card:'choco'}};
+const SHAKE_FLAVOR_IDS=Object.keys(SHAKE_FLAVORS);
+const genShake=rng=>({flavor:pick(rng,SHAKE_FLAVOR_IDS)});
+function matchShake(want,item){const f=want.flavor===item.flavor;return{ok:true,flavOk:f,perfect:f,score:f?3:1}}
+function payShake(want,item){const m=matchShake(want,item),tip=m.flavOk?2:0;return{coins:4+tip,base:4,tip,stars:m.score}}
+
 addKind('burger',{name:'汉堡',unit:'个',role:'main',gen:genBurger,match:matchBurger,pay:payBurger,cards:it=>['bun',...new Set(it.layers)]});
 addKind('drink',{name:'饮料',unit:'杯',role:'side',gen:genDrink,match:matchDrink,pay:payDrink,cards:it=>[it.flavor,'ice']});
+addKind('nugget',{name:'鸡块',unit:'盒',role:'side',gen:genNugget,match:matchNugget,pay:payNugget,cards:it=>['chicken',...(it.dip&&NUG_DIPS[it.dip]?[NUG_DIPS[it.dip].card]:[])]});
+addKind('hotdog',{name:'热狗',unit:'个',role:'main',gen:genHotdog,match:matchHotdog,pay:payHotdog,cards:it=>['sausage','bun',...new Set(it.sauces||[])]});
+addKind('icecream',{name:'冰淇淋',unit:'个',role:'side',gen:genIcecream,match:matchIcecream,pay:payIcecream,cards:it=>['icecream',(ICE_FLAVORS[it.flavor]||ICE_FLAVORS.vanilla).card,...new Set((it.tops||[]).map(t=>ICE_TOPS[t]&&ICE_TOPS[t].card).filter(Boolean))]});
+addKind('shake',{name:'奶昔',unit:'杯',role:'side',gen:genShake,match:matchShake,pay:payShake,cards:it=>['milk',(SHAKE_FLAVORS[it.flavor]||SHAKE_FLAVORS.strawberry).card]});
 
 return{KINDS,addKind,kindIds,pick,shuffle,partsFor,makeBag,genTicket,partsLeft,orderDone,bestPart,soldOf,
-  FILLS,FILL_IDS,MAX_LAYERS,genBurger,matchBurger,payBurger,nextFill,FLAVORS,FLAVOR_IDS,SIZES,ICE_NEED,genDrink,matchDrink,payDrink,pour,POUR_RATE,mainFlavor};
+  FILLS,FILL_IDS,MAX_LAYERS,genBurger,matchBurger,payBurger,nextFill,FLAVORS,FLAVOR_IDS,SIZES,ICE_NEED,genDrink,matchDrink,payDrink,pour,POUR_RATE,mainFlavor,
+  NUG_SHAPES,NUG_SHAPE_IDS,NUG_COUNT,NUG_DIPS,NUG_DIP_IDS,genNugget,matchNugget,payNugget,
+  HD_SAUCES,HD_SAUCE_IDS,genHotdog,matchHotdog,payHotdog,
+  ICE_FLAVORS,ICE_FLAVOR_IDS,ICE_TOPS,ICE_TOP_IDS,genIcecream,matchIcecream,payIcecream,
+  SHAKE_FLAVORS,SHAKE_FLAVOR_IDS,genShake,matchShake,payShake};
 })();
