@@ -1,6 +1,7 @@
 // 汉堡站：煎肉饼（两面）→ 烤面包 → 按图叠料 → 盖面包 → 包起来。
 PizzaStations.define('burger',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{FILLS,FILL_IDS,MAX_LAYERS}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{FILLS,FILL_IDS,MAX_LAYERS}=M;
 const S=()=>G.st.burger,want=()=>{const t=K.target('burger');return t&&t.part};
 const SIDE_T=[3,2.4],TOAST_T=2.2;
 const fresh=()=>({phase:'grill',pt:[{at:'plate',side:0,p:0,flip:0,land:0}],toastP:0,popT:0,layers:[],topT:null,sq:0,wrapT:0,t:0});
@@ -133,6 +134,8 @@ function card(r,part){const ids=part.layers,all=[...ids,'top'],n=all.length+1,s=
     A.pic(ctx,name,x,y,w,name==='patty_cooked'?{r:.5}:name==='bun_top'||name==='bun_bottom'?{r:.5}:{});const done=ok&&i<mine.length&&i>=0||i<0&&(s.phase==='stack'||s.phase==='wrap');K.label((done?'✔ ':'')+label,r.x+r.w*.58,y,Math.max(20,Math.min(24,rh*.45)),done?'#2f8a35':'#6a3d22',r.w*.42,'left');y-=rh};
   row('bun_bottom','面包',-1,null);ids.forEach((id,i)=>row({patty:'patty_cooked',ketchup:'lay_sauce'}[id]||'lay_'+id,FILLS[id].name,i,id));row('bun_top','面包',ids.length,'top')}
 return{name:'汉堡',icon:'burger',kind:'burger',steps,cur,fresh,update,draw,drawDrag,down,up,act,card,
+  // 订单大图会跟着叠到第几层变：这几样变了才重画。
+  cardKey:()=>{const s=S();return s.phase+(s.phase==='stack'?s.layers.map(l=>l.id):'')},
   busy:()=>{const s=S();return s.phase!=='grill'||s.pt.some(q=>q.at!=='plate')},
   // 切到别的站时：肉饼煎好在等、面包跳起来了，都算有事。
   alert:()=>{const s=S();return s.phase==='grill'&&s.pt.some(q=>q.at==='grill'&&q.p>=1&&!q.flip)},

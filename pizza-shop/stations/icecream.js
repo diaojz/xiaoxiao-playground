@@ -1,6 +1,7 @@
 // 冰淇淋站：选口味按住挤满脆筒 → 加巧克力酱 / 糖粒 / 樱桃。
 PizzaStations.define('icecream',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{ICE_FLAVORS,ICE_FLAVOR_IDS,ICE_TOPS,ICE_TOP_IDS}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{ICE_FLAVORS,ICE_FLAVOR_IDS,ICE_TOPS,ICE_TOP_IDS}=M;
 const S=()=>G.st.icecream,want=()=>{const t=K.target('icecream');return t&&t.part};
 const SWIRL_RATE=.48;
 const fresh=()=>({phase:'swirl',flavor:null,fill:0,hold:null,tops:[],t:0});

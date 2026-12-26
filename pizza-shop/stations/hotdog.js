@@ -1,6 +1,7 @@
 // 热狗站：煎香肠 → 夹进热狗面包 → 挤番茄酱 / 黄芥末波浪。
 PizzaStations.define('hotdog',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{HD_SAUCES,HD_SAUCE_IDS}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{HD_SAUCES,HD_SAUCE_IDS}=M;
 const S=()=>G.st.hotdog,want=()=>{const t=K.target('hotdog');return t&&t.part};
 const GRILL_T=3.2;
 const fresh=()=>({phase:'grill',onGrill:false,p:0,land:0,sauces:[],wave:{ketchup:0,mustard:0},t:0});

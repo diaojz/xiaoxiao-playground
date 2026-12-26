@@ -413,31 +413,60 @@ const sfxSynth={
   shake:()=>tone(420+Math.random()*80,.08,'triangle',.08,0,1.3),
   salt:()=>{for(let i=0;i<3;i++)tone(2400+Math.random()*900,.03,'square',.02,i*.03)}
 };
-// ===== 音效：tools/pizza-shop_gen_sfx.py 生成的 WAV（上线时自动转 AAC）。每种 3 个播放器轮流用，音高随机抖一点更自然。 =====
+// ===== 音效：tools/pizza-shop_gen_sfx.py 生成的 WAV（上线时自动转 AAC）。音高随机抖一点更自然。 =====
 const SFX_VOL={knead:.7,stamp:.9,squish:.6,pop:.6,ding:.8,coin:.75,no:.6,click:.5,chop:.85,peel:.6,dropin:.8,shake:.6,salt:.6,star:.7,win:.8,levelup:.9,
   sizzle_in:.8,flip:.7,whoosh:.5,toaster_down:.8,toaster_pop:.8,plop:.75,crunch:.6,wrap:.7,cup:.7,ice:.75,fizz:.6,lid:.8,beep:.45,dump:.75,scoop:.7};
 const SFX_PATH=n=>'assets/sfx/'+n+'.m4a';
-const pools={};
-for(const n of Object.keys(SFX_VOL)){pools[n]={i:0,ok:false,list:Array.from({length:3},()=>{const a=new Audio(SFX_PATH(n));a.preload='auto';a.addEventListener('canplaythrough',()=>pools[n].ok=true,{once:true});return a})}}
-function play(n,vary=.06){if(save.muted)return;const p=pools[n];if(!p||!p.ok){(sfxSynth[n]||sfxSynth.click)();return}
-  const a=p.list[p.i++%p.list.length];try{a.pause();a.currentTime=0;a.volume=SFX_VOL[n];a.preservesPitch=false;a.playbackRate=1+(Math.random()*2-1)*vary;a.play().catch(()=>{})}catch(_){}}
+// 全店只有一个播放器（一个 AudioContext）：音效、循环音、背景音乐、配音都从它出声。以前 98 个 <audio> 在 iPad 上每次 play 都会卡主线程。
+// 短音效只有一条声道：新的一声响起，上一声立刻收掉，不会叠在一起打架。
+// 读不到文件（本地 file:// 双击打开）时才退回 <audio>：音效共用一个，循环音用到哪个才建哪个。
+const LOOP_VOL={sizzle:.45,pour:.5,blend:.45,swirl:.45,bgm:.22};
+const raws={},bufs={},noBuf={},loopEl={},loopNow={},loopOff={};let sfxNow=null,sfxEl=null,bed=null;
+const LOCAL=location.protocol==='file:'; // 双击打开时浏览器不许读音频数据，直接走 <audio>
+function audioFallback(n){delete raws[n];noBuf[n]=true}
+// 循环音和背景音乐共用的总音量：念配音时压低，听得清说话。
+const bedNode=()=>{if(!bed){bed=ac.createGain();bed.connect(ac.destination)}return bed};
+function duck(on){if(ac)bedNode().gain.setTargetAtTime(on?.45:1,ac.currentTime,.08)}
+// 收掉一声：先用几毫秒淡出再停，避免「啪」的爆音。
+function hush(q){try{const t=ac.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(0,t,.008);q.o.stop(t+.05)}catch(_){}}
+function decodeSfx(){if(!ac)return;for(const n of Object.keys(raws)){const raw=raws[n];delete raws[n];try{ac.decodeAudioData(raw,b=>{bufs[n]=b},()=>audioFallback(n))}catch(_){audioFallback(n)}}}
+for(const n of[...Object.keys(SFX_VOL),...Object.keys(LOOP_VOL)]){if(LOCAL){audioFallback(n);continue}try{const x=new XMLHttpRequest();x.open('GET',SFX_PATH(n));x.responseType='arraybuffer';x.onload=()=>{if(x.response&&x.response.byteLength&&x.status<400){raws[n]=x.response;decodeSfx()}else audioFallback(n)};x.onerror=()=>audioFallback(n);x.send()}catch(_){audioFallback(n)}}
+// 手指碰屏幕时唤醒声音（切后台回来 iOS 会把它挂起，也靠这里恢复）。
+let audioWoke=false;
+function wakeAudio(){audioWoke=true;try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='playback';ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state!=='running')ac.resume().catch(()=>{});decodeSfx()}catch(_){}}
+for(const t of['pointerdown','pointerup','click'])addEventListener(t,wakeAudio,{capture:true});
+function sleepAudio(){try{if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}catch(_){}for(const n in loopEl)loopEl[n].pause();if(voiceEl)voiceEl.pause()}
+// 从唯一的播放器里放一段声音，返回 {o,g}，用 hush 收掉。
+function startBuf(b,vol,rate,done){const o=ac.createBufferSource(),g=ac.createGain();g.gain.value=vol;o.buffer=b;o.playbackRate.value=rate;o.connect(g);g.connect(ac.destination);o.onended=()=>{o.disconnect();g.disconnect();done&&done()};o.start();return{o,g}}
+function play(n,vary=.06){if(save.muted)return;const rate=1+(Math.random()*2-1)*vary,b=bufs[n];
+  if(b&&ac){if(ac.state!=='running'){ac.resume().catch(()=>{});return}
+    if(sfxNow)hush(sfxNow);try{const q=sfxNow=startBuf(b,SFX_VOL[n],rate,()=>{if(sfxNow===q)sfxNow=null})}catch(_){sfxNow=null}return}
+  if(!noBuf[n]){(sfxSynth[n]||sfxSynth.click)();return}
+  try{const a=sfxEl=sfxEl||new Audio();a.src=SFX_PATH(n);a.volume=SFX_VOL[n];a.preservesPitch=false;a.playbackRate=rate;a.play().catch(()=>{})}catch(_){}}
 const sfx=Object.fromEntries([...Object.keys(SFX_VOL),'sizzle'].map(n=>[n,()=>n==='sizzle'?null:play(n,n==='win'||n==='levelup'||n==='ding'?0:.06)]));
-// 循环音（滋滋、哗哗、搅拌、挤奶油）：各站 loops() 报名字，正在玩、没静音就一直响（不管在哪个站，听得到锅在响）。背景音乐：店开着就放，小声。
-const loopA={sizzle:Object.assign(new Audio(SFX_PATH('sizzle')),{loop:true,volume:.45}),pour:Object.assign(new Audio(SFX_PATH('pour')),{loop:true,volume:.5}),blend:Object.assign(new Audio(SFX_PATH('blend')),{loop:true,volume:.45}),swirl:Object.assign(new Audio(SFX_PATH('swirl')),{loop:true,volume:.45}),bgm:Object.assign(new Audio(SFX_PATH('bgm')),{loop:true,volume:.22})};
-let audioWoke=false;addEventListener('pointerdown',()=>{audioWoke=true},{capture:true});
+// 循环音（滋滋、哗哗、搅拌、挤奶油）：各站 loops() 报名字，正在玩、没静音就一直响（不管在哪个站，听得到锅在响）。背景音乐：店开着就放，小声；停了再放接着原来的位置。
+function setLoop(n,on){if(on&&noBuf[n]&&!loopEl[n])loopEl[n]=Object.assign(new Audio(SFX_PATH(n)),{loop:true,volume:LOOP_VOL[n]});const el=loopEl[n];if(el){if(on&&el.paused)el.play().catch(()=>{});else if(!on&&!el.paused)el.pause();return}
+  const q=loopNow[n];
+  if(on&&!q&&bufs[n]&&ac&&ac.state==='running'){const o=ac.createBufferSource(),g=ac.createGain(),off=(loopOff[n]||0)%bufs[n].duration;g.gain.value=LOOP_VOL[n];o.buffer=bufs[n];o.loop=true;o.connect(g);g.connect(bedNode());o.start(0,off);loopNow[n]={o,g,t0:ac.currentTime-off}}
+  else if(!on&&q){loopOff[n]=ac.currentTime-q.t0;delete loopNow[n];try{q.o.stop();q.o.disconnect();q.g.disconnect()}catch(_){}}}
 function syncLoops(){const live=audioWoke&&!save.muted&&!document.hidden&&!qa;
   const on=new Set();if(live&&G.playing&&!G.paused)for(const id of ST_IDS)if(!isReady(id))for(const n of ST[id].loops())on.add(n);
-  const want={sizzle:on.has('sizzle'),pour:on.has('pour'),blend:on.has('blend'),swirl:on.has('swirl'),bgm:live&&!G.paused&&(G.playing||!$('#home').hidden)};
-  for(const k in want){const a=loopA[k];if(want[k]&&a.paused)a.play().catch(()=>{});else if(!want[k]&&!a.paused)a.pause()}}
-let voiceEl,voiceRun=0;function voice(id){voiceSeq([id])}
+  if(live&&!G.paused&&(G.playing||!$('#home').hidden))on.add('bgm');
+  for(const n in LOOP_VOL)setLoop(n,on.has(n));if(save.muted&&(voiceNow||voiceEl&&!voiceEl.paused))stopVoice()}
+let voiceEl=null,voiceNow=null,voiceRun=0;const voiceBufs=new Map();function voice(id){voiceSeq([id])}
+function stopVoice(){voiceRun++;if(voiceNow){hush(voiceNow);voiceNow=null}if(voiceEl)voiceEl.pause();duck(false)}
+// 配音边用边解码，只留最近 24 段。
+function voiceBuf(url){let q=voiceBufs.get(url);if(q)voiceBufs.delete(url);else{q=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(raw=>new Promise((ok,no)=>ac.decodeAudioData(raw,ok,no)));q.catch(()=>{});if(voiceBufs.size>=24)voiceBufs.delete(voiceBufs.keys().next().value)}voiceBufs.set(url,q);return q}
 // 按顺序连着念几条（上一条念完再念下一条）；新的一次会打断旧的。
-function voiceSeq(ids){if(save.muted||!window.KidVoice||!ids.length)return;const run=++voiceRun;try{voiceEl=voiceEl||new Audio();let k=0;
-  const next=()=>{if(run!==voiceRun||k>=ids.length)return;voiceEl.onended=next;voiceEl.onerror=next;voiceEl.src=KidVoice.url(ids[k++]);voiceEl.play().catch(()=>{})};voiceEl.pause();next()}catch(_){}}
+function voiceSeq(ids){if(save.muted||!window.KidVoice||!ids.length)return;stopVoice();const run=voiceRun,urls=ids.map(id=>KidVoice.url(id));const web=ac&&!LOCAL;if(web)urls.forEach(voiceBuf);let k=0;
+  const viaEl=url=>{try{voiceEl=voiceEl||new Audio();voiceEl.onended=voiceEl.onerror=next;voiceEl.src=url;voiceEl.play().catch(()=>{})}catch(_){}};
+  const next=()=>{if(run!==voiceRun)return;voiceNow=null;if(k>=urls.length){duck(false);return}const url=urls[k++];if(!web){viaEl(url);return}
+    duck(true);voiceBuf(url).then(b=>{if(run===voiceRun)voiceNow=startBuf(b,1,1,next)}).catch(()=>{if(run===voiceRun)viaEl(url)})};next()}
 
 // ===== 图片：全部可缺省，缺了用矢量画法顶上 =====
 const IMG={},ING_SPR={};
 let iconCache={},dirty=true;
-function loadImg(key,src,store=IMG){const im=new Image();im.onload=()=>{store[key]=im;iconCache={};dirty=true};im.src=src}
+function loadImg(key,src,store=IMG){const im=new Image();im.onload=()=>{const ok=()=>{store[key]=im;iconCache={};dropSprites();dirty=true};im.decode?im.decode().then(ok,ok):ok()};im.src=src}
 const ANIMALS=['bear','rabbit','pig','giraffe'];
 loadImg('chef','assets/kid_chef.png');
 ANIMALS.forEach(a=>loadImg(a,'assets/customer_'+a+'.png'));
@@ -451,8 +480,30 @@ PizzaStations.PRELOAD.forEach(id=>loadImg(id,'assets/'+id+'.webp'));
 
 // ===== DOM / 画布 =====
 const $=s=>document.querySelector(s);
-const cv=$('#cv'),ctx=cv.getContext('2d');
-let W=800,H=600,DPR=1,L={};
+const cv=$('#cv'),mainCtx=cv.getContext('2d');
+// ===== 画面缓存：不动的东西画一次存成小图，之后每帧只贴图。 =====
+// ctx 是「当前画到哪」：平时是屏幕，画缓存时临时换成小画布；各站通过 K.onCtx 跟着换。
+let ctx=mainCtx,inSprite=false;const ctxSubs=[];
+function setCtx(c){ctx=c;for(const f of ctxSubs)f(c)}
+function withCtx(c,fn){const old=ctx;setCtx(c);try{fn()}finally{setCtx(old)}}
+let cacheVer=0;const sprites=new Map(),layers=new Map();let spritePx=0;const SPRITE_PX_MAX=16e6;
+const freeCv=c=>{c.width=c.height=0};
+function dropSprites(){cacheVer++;for(const q of sprites.values())freeCv(q);sprites.clear();spritePx=0}
+// 小图：同一个 key 只画一次，原点在图中心；总像素超了就丢最久没用的（iPad 上画布内存有上限）。
+function sprite(key,w,h,fn){let q=sprites.get(key);if(q){sprites.delete(key);sprites.set(key,q);return q}
+  q=document.createElement('canvas');q.width=Math.max(1,Math.ceil(w*DPR));q.height=Math.max(1,Math.ceil(h*DPR));const x=q.getContext('2d');x.setTransform(DPR,0,0,DPR,q.width/2,q.height/2);
+  const was=inSprite;inSprite=true;try{withCtx(x,fn)}finally{inSprite=was}
+  spritePx+=q.width*q.height;for(const[k,o]of sprites){if(spritePx<=SPRITE_PX_MAX)break;sprites.delete(k);spritePx-=o.width*o.height;freeCv(o)}
+  sprites.set(key,q);return q}
+const stamp=(c,q,x,y,k=1)=>{const w=q.width/DPR*k,h=q.height/DPR*k;c.drawImage(q,x-w/2,y-h/2,w,h)};
+// 尺寸归档：会呼吸、会飞的东西大小一直在变，归到几档尺寸再缩放着贴，不用每帧重画。
+const sizeStep=s=>Math.ceil(1.2**Math.ceil(Math.log(Math.max(1,s))/Math.log(1.2)-1e-6));
+// 整块面板：key 没变就直接贴；pad 给阴影、描边、角标留边；dy 让整块上下跳。
+function layer(name,r,key,fn,pad=12,dy=0){let q=layers.get(name);const x0=Math.floor((r.x-pad)*DPR),y0=Math.floor((r.y-pad)*DPR),w=Math.ceil((r.w+pad*2)*DPR)+1,h=Math.ceil((r.h+pad*2)*DPR)+1,k=[cacheVer,x0,y0,w,h,key].join('|');
+  if(!q)layers.set(name,q={cv:document.createElement('canvas'),key:null});
+  if(q.key!==k){const x=q.cv.getContext('2d');if(q.cv.width!==w||q.cv.height!==h){q.cv.width=w;q.cv.height=h}x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(DPR,0,0,DPR,-x0,-y0);x.save();withCtx(x,fn);x.restore();q.key=k}
+  ctx.drawImage(q.cv,x0/DPR,y0/DPR+dy,w/DPR,h/DPR)}
+let W=800,H=600,DPR=1,L={};const PX_MAX=3.6e6;let dprScale=1;
 const rect=(x,y,w,h)=>({x,y,w,h});
 const inR=(p,r)=>r&&p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 // 布局：横屏「上柜台 / 最左站点条 / 左工具 / 中案板 / 右烤箱 / 下配料」铺满；竖屏柜台在上，配料两排，站点条在最底下。
@@ -460,7 +511,9 @@ const inR=(p,r)=>r&&p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 function layout(){
   const vw=visualViewport?visualViewport.width:innerWidth,vh=visualViewport?visualViewport.height:innerHeight;
   W=Math.round(vw);H=Math.round(vh);DPR=Math.min(devicePixelRatio||1,2);
-  cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+  // 12.9 寸 iPad 满分辨率一帧要填 560 万像素，压到 360 万左右；还跟不上时 tuneDpr 会再降。
+  if(W*H*DPR*DPR>PX_MAX*1.15)DPR=Math.sqrt(PX_MAX/(W*H));DPR=Math.max(1,DPR*dprScale);dropSprites();
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';
   const land=W>=H;L={land};
   if(land){
     const x0=116,xr=W*.755;
@@ -784,11 +837,16 @@ function rrc(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.move
 const rr=(x,y,w,h,r)=>rrc(ctx,x,y,w,h,r);
 function panel(r,fill='#fffaf2d9',rad=22){ctx.fillStyle='#8a4b2a22';rr(r.x,r.y+4,r.w,r.h,rad);ctx.fill();ctx.fillStyle=fill;rr(r.x,r.y,r.w,r.h,rad);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke()}
 function text(t,x,y,size,color='#6a3d22',align='center'){ctx.font=`900 ${size}px ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(t,x,y)}
-function outlineText(t,x,y,size,color){ctx.font=`900 ${size}px ui-rounded,"PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=Math.max(4,size*.18);ctx.strokeStyle='#fff';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y)}
+// 量字宽很慢，同样的字只量一次。
+const textWs=new Map();function textW(c,t,font){const k=font+t;let w=textWs.get(k);if(w==null){if(textWs.size>600)textWs.clear();c.font=font;w=c.measureText(t).width;textWs.set(k,w)}return w}
+const fontOf=size=>`900 ${size}px ui-rounded,"PingFang SC",sans-serif`;
+function outlineText(t,x,y,size,color){
+  if(ctx===mainCtx&&size>0){const b=sizeStep(size),q=sprite('o|'+t+'|'+b+'|'+color,textW(ctx,t,fontOf(b))+b*.5+8,b*1.7,()=>outlineText(t,0,0,b,color));stamp(ctx,q,x,y,size/b);return}
+  ctx.font=`900 ${size}px ui-rounded,"PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=Math.max(4,size*.18);ctx.strokeStyle='#fff';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y)}
 // 工作站提示：白色圆角底 + 彩色字，压在深色设备上也看得清；太长自动缩小，不出操作区。
-function tag(t,x,y,size,color){const a=L.stage;ctx.font=`900 ${size}px ui-rounded,"PingFang SC",sans-serif`;let w=ctx.measureText(t).width;const max=a.w-size*1.4;if(w>max){size=Math.max(20,size*max/w);ctx.font=`900 ${size}px ui-rounded,"PingFang SC",sans-serif`;w=ctx.measureText(t).width}
+function tag(t,x,y,size,color){const a=L.stage;let w=textW(ctx,t,fontOf(100))*size/100;const max=a.w-size*1.4;if(w>max){const s0=size;size=Math.max(20,size*max/w);w*=size/s0}
   const bw=w+size*1.1,bh=size*1.65;x=Math.max(a.x+bw/2+4,Math.min(a.x+a.w-bw/2-4,x));y=Math.max(a.y+bh/2+4,Math.min(a.y+a.h-bh/2-4,y));
-  ctx.save();ctx.shadowColor='#6b3a1f55';ctx.shadowBlur=size*.35;ctx.shadowOffsetY=size*.1;ctx.fillStyle='#fffdf6f2';rr(x-bw/2,y-bh/2,bw,bh,bh/2);ctx.fill();ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(t,x,y+size*.04)}
+  const b=sizeStep(size),k=b/size;stamp(ctx,sprite('t|'+t+'|'+b+'|'+color,bw*k+b,bh*k+b,()=>{const w2=bw*k,h2=bh*k;ctx.save();ctx.shadowColor='#6b3a1f55';ctx.shadowBlur=b*.35;ctx.shadowOffsetY=b*.1;ctx.fillStyle='#fffdf6f2';rr(-w2/2,-h2/2,w2,h2,h2/2);ctx.fill();ctx.restore();ctx.font=fontOf(b);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(t,0,b*.04)}),x,y,1/k)}
 function shapePath(c,shape,cx,cy,r){c.beginPath();for(const p of SHAPES[shape]||SHAPES.circle){p.forEach(([x,y],i)=>i?c.lineTo(cx+x*r,cy+y*r):c.moveTo(cx+x*r,cy+y*r));c.closePath()}}
 // 配料：有素材用素材，没有就画个可爱的矢量版。
 function drawIng(c,id,x,y,s,rot=0){
@@ -811,6 +869,7 @@ function drawIng(c,id,x,y,s,rot=0){
 }
 // 模具：粉色切模轮廓。
 function drawMold(c,shape,x,y,r,glow){
+  if(c===mainCtx){const b=sizeStep(r);stamp(c,sprite('m|'+shape+'|'+b+'|'+!!glow,b*2.5+60,b*2.5+60,()=>drawMold(ctx,shape,0,0,b,glow)),x,y,r/b);return}
   c.save();if(glow){c.shadowColor='#ffb02e';c.shadowBlur=26}
   shapePath(c,shape,x,y,r);c.fillStyle='#ffe9f0';c.fill();c.shadowBlur=0;c.lineJoin='round';c.lineWidth=Math.max(6,r*.26);c.strokeStyle='#f27aa0';c.stroke();
   c.fillStyle='#ffe9f0';c.fill();c.restore();
@@ -830,6 +889,13 @@ function drawAnimal(a,x,y,s){
   ctx.strokeStyle='#3a2a2a';ctx.lineWidth=Math.max(2,r*.06);ctx.beginPath();ctx.arc(x,y+r*.33,r*.2,.2,Math.PI-.2);ctx.stroke();
   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y+r*1.5,r*1.1,r*.6,0,Math.PI,0);ctx.fill();
 }
+// 饼底：带投影的面饼 + 一圈浅色面粉高光。
+function pizzaBase(c,pz,cx,cy,R,crust,edge){
+  c.save();c.shadowColor='#0003';c.shadowBlur=R*.08;c.shadowOffsetY=R*.04;shapePath(c,pz.shape,cx,cy,R);c.fillStyle=crust;c.fill();c.restore();
+  c.lineJoin='round';c.lineWidth=Math.max(2,R*.035);c.strokeStyle=edge;shapePath(c,pz.shape,cx,cy,R);c.stroke();c.fillStyle=crust;c.fill();
+  // 饼边一圈浅色面粉高光，看着更像面饼。
+  c.save();shapePath(c,pz.shape,cx,cy,R*.95);c.lineWidth=Math.max(2,R*.05);c.strokeStyle=pz.bake?'#f6c77455':'#fff3d688';c.stroke();c.restore();
+}
 // 披萨本体：揉面阶段是一团会越揉越圆的面团；压模后按形状画饼边、酱、配料，烤过变金黄。
 function drawPizza(c,pz,cx,cy,R){
   if(pz.phase==='knead'){
@@ -838,14 +904,13 @@ function drawPizza(c,pz,cx,cy,R){
     const g=c.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r*1.1);g.addColorStop(0,'#fffaf0');g.addColorStop(1,k>=1?'#f2d8a8':'#ead0a0');c.fillStyle=g;c.fill();
     c.strokeStyle='#d9b57c';c.lineWidth=Math.max(2,R*.02);c.stroke();return;
   }
+  // 做好的（没在涂酱、没有正在弹的配料）整张存小图；涂酱时只有酱层在变，饼底单独存。
+  const live=c===ctx&&!inSprite,now=performance.now(),popping=pz.toppings.some(t=>t.born&&now-t.born<260);
+  if(live&&pz.phase!=='sauce'&&!popping){const b=sizeStep(R),key=['p',b,pz.shape,pz.bake,pz.sauce,pz.sauceVer,pz.style,pz.wob,pz.toppings.map(t=>t.id+t.x.toFixed(3)+','+t.y.toFixed(3)+','+t.rot).join(';')].join('|');stamp(c,sprite(key,b*2.7,b*2.7,()=>drawPizza(ctx,pz,0,0,b)),cx,cy,R/b);return}
   const crust=pz.bake==='burnt'?'#b8692a':pz.bake?'#e8a54a':'#f2d29a',edge=pz.bake==='burnt'?'#7d4116':pz.bake?'#c27a2a':'#d8ad6e';
-  c.save();c.shadowColor='#0003';c.shadowBlur=R*.08;c.shadowOffsetY=R*.04;shapePath(c,pz.shape,cx,cy,R);c.fillStyle=crust;c.fill();c.restore();
-  c.lineJoin='round';c.lineWidth=Math.max(2,R*.035);c.strokeStyle=edge;shapePath(c,pz.shape,cx,cy,R);c.stroke();c.fillStyle=crust;c.fill();
-  // 饼边一圈浅色面粉高光，看着更像面饼。
-  c.save();shapePath(c,pz.shape,cx,cy,R*.95);c.lineWidth=Math.max(2,R*.05);c.strokeStyle=pz.bake?'#f6c77455':'#fff3d688';c.stroke();c.restore();
+  if(live)stamp(c,sprite(['pb',Math.round(R),pz.shape,pz.bake].join('|'),R*2.5,R*2.5,()=>pizzaBase(ctx,pz,0,0,R,crust,edge)),cx,cy);else pizzaBase(c,pz,cx,cy,R,crust,edge);
   if(pz.sauceCv)c.drawImage(sauceLayer(pz,R),cx-R,cy-R,2*R,2*R);
   if(pz.style==='crust'){const band=crustBand(pz.shape,R,pz.bake?'#f2b84a':'#ffe27a');c.drawImage(band,cx-band.width/2/2,cy-band.height/2/2,band.width/2,band.height/2)}
-  const now=performance.now();
   for(const t of pz.toppings){const k=t.born?Math.min(1,(now-t.born)/260):1,s=k<1?1+Math.sin(k*Math.PI)*.35:1;drawIng(c,t.id,cx+t.x*R,cy+t.y*R,R*.36*s,t.rot)}
   if(pz.style==='fold'){c.save();shapePath(c,pz.shape,cx,cy,R);c.clip();const g=c.createLinearGradient(0,cy,0,cy+R);g.addColorStop(0,pz.bake?'#f0b45a':'#f7dca8');g.addColorStop(1,crust);c.fillStyle=g;c.fillRect(cx-R*1.2,cy-R*.02,R*2.4,R*1.3);
     c.strokeStyle=edge;c.lineWidth=Math.max(2,R*.025);for(let k=-9;k<=9;k++){c.beginPath();c.moveTo(cx+k*R*.11,cy+R*.02);c.lineTo(cx+k*R*.11,cy+R*.14);c.stroke()}
@@ -857,12 +922,18 @@ const SAUCE_LOOK={tomato:{hi:'#ff7656',base:'#d9302a',dark:'#a51f1a',fleck:'#3f8
 function wobblyPath(c,shape,cx,cy,r,seed){c.beginPath();for(const p of SHAPES[shape]||SHAPES.circle){const n=p.length;
   for(let i=0;i<=n;i++){const[x,y]=p[i%n],w=1+.025*Math.sin(i*2.3+seed)+.018*Math.sin(i*5.1+seed*2);i?c.lineTo(cx+x*r*w,cy+y*r*w):c.moveTo(cx+x*r*w,cy+y*r*w)}c.closePath()}}
 // 合成酱层：柔边遮罩 × 渐变底色 → 按饼形裁剪 → 边缘加深 + 羽化 → 斑驳、点缀、光泽。按 尺寸|酱|版本|烤 缓存。
+// 酱的样子（底色、斑驳、光泽、羽化）和涂到哪无关，单独存一张 look；涂的时候每次只做两次贴图：look × 遮罩。
 function sauceLayer(pz,R){
-  const S=Math.min(900,Math.max(48,Math.ceil(R*2*Math.min(2,DPR||1)))),key=[S,pz.sauce,pz.sauceVer,pz.bake||'',pz.shape].join('|');
+  const S=Math.min(900,Math.max(48,Math.ceil(R*2*Math.min(2,DPR||1)))),lk=[S,pz.sauce,pz.bake||'',pz.shape].join('|'),key=lk+'|'+pz.sauceVer;
   if(pz._sl&&pz._sl.key===key)return pz._sl.cv;
-  const cv=pz._sl?pz._sl.cv:document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),h=S/2,look=SAUCE_LOOK[pz.sauce]||SAUCE_LOOK.tomato,rnd=rngFrom(Math.floor(pz.wob*1e4)+7);
-  x.drawImage(pz.sauceCv,0,0,S,S);
-  x.globalCompositeOperation='source-in';
+  const o=pz._sl||(pz._sl={cv:document.createElement('canvas'),look:document.createElement('canvas')});
+  if(o.lk!==lk){sauceLook(o.look,pz,S);o.lk=lk}
+  if(o.cv.width!==S)o.cv.width=o.cv.height=S;const x=o.cv.getContext('2d');
+  x.globalCompositeOperation='copy';x.drawImage(o.look,0,0);x.globalCompositeOperation='destination-in';x.drawImage(pz.sauceCv,0,0,S,S);x.globalCompositeOperation='source-over';
+  o.key=key;return o.cv;
+}
+function sauceLook(cv,pz,S){
+  cv.width=cv.height=S;const x=cv.getContext('2d'),h=S/2,look=SAUCE_LOOK[pz.sauce]||SAUCE_LOOK.tomato,rnd=rngFrom(Math.floor(pz.wob*1e4)+7);
   const g=x.createRadialGradient(h*.8,h*.75,S*.04,h,h,h*.95);g.addColorStop(0,look.hi);g.addColorStop(.45,look.base);g.addColorStop(1,look.dark);x.fillStyle=g;x.fillRect(0,0,S,S);
   x.globalCompositeOperation='destination-in';wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.fillStyle='#000';x.fill();
   x.globalCompositeOperation='source-atop';x.lineJoin='round';
@@ -881,7 +952,6 @@ function sauceLayer(pz,R){
   x.globalCompositeOperation='destination-out';
   for(const[w,a]of[[.05,.25],[.028,.35],[.012,.45]]){wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.strokeStyle=`rgba(0,0,0,${a})`;x.lineWidth=S*w;x.stroke()}
   x.globalCompositeOperation='source-over';
-  pz._sl={key,cv};return cv;
 }
 // 卷边芝士环：外形填满，再挖掉 0.86 倍内形；按 形状|半径|颜色 缓存（2 倍分辨率）。
 const bandCache=new Map();
@@ -941,27 +1011,26 @@ function ovenArt(c,x,y,w,h,o,t){
 }
 function drawOven(i){
   const r=L.ovens[i],o=G.ovens[i],lh=30;
-  panel(r,'#fff4e6c8');
   const ow=Math.min(r.w-16,(r.h-lh-12)*1.15),oh=Math.min(r.h-lh-12,ow*.95),ox=r.x+(r.w-ow)/2,oy=r.y+6+(r.h-lh-12-oh)/2;
   // 烤好时机身上下轻轻跳一下。
   const ready=o&&o.t/o.dur>=.6,bob=ready?Math.abs(Math.sin(G.t*6))*-4:0;
-  ovenArt(ctx,ox,oy+bob,ow,oh,o,G.t);
-  const label=(t,col)=>text(t,r.x+r.w/2,r.y+r.h-lh/2-2,22,col);
-  if(o){const st=bakeState(o.t/o.dur);
-    if(st==='raw')label('烤一烤…','#8a6a50');
-    else{label(st==='good'?'刚好！点我':'有点焦，点我',st==='good'?'#2f8a35':'#c4621c');
+  const st0=o&&bakeState(o.t/o.dur),idle=!o&&G.station==='pizza'&&G.board&&G.board.phase==='top'&&G.board.toppings.length&&freeOven()===i,
+    say=!o?idle?['放这里烤','#c4621c']:[i?'烤箱 2':'烤箱 1','#8a6a50']:st0==='raw'?['烤一烤…','#8a6a50']:st0==='good'?['刚好！点我','#2f8a35']:['有点焦，点我','#c4621c'];
+  layer('ovenP'+i,r,say[0],()=>{panel(r,'#fff4e6c8');text(say[0],r.x+r.w/2,r.y+r.h-lh/2-2,22,say[1])});
+  // 机身画面一秒刷 15 次就够看（两个烤箱错开），上下跳仍然每帧动。
+  layer('oven'+i,rect(ox,oy,ow,oh),o?Math.floor(G.t*15+i*.5):'off',()=>ovenArt(ctx,ox,oy,ow,oh,o,G.t),8,bob);
+  if(o){if(st0!=='raw'){
       if(Math.sin(G.t*6)>0){ctx.strokeStyle='#ffd23f';ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke()}
       // 冒热气。
       ctx.fillStyle='#ffffffb0';for(let k=0;k<3;k++){const q=(G.t*.8+k/3)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.arc(ox+ow*(.35+k*.15)+Math.sin(q*6+k)*6,oy-q*30+10,6+q*8,0,7);ctx.fill()}ctx.globalAlpha=1}
-  }else if(G.station==='pizza'&&G.board&&G.board.phase==='top'&&G.board.toppings.length&&freeOven()===i){const k=.5+.5*Math.sin(G.t*5);ctx.strokeStyle=`rgba(255,170,40,${.5+.5*k})`;ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke();label('放这里烤','#c4621c')}
-  else label(i?'烤箱 2':'烤箱 1','#8a6a50');
+  }else if(idle){const k=.5+.5*Math.sin(G.t*5);ctx.strokeStyle=`rgba(255,170,40,${.5+.5*k})`;ctx.lineWidth=6;rr(r.x+3,r.y+3,r.w-6,r.h-6,20);ctx.stroke()}
 }
 function passSlots(){const r=L.pass,cols=2,rows=Math.ceil(PASS_CAP/cols),top=34,cw=r.w/cols,ch=(r.h-top-4)/rows,s=Math.min(cw,ch);return Array.from({length:PASS_CAP},(_,i)=>({x:r.x+cw*(i%cols+.5),y:r.y+top+ch*(Math.floor(i/cols)+.5),r:s*.46}))}
 function seatParts(sr){const s=Math.min(sr.h*.92,sr.w*(G.seatN>2?.36:.44));return{ax:sr.x+s*.5+6,ay:sr.y+sr.h*.52,as:s,bx:sr.x+s+16,by:sr.y+8,bw:sr.w-s-24,bh:sr.h-16}}
 function drawCounter(){
-  const c=L.counter;
+  const c=L.counter;layer('counter',c,save.cloth,()=>{
   ctx.fillStyle='#8a4b2a26';rr(c.x,c.y+5,c.w,c.h,24);ctx.fill();
-  const g=ctx.createLinearGradient(0,c.y,0,c.y+c.h);g.addColorStop(0,'#fff4e2f0');g.addColorStop(.74,'#fde4c4f0');const cl=CLOTHS[save.cloth]||CLOTHS.plain;g.addColorStop(.74,cl.top);g.addColorStop(1,cl.bot);ctx.fillStyle=g;rr(c.x,c.y,c.w,c.h,24);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+  const g=ctx.createLinearGradient(0,c.y,0,c.y+c.h);g.addColorStop(0,'#fff4e2f0');g.addColorStop(.74,'#fde4c4f0');const cl=CLOTHS[save.cloth]||CLOTHS.plain;g.addColorStop(.74,cl.top);g.addColorStop(1,cl.bot);ctx.fillStyle=g;rr(c.x,c.y,c.w,c.h,24);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()});
   const tg=isReady(G.station)?null:target(ST[G.station].kind),tgt=tg&&tg.c;
   if(G.free){outlineText('自由厨房：想做什么都可以！',c.x+c.w/2,c.y+c.h*.62,Math.max(22,Math.min(34,c.w/22)),'#e2553e');if(L.chef&&IMG.chef){const r=L.chef,im=IMG.chef,h=r.h,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,r.x+(r.w-w)/2,r.y+r.h-h,w,h)}return}
   seatRects().forEach((sr,i)=>{const cu=G.seats[i],sp=seatParts(sr);
@@ -988,10 +1057,12 @@ function drawCounter(){
     if(G.busy&&cu.state==='wait'){const hs=Math.max(20,sp.as*.17);for(let k=0;k<3;k++){const full=cu.hearts*3-k;text(full>.5?'❤️':full>0?'💗':'🤍',sp.ax-hs+k*hs,sr.y+sr.h-hs*.55,hs)}}
     // 订单气泡：小票上每样一格；正在做的那位亮边，给过的打勾；套餐右上角显示红托盘徽章。
     if(cu.state==='wait'){
-      const hl=cu===tgt;ctx.fillStyle='#ffffff';rr(sp.bx,sp.by,sp.bw,sp.bh,18);ctx.fill();ctx.lineWidth=hl?5:2.5;ctx.strokeStyle=hl?'#ffb02e':'#f0d2b8';ctx.stroke();
+      const hl=cu===tgt,bd=hl&&G.station==='pizza'&&G.board;
+      layer('seat'+i,rect(sp.bx,sp.by,sp.bw,sp.bh),[hl,G.station==='pizza',bd&&[bd.phase,bd.shape,bd.style,bd.phase==='top'&&JSON.stringify(countTops(bd.toppings))],JSON.stringify(cu.order.parts,(k,v)=>k==='item'?undefined:v)].join('|'),()=>{
+      ctx.fillStyle='#ffffff';rr(sp.bx,sp.by,sp.bw,sp.bh,18);ctx.fill();ctx.lineWidth=hl?5:2.5;ctx.strokeStyle=hl?'#ffb02e':'#f0d2b8';ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sp.bx+1,sp.by+sp.bh*.5);ctx.lineTo(sp.bx-12,sp.by+sp.bh*.62);ctx.lineTo(sp.bx+1,sp.by+sp.bh*.74);ctx.fill();
       drawChips(orderChips(cu,hl),rect(sp.bx+6,sp.by+4,sp.bw-12,sp.bh-8));
-      if(cu.order.parts.length>1){const doneN=cu.order.parts.filter(p=>p.got).length;K.A.pic(ctx,'tray_combo',sp.bx+sp.bw-18,sp.by+12,34);if(doneN>0){ctx.fillStyle='#e8453c';rr(sp.bx+sp.bw-52,sp.by-8,46,24,12);ctx.fill();text(doneN+'/'+cu.order.parts.length,sp.bx+sp.bw-29,sp.by+4,16,'#fff')}}
+      if(cu.order.parts.length>1){const doneN=cu.order.parts.filter(p=>p.got).length;K.A.pic(ctx,'tray_combo',sp.bx+sp.bw-18,sp.by+12,34);if(doneN>0){ctx.fillStyle='#e8453c';rr(sp.bx+sp.bw-52,sp.by-8,46,24,12);ctx.fill();text(doneN+'/'+cu.order.parts.length,sp.bx+sp.bw-29,sp.by+4,16,'#fff')}}},18);
     }
     ctx.restore();});
   if(L.chef&&IMG.chef){const r=L.chef,im=IMG.chef,h=r.h,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,r.x+(r.w-w)/2,r.y+r.h-h,w,h)}
@@ -1024,13 +1095,16 @@ function label(t,x,y,size,color='#6a3d22',maxW=0,align='center'){text('',0,0,siz
 function stepNow(){const st=ST[G.station],n=st.steps.length-1;if(isReady(G.station))return n;const a=G.free?null:serveAct();return a&&!st.busy()?n:st.cur()}
 function drawSteps(){
   const st=ST[G.station],list=st.steps,r=L.steps,cur=stepNow(),n=list.length,g=7,fs=Math.max(22,Math.min(27,r.h*.48));
-  const word=cur>=0?list[cur][0]+' '+(st.stepText&&st.stepText(cur)||list[cur][1]):'';ctx.font=`900 ${fs}px ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif`;
-  const big=word?Math.min(r.w*.62,ctx.measureText(word).width+44):0,m=n-(word?1:0),u=Math.min(r.h*.86,(r.w-big-g*(n-1))/Math.max(1,m)),total=big+m*u+g*(n-1);
-  let x=r.x+(r.w-total)/2;
-  list.forEach(([e],i)=>{const on=i===cur,done=cur>i,w=on?big:u,h=on?r.h:u,k=on?1+.025*Math.sin(G.t*5):1;
-    ctx.save();ctx.translate(x+w/2,r.y+r.h/2);ctx.scale(k,k);
+  const word=cur>=0?list[cur][0]+' '+(st.stepText&&st.stepText(cur)||list[cur][1]):'';
+  const big=word?Math.min(r.w*.62,textW(ctx,word,`900 ${fs}px ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif`)+44):0,m=n-(word?1:0),u=Math.min(r.h*.86,(r.w-big-g*(n-1))/Math.max(1,m)),total=big+m*u+g*(n-1);
+  const pill=(i,x)=>{const e=list[i][0],on=i===cur,done=cur>i,w=on?big:u,h=on?r.h:u;
+    ctx.save();ctx.translate(x,r.y+r.h/2);
     ctx.fillStyle=on?'#ffcf4a':done?'#c9ecb8':'#fff8eee6';rr(-w/2,-h/2,w,h,h/2);ctx.fill();ctx.strokeStyle=on?'#f09a1c':'#fff';ctx.lineWidth=on?4:2;ctx.stroke();
-    if(on)label(word,0,1,fs,'#7a4313',w-28);else if(done)tick(0,0,u*.27);else text(e,0,1,Math.min(24,u*.55));ctx.restore();x+=w+g});
+    if(on)label(word,0,1,fs,'#7a4313',w-28);else if(done)tick(0,0,u*.27);else text(e,0,1,Math.min(24,u*.55));ctx.restore()};
+  const xs=[];let x=r.x+(r.w-total)/2;list.forEach((_,i)=>{const w=i===cur?big:u;xs.push(x+w/2);x+=w+g});
+  layer('steps',r,[G.station,cur,word].join('|'),()=>list.forEach((_,i)=>{if(i!==cur)pill(i,xs[i])}));
+  // 当前这一步轻轻呼吸：整颗药丸存成一块，缩放着贴。
+  if(cur>=0){const k=1+.025*Math.sin(G.t*5),cx=xs[cur],cy=r.y+r.h/2;ctx.save();ctx.translate(cx,cy);ctx.scale(k,k);ctx.translate(-cx,-cy);layer('stepOn',rect(cx-big/2,r.y,big,r.h),G.station+word,()=>pill(cur,cx));ctx.restore()}
 }
 // 推荐的模具：客人点了形状就用那个，否则圆形。
 function suggestMold(){const t=pizzaWant();return t&&t.shape?t.shape:'circle'}
@@ -1045,12 +1119,16 @@ function drawJar(c,id,x,y,s){
   c.fillStyle='#c98a5a';rrc(c,x-w*.56,top,w*1.12,h*.18,h*.06);c.fill();c.fillStyle='#e0a878';rrc(c,x-w*.5,top+h*.02,w,h*.06,h*.03);c.fill();
 }
 function drawLeft(){
-  const r=L.left,b=G.board;panel(r);
-  if(b&&b.phase==='mold'){const sug=suggestMold(),ids=moldList();moldCells().forEach((cell,i)=>{const id=ids[i],hot=id===sug;
-      const k=hot?1+.08*Math.sin(G.t*6):1;
+  const r=L.left,b=G.board,ph=b&&b.phase,t=ph==='top'?pizzaWant():null,sug=ph==='mold'?suggestMold():null,held=id=>drag&&drag.type==='mold'&&drag.id===id||G.stampAnim&&G.stampAnim.id===id;
+  layer('left',r,ph==='mold'?['mold',sug,moldList().filter(held)].join('|'):ph==='sauce'?'sauce'+b.sauce:ph==='top'&&styleList().length?['top',b.style,t&&t.style,Math.sin(G.t*6)>0&&!!(t&&t.style)].join('|'):'bowl'+!!b,()=>paintLeft(r,b,sug,held));
+  // 推荐的模具会呼吸，单独画。
+  if(sug&&!held(sug)){const cell=moldCells()[moldList().indexOf(sug)];if(cell)drawMold(ctx,sug,cell.x+cell.w/2,cell.y+cell.h/2,Math.min(cell.w,cell.h)*.34*(1+.08*Math.sin(G.t*6)),true)}
+}
+function paintLeft(r,b,sug,held){
+  panel(r);
+  if(b&&b.phase==='mold'){const ids=moldList();moldCells().forEach((cell,i)=>{const id=ids[i],hot=id===sug;
       ctx.fillStyle=hot?'#fff1c4':'#fff';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();if(hot){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}
-      if(drag&&drag.type==='mold'&&drag.id===id||G.stampAnim&&G.stampAnim.id===id)return;
-      drawMold(ctx,id,cell.x+cell.w/2,cell.y+cell.h/2,Math.min(cell.w,cell.h)*.34*k,hot)});return}
+      if(!hot&&!held(id))drawMold(ctx,id,cell.x+cell.w/2,cell.y+cell.h/2,Math.min(cell.w,cell.h)*.34,false)});return}
   if(b&&b.phase==='sauce'){sauceCells().forEach((cell,i)=>{const id=SAUCE_IDS[i],on=b.sauce===id;
       ctx.fillStyle=on?'#fff1c4':'#fff';rr(cell.x,cell.y,cell.w,cell.h,18);ctx.fill();if(on){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}
       const js=Math.min(cell.w*.36,(cell.h-34)*.42);drawJar(ctx,id,cell.x+cell.w/2,cell.y+(cell.h-28)/2+4,js);
@@ -1068,9 +1146,10 @@ function drawLeft(){
 function drawBoard(){
   const b=G.board,{cx,cy,R}=L;
   // 圆木案板。
+  layer('wood',rect(cx-R*1.08,cy-R*1.08,R*2.16,R*2.16),'',()=>{
   ctx.fillStyle='#8a4b2a30';ctx.beginPath();ctx.arc(cx,cy+6,R*1.08,0,7);ctx.fill();
   const g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.2,cx,cy,R*1.1);g.addColorStop(0,'#f3c98f');g.addColorStop(1,'#d79a5b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.08,0,7);ctx.fill();
-  ctx.strokeStyle='#c4844a55';ctx.lineWidth=2;for(const k of[.4,.7,.95]){ctx.beginPath();ctx.arc(cx,cy,R*k,0,7);ctx.stroke()}
+  ctx.strokeStyle='#c4844a55';ctx.lineWidth=2;for(const k of[.4,.7,.95]){ctx.beginPath();ctx.arc(cx,cy,R*k,0,7);ctx.stroke()}});
   if(!b){if(G.playing)text(G.ovens.some(Boolean)||G.pass.length?'烤好就端给客人～':'等客人进门',cx,cy,26,'#8a5a35');return}
   if(drag&&drag.type==='pizza'&&drag.pz===b)return;
   ctx.save();if(shakeT>0)ctx.translate(0,Math.sin(shakeT*60)*4);drawPizza(ctx,b,cx,cy,R);ctx.restore();
@@ -1089,14 +1168,17 @@ function drawDipBottle(c,id,x,y,s){const im=IMG['dip_'+id];if(im){c.drawImage(im
   c.fillStyle='#fff';rrc(c,x-w*.36,y,w*.72,h*.26,6);c.fill();c.fillStyle=d.color;c.beginPath();c.arc(x,y+h*.13,h*.07,0,7);c.fill();
   c.fillStyle='#f4f4f4';c.beginPath();c.moveTo(x-w*.3,y-h/2+s*.12);c.lineTo(x+w*.3,y-h/2+s*.12);c.lineTo(x+w*.06,y-h/2-s*.08);c.lineTo(x-w*.06,y-h/2-s*.08);c.closePath();c.fill()}
 function drawTray(){
-  panel(L.tray,'#fff4e4e0');
   const b=G.board,active=b&&b.phase==='top',want=active?pizzaWant():null,have=active?countTops(b.toppings):{};
-  ING_IDS.forEach((id,i)=>{const r=L.boxes[i],n=save.stock[id]||0;
-    const it=want&&want.items.find(q=>q.id===id),need=it?it.n-(have[id]||0):0,hot=need>0;
-    ctx.globalAlpha=active?1:.7;ctx.fillStyle=hot?'#fff1c4':'#fff';rr(r.x,r.y,r.w,r.h,18);ctx.fill();ctx.strokeStyle=hot?'#ffa92e':INGS[id].color+'88';ctx.lineWidth=hot?5+Math.sin(G.t*6):3;ctx.stroke();
-    const s=Math.min(r.w*.55,r.h*.58);drawIng(ctx,id,r.x+r.w/2,r.y+r.h*.42,s);
-    text(save.english?INGS[id].en:INGS[id].name,r.x+r.w/2,r.y+r.h-18,20,'#6a3d22');
-    const bx=r.x+r.w-22,by=r.y+22;ctx.fillStyle=n?'#ff7a59':'#bbb';ctx.beginPath();ctx.arc(bx,by,18,0,7);ctx.fill();text(String(n),bx,by+1,20,'#fff');ctx.globalAlpha=1});
+  const need=ING_IDS.map(id=>{const it=want&&want.items.find(q=>q.id===id);return it?it.n-(have[id]||0):0});
+  layer('tray',L.tray,[!!active,save.english,ING_IDS.map((id,i)=>(save.stock[id]||0)+(need[i]>0?'!':''))].join('|'),()=>{
+    panel(L.tray,'#fff4e4e0');
+    ING_IDS.forEach((id,i)=>{const r=L.boxes[i],n=save.stock[id]||0,hot=need[i]>0;
+      ctx.globalAlpha=active?1:.7;ctx.fillStyle=hot?'#fff1c4':'#fff';rr(r.x,r.y,r.w,r.h,18);ctx.fill();ctx.strokeStyle=hot?'#ffa92e':INGS[id].color+'88';ctx.lineWidth=hot?4:3;ctx.stroke();
+      const s=Math.min(r.w*.55,r.h*.58);drawIng(ctx,id,r.x+r.w/2,r.y+r.h*.42,s);
+      text(save.english?INGS[id].en:INGS[id].name,r.x+r.w/2,r.y+r.h-18,20,'#6a3d22');
+      const bx=r.x+r.w-22,by=r.y+22;ctx.fillStyle=n?'#ff7a59':'#bbb';ctx.beginPath();ctx.arc(bx,by,18,0,7);ctx.fill();text(String(n),bx,by+1,20,'#fff');ctx.globalAlpha=1})});
+  // 要放的那几格：亮边会呼吸，每帧单独描。
+  need.forEach((n,i)=>{if(!(n>0))return;const r=L.boxes[i];ctx.strokeStyle='#ffa92e';ctx.lineWidth=5+Math.sin(G.t*6);rr(r.x,r.y,r.w,r.h,18);ctx.stroke()});
 }
 // 检查出餐台上有没有凑齐某位套餐客人的 ≥2 样菜品（可以一键装红托盘整盘端过去）。
 function comboReadyFor(){
@@ -1114,21 +1196,25 @@ function serveCombo(seat,items){
   return true;
 }
 function drawPass(){
-  const cb=comboReadyFor();
+  const cb=comboReadyFor(),sl=passSlots(),shown=G.pass.map(it=>!(drag&&drag.item===it||it.fly)),hot=G.pass.map((it,i)=>shown[i]&&bestSeatFor(it)>=0);
+  layer('pass',L.pass,[!!cb,hot].join('|'),()=>{
   panel(L.pass,cb?'#fff1d8f0':'#fff8eee0');
   if(cb){ctx.save();ctx.globalAlpha=.24;K.A.pic(ctx,'tray_red',L.pass.x+L.pass.w/2,L.pass.y+L.pass.h*.58,L.pass.w*.92);ctx.restore();
     const bw=Math.min(L.pass.w-16,184),bx=L.pass.x+(L.pass.w-bw)/2,by=L.pass.y+4;
     ctx.fillStyle='#ffcf4a';rr(bx,by,bw,32,16);ctx.fill();ctx.strokeStyle='#e09a1d';ctx.lineWidth=3;ctx.stroke();
     label('🍱 端整盘！',L.pass.x+L.pass.w/2,by+17,20,'#7a4313',bw-10)}
   else text('出餐台',L.pass.x+L.pass.w/2,L.pass.y+22,20,'#8a6a50');
-  passSlots().forEach((s,i)=>{ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.strokeStyle='#e8d6c4';ctx.lineWidth=3;ctx.stroke()});
-  passSlots().forEach((s,i)=>{const it=G.pass[i];if(!it||drag&&drag.item===it||it.fly)return;const hot=bestSeatFor(it)>=0;if(hot){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.stroke()}drawItem(ctx,it,s.x,s.y+Math.sin(G.t*4+i)*2,s.r*1.8)});
+  sl.forEach((s,i)=>{ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.strokeStyle='#e8d6c4';ctx.lineWidth=3;ctx.stroke();if(hot[i]){ctx.strokeStyle='#ffb02e';ctx.lineWidth=5;ctx.stroke()}})});
+  sl.forEach((s,i)=>{if(shown[i])drawItem(ctx,G.pass[i],s.x,s.y+Math.sin(G.t*4+i)*2,s.r*1.8)});
 }
 // 正在飞向出餐台的（画在最上层）。
 function drawFlying(){passSlots().forEach((s,i)=>{const it=G.pass[i];if(!it||!it.fly)return;const k=it.fly.t,e=1-(1-k)**2;drawItem(ctx,it,it.fly.x+(s.x-it.fly.x)*e,it.fly.y+(s.y-it.fly.y)*e-Math.sin(k*Math.PI)*H*.08,L.R*1.1+(s.r*1.8-L.R*1.1)*e)})}
 // 右边的订单大图：谁要的、长什么样；同一位客人还点了别的，排在下面打勾。
 function drawTicket(){
-  const r=L.ticket,st=ST[G.station],t=isReady(G.station)?null:target(st.kind);panel(r,'#fffdf6f5');const cx=r.x+r.w/2;
+  const r=L.ticket,st=ST[G.station],t=isReady(G.station)?null:target(st.kind);
+  layer('ticket',r,[G.station,G.free,isReady(G.station),t&&t.c.animal,t&&t.c.order.parts.indexOf(t.part),t&&JSON.stringify(t.c.order.parts,(k,v)=>k==='item'?undefined:v),st.cardKey?st.cardKey():''].join('|'),()=>paintTicket(r,st,t));
+}
+function paintTicket(r,st,t){panel(r,'#fffdf6f5');const cx=r.x+r.w/2;
   if(!t){const s=Math.min(r.w*.62,r.h*.34);drawIcon(ctx,st.icon,cx,r.y+r.h*.36,s);const say=G.free?['想怎么做','就怎么做！']:isReady(G.station)?['做好啦！','端给客人吧']:['现在没人点','也可以随便做'];say.forEach((q,i)=>label(q,cx,r.y+r.h*.66+i*34,24,'#8a5a35',r.w-16));return}
   const hs=Math.min(64,r.h*.17);drawAnimal(t.c.animal,r.x+10+hs/2,r.y+8+hs/2,hs);label('要这个！',r.x+hs+18,r.y+8+hs/2,24,'#8a5a35',r.w-hs-26,'left');
   const rest=t.c.order.parts.filter(p=>p!==t.part),fh=rest.length?Math.min(84,r.h*.2):0,top=r.y+hs+12;
@@ -1139,7 +1225,10 @@ function drawTicket(){
 const ICON_EMO={burger:'🍔',cola:'🥤',fries:'🍟',prod_normal:'🍕',nugget_box_full:'🍗',hotdog_done:'🌭',icecream_done:'🍦',shake_strawberry:'🥛'};
 function drawIcon(c,name,x,y,s){const im=!vectorOnly&&IMG[name];if(!im){c.font=`${s*.8}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(ICON_EMO[name]||'🍽️',x,y);return}const k=s/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,x-w/2,y-h/2,w,h)}
 // 做好的东西不管哪一种，都从这里画（s 是方框边长）。
-const drawItem=(c,item,x,y,s)=>cookOf(item.kind).art(c,item,x,y,s);
+function drawItem(c,item,x,y,s){
+  if(c!==mainCtx||item.kind==='pizza'){cookOf(item.kind).art(c,item,x,y,s);return}
+  const b=sizeStep(s);stamp(c,sprite('i|'+b+JSON.stringify(item,(k,v)=>k==='fly'||k==='shownT'?undefined:v),b*1.6,b*1.6,()=>cookOf(item.kind).art(ctx,item,0,0,b)),x,y,s/b);
+}
 // 引导：小手 + 半透明「幽灵」物件沿虚线从起点滑到终点（教拖动）；或者在原地点一点（教点按）、左右摆（教搓/抖）。
 function ghostPath(a,c,e,obj){
   ctx.save();ctx.setLineDash([10,10]);ctx.lineDashOffset=-G.t*40;ctx.strokeStyle='#ff9a3caa';ctx.lineWidth=5;ctx.lineCap='round';
@@ -1149,7 +1238,7 @@ function ghostPath(a,c,e,obj){
   if(obj){ctx.globalAlpha=.6;obj(x,y);ctx.globalAlpha=1}
   return{x,y};
 }
-function hand(x,y,press){const s=Math.max(56,L.R*.3);ctx.save();ctx.translate(x+s*.18,y+s*.42);if(press)ctx.scale(.85,.85);ctx.shadowColor='#0005';ctx.shadowBlur=8;text('👆',0,0,s);ctx.restore()}
+function hand(x,y,press){const s=Math.max(56,L.R*.3);ctx.save();ctx.translate(x+s*.18,y+s*.42);if(press)ctx.scale(.85,.85);stamp(ctx,sprite('hand'+Math.round(s),s*1.8,s*1.8,()=>{ctx.shadowColor='#0005';ctx.shadowBlur=8;text('👆',0,0,s)}),0,0);ctx.restore()}
 function drawHint(){
   if(!G.playing||drag||G.stampAnim)return;
   // 压模一直有引导；其它步骤停 1.5 秒（第 1、2 天）/ 3 秒没动作才出现。
@@ -1237,7 +1326,7 @@ function pizzaAct(){
 function pizzaGrip(b){for(const[x,y]of[[0,0],[0,.35],[.3,.1],[-.3,.1],[0,-.3],[.35,.35],[-.35,.35],[.12,.5],[-.12,.5]])if(inside(b.shape,x,y)&&b.toppings.every(t=>(t.x-x)**2+(t.y-y)**2>.17*.17))return{x:L.cx+x*L.R,y:L.cy+y*L.R};return{x:L.cx,y:L.cy}}
 
 // ===== 站点框架：给各站用的工具箱 K，然后把登记好的站都造出来 =====
-const K={G,ctx,inR,rect,rr,label,outlineText,tag,timerRing,burst,toast:t=>toast(t),play,voice,
+const K={G,ctx,onCtx(f){ctxSubs.push(f)},inR,rect,rr,label,outlineText,tag,timerRing,burst,toast:t=>toast(t),play,voice,
   A:PizzaStations.makeArt(n=>vectorOnly?null:IMG[n]),
   mid:r=>({x:r.x+r.w/2,y:r.y+r.h/2}),
   get L(){return L},get save(){return save},get drag(){return drag},
@@ -1419,13 +1508,23 @@ $('#celebrateGo').onclick=()=>{$('#celebrate').hidden=true;sfx.click();if(G.play
 $('#pauseScreen').addEventListener('click',e=>{if(e.target.id==='pauseScreen')resume()});
 addEventListener('keydown',e=>{if(e.key==='Escape')G.paused?resume():pause();else if(e.key==='m'||e.key==='M')$('#mute').click()});
 // 切后台、旋转屏幕自动暂停，点一下继续。
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sleepAudio()}else if(audioWoke)wakeAudio()});
+addEventListener('playgroundBackground',sleepAudio);
 let lastLand=innerWidth>=innerHeight;
 const onResize=()=>{layout();updateBar(true);const land=innerWidth>=innerHeight;if(land!==lastLand){lastLand=land;pause()}};
 addEventListener('resize',onResize);visualViewport&&visualViewport.addEventListener('resize',onResize);
 addEventListener('kidavatarchange',()=>{if(!$('#home').hidden)showHome()});
 
-function loop(now){syncLoops();const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!G.paused)update(dt);if(!G.paused||dirty){dirty=false;draw(G.paused?0:dt)}requestAnimationFrame(loop)}
+// 掉帧时分成小步补上（最多补 0.1 秒），游戏时间不会跟着变慢。
+function loop(now){syncLoops();const raw=(now-lastT)/1000,dt=Math.min(.1,Math.max(0,raw));lastT=now;tuneDpr(raw);
+  for(let r=dt;r>1e-4&&!G.paused;r-=.05)update(Math.min(.05,r));
+  if(!G.paused||dirty){dirty=false;draw(G.paused?0:dt)}requestAnimationFrame(loop)}
+// 自动调清晰度：连续约 2 秒平均低于 42 帧就降一档（最多两档）；降了没变快（比如低电量模式锁 30 帧）就退回去，不再试。
+const tune={n:0,sum:0,prev:0,done:qa&&!new URLSearchParams(location.search).has('adapt')};
+function tuneDpr(raw){if(tune.done||!G.playing||G.paused||raw>.25)return;tune.n++;tune.sum+=raw;if(tune.n<90)return;const avg=tune.sum/tune.n;tune.n=tune.sum=0;
+  if(tune.prev&&avg>tune.prev*.9){tune.done=true;dprScale=tune.back;layout();return}
+  if(avg<=.024){tune.prev=0;return}if(dprScale<.7||DPR<=1){tune.done=true;return}
+  tune.prev=avg;tune.back=dprScale;dprScale*=.8;layout()}
 
 // ===== QA 入口（仅 ?qa） =====
 if(qa)window.__pizzaQA={
@@ -1434,6 +1533,7 @@ if(qa)window.__pizzaQA={
     ovens:G.ovens.map(o=>o&&{p:o.t/o.dur}),pass:G.pass.length,seats:G.seats.map(c=>c&&{animal:c.animal,state:c.state,order:{parts:c.order.parts.map(p=>({...p,item:undefined}))},hearts:c.hearts}),
     target:(t=>t&&clone({...t.part,item:undefined}))(target(ST[G.station].kind)),save:clone(save),station:G.station,phase:G.station==='pizza'?G.board&&G.board.phase:G.st[G.station]&&G.st[G.station].phase,
     items:G.items,passKinds:G.pass.map(x=>x.kind),waits:Object.fromEntries(ST_IDS.map(id=>[id,targets(ST[id].kind).length])),oven:goodOven()>=0}),
+  perf:()=>({DPR,dprScale,sprites:sprites.size,spriteMB:+(spritePx*4/1048576).toFixed(1),layers:layers.size,audio:ac&&ac.state,bufs:Object.keys(bufs).length}),
   layout:()=>({W,H,land:L.land,cx:L.cx,cy:L.cy,R:L.R,boxes:L.boxes,ovens:L.ovens,pass:L.pass,passSlots:passSlots(),seats:seatRects(),molds:moldCells(),sauces:sauceCells(),styles:styleCells(),left:L.left,steps:L.steps,counter:L.counter,tray:L.tray,stage:L.stage,ticket:L.ticket,bar:L.bar}),
   startDay,startFree,closeDay,pause,resume,putInOven,takeOut,showShop,showAlbum,showHome,showBook,openCard,showRankUp,showLearn,showSettings,celebrate,album:()=>loadAlbum().length,
   setStyle(id){if(G.board)G.board.style=id},

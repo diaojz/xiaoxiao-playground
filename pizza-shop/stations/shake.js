@@ -1,6 +1,7 @@
 // 奶昔站：选水果/巧克力放进搅拌机 → 倒牛奶 → 按住搅拌 → 倒进奶昔杯。
 PizzaStations.define('shake',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{SHAKE_FLAVORS,SHAKE_FLAVOR_IDS}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{SHAKE_FLAVORS,SHAKE_FLAVOR_IDS}=M;
 const S=()=>G.st.shake,want=()=>{const t=K.target('shake');return t&&t.part};
 const BLEND_RATE=.5;
 const fresh=()=>({phase:'fruit',flavor:null,milkP:0,blendP:0,hold:false,pourP:0,t:0});

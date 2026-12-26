@@ -8,6 +8,7 @@
 //   update(dt) / draw() / loops() 正在响的循环音名字
 //   down(p) 按下，返回拖动对象或 null；move(p,d)、up(p,d,moved,cancel)、drawDrag(d)
 //   act() 现在推荐的手势，提示小手和自动测试共用：{do:'tap'|'drag'|'rub'|'hold'|'paint',…}；没事可做返回 null
+//   cardKey() 可选：订单大图除了订单本身还跟什么有关（大图有缓存，这里变了才重画）
 //   art(c,item,x,y,s) 画成品；card(rect,part,item) 画订单大图；step() 测试用：直接做完这一步
 globalThis.PizzaStations=(()=>{'use strict';
 const defs=[];
@@ -95,6 +96,9 @@ function makeArt(img){
   function slice(c,name,x,y,w,a,b,o={}){const h=w*(o.r||ratio(name));c.save();c.beginPath();c.rect(x-w,y-h/2+h*a,w*2,h*(b-a));c.clip();pic(c,name,x,y,w,o);c.restore()}
   const shadow=(c,x,y,w,h,a=.2)=>{c.save();c.globalAlpha*=a;el(c,x,y,w/2,h/2,'#5a2a10');c.restore()};
 
+  // 发光的小灯：用渐变画光晕（比 shadowBlur 便宜很多）。
+  const glow=(c,x,y,r,col)=>{const g=c.createRadialGradient(x,y,r*.5,x,y,r);g.addColorStop(0,col+'cc');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+
   // ===== 汉堡：从下往上叠。layers 是夹层 id；o.lift(i) 每层额外抬高多少（落下动画），o.sq 整体压扁，o.top 盖不盖面包。返回塔顶高度。 =====
   const LAY={patty:['patty_cooked',.98,.52],cheese:['lay_cheese',1.02,.5],lettuce:['lay_lettuce',1.12,.42],tomato:['lay_tomato',.98,.44],pickle:['lay_pickle',.94,.42],onion:['lay_onion',.96,.42],ketchup:['lay_sauce',.9,.4]};
   const F=globalThis.PizzaMenu.FILLS;
@@ -173,7 +177,7 @@ function makeArt(img){
       if(tops.includes('cherry'))pic(c,'top_cherry',x+sw*.04,base-sh*1.02,sw*.27);
     }
   }
-  return{pic,slice,ratio,shadow,tower,towerH,burgerIn,friesBox,dipCup,cup,cupH,nuggetBox,hotdogArt,icecreamArt,el,box};
+  return{pic,slice,ratio,shadow,glow,tower,towerH,burgerIn,friesBox,dipCup,cup,cupH,nuggetBox,hotdogArt,icecreamArt,el,box};
 }
 return{define,build,PRELOAD,makeArt,ids:()=>defs.map(d=>d[0])};
 })();

@@ -1,6 +1,7 @@
 // 薯条站：削皮 → 切条 → 放进炸篮 → 下油锅（计时灯 + 滴滴声）→ 抖油 → 倒进保温槽 → 撒盐 → 铲进纸盒 → 挑蘸酱。
 PizzaStations.define('fries',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,{FRY_PEELS,FRY_CUTS,FRY_SHAKES,FRY_SALTS,FRY_TIME,FRY_SCOOPS,DIPS,DIP_IDS,friesState}=K.rules;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,{FRY_PEELS,FRY_CUTS,FRY_SHAKES,FRY_SALTS,FRY_TIME,FRY_SCOOPS,DIPS,DIP_IDS,friesState}=K.rules;
 const S=()=>G.st.fries,want=()=>{const t=K.target('fries');return t&&t.part};
 const fresh=()=>({phase:'peel',peel:0,cuts:0,p:0,shakes:0,salt:0,scoops:0,dip:null,fried:null,knead:K.knead.make(),t:0,lift:0,beepT:0,fly:null});
 const steps=[['🥔','划一划，削皮'],['🔪','划一划，切成条'],['🧺','倒进炸篮下油锅'],['🍟','变金黄就捞起来'],['👋','左右抖一抖油'],['♨️','倒进保温槽'],['🧂','点一点，撒盐'],['🥡','铲进红盒子'],['🥫','挑一种蘸酱'],['🛎️','端给客人']];
@@ -75,7 +76,7 @@ function drawFryerBig(){const s=S(),f=fryerMain(),frying=s.phase==='fry',b=baske
   for(let i=0;i<4;i++){const q=(G.t*.5+i/4)%1;ctx.globalAlpha=(1-q)*.3;A.el(ctx,f.x+(i-1.5)*f.w*.14+Math.sin(q*5+i)*10,f.y-f.h*.4-q*f.h*.16,f.w*(.03+q*.04),f.w*(.03+q*.04),'#fff')}ctx.globalAlpha=1;
   if(frying){const ok=s.p>=.45,rad=Math.max(24,f.w*.075),tx=f.x+f.w*.4,ty=f.y-f.h*.42;K.timerRing(ctx,tx,ty,rad,s.p,[[0,.45,'#e3d2bd'],[.45,.85,'#57c15a'],[.85,1,'#ff9a3c']]);
     // 计时灯：没好红灯慢闪，好了绿灯快闪。
-    const lx=f.x-f.w*.4,on=Math.sin(G.t*(ok?14:5))>0;ctx.save();if(on){ctx.shadowColor=ok?'#5cff6a':'#ff6040';ctx.shadowBlur=22}A.el(ctx,lx,ty,rad*.62,rad*.62,'#fff');A.el(ctx,lx,ty,rad*.48,rad*.48,ok?(on?'#4fe05c':'#2f8a35'):(on?'#ff5a3c':'#b0402c'));ctx.restore();
+    const lx=f.x-f.w*.4,on=Math.sin(G.t*(ok?14:5))>0;ctx.save();if(on)A.glow(ctx,lx,ty,rad*1.15,ok?'#5cff6a':'#ff6040');A.el(ctx,lx,ty,rad*.62,rad*.62,'#fff');A.el(ctx,lx,ty,rad*.48,rad*.48,ok?(on?'#4fe05c':'#2f8a35'):(on?'#ff5a3c':'#b0402c'));ctx.restore();
     K.tag(ok?'滴滴！点我捞起来':'炸一炸…',f.x,f.y+f.h*.3,Math.max(26,f.w*.075)*(ok?1+.06*Math.sin(G.t*10):1),ok?'#2f8a35':'#e2553e')}
   else K.tag(`左右抖一抖 ${s.shakes}/${FRY_SHAKES}`,f.x,f.y+f.h*.3,Math.max(26,f.w*.07),'#e2553e')}
 function drawWarmer(){const s=S(),w=warmer(),h=heapAt();A.shadow(ctx,w.x,w.y+w.h*.47,w.w*.95,w.h*.14,.3);A.pic(ctx,'warmer',w.x,w.y,w.w);

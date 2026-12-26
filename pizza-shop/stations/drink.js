@@ -1,6 +1,7 @@
 // 饮料站：选杯子 → 加冰 → 按住接饮料（满了自动停）→ 盖盖子插吸管。
 PizzaStations.define('drink',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{FLAVORS,FLAVOR_IDS,SIZES,ICE_NEED}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{FLAVORS,FLAVOR_IDS,SIZES,ICE_NEED}=M;
 const S=()=>G.st.drink,want=()=>{const t=K.target('drink');return t&&t.part};
 const fresh=()=>({phase:'cup',size:null,ice:0,iceT:[],level:0,mix:{},hold:null,last:null,foam:0,lidT:null,x:0,t:0});
 const steps=[['🥤','挑一个杯子'],['🧊','加三块冰'],['👇','按住圆钮接饮料'],['🎩','盖上盖子'],['🛎️','端给客人']];

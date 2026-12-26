@@ -1,6 +1,7 @@
 // 鸡块站：挑形状（星星/恐龙/爱心）→ 裹面糊 → 滚面包糠 → 下油锅炸 → 装盒挑蘸酱。
 PizzaStations.define('nugget',K=>{'use strict';
-const{G,ctx,A,inR,mid}=K,M=globalThis.PizzaMenu,{NUG_SHAPES,NUG_SHAPE_IDS,NUG_COUNT,NUG_DIPS,NUG_DIP_IDS}=M;
+let ctx=K.ctx;K.onCtx(c=>{ctx=c});// 框架画缓存时会临时换画布
+const{G,A,inR,mid}=K,M=globalThis.PizzaMenu,{NUG_SHAPES,NUG_SHAPE_IDS,NUG_COUNT,NUG_DIPS,NUG_DIP_IDS}=M;
 const{FRY_TIME,friesState}=K.rules;
 const S=()=>G.st.nugget,want=()=>{const t=K.target('nugget');return t&&t.part};
 const fresh=()=>({phase:'shape',shape:null,nugs:Array.from({length:NUG_COUNT},()=>({st:0,pop:0})),p:0,lift:1,fried:null,dip:null,beepT:0,rang:false,t:0});
@@ -73,7 +74,7 @@ function drawFry(){const s=S(),f=fryer(),b=basketAt(f,s.lift);
   A.slice(ctx,'fryer',f.x,f.y,f.w,.515,1);
   const ok=s.p>=.45,rad=Math.max(24,f.w*.075),tx=f.x+f.w*.4,ty=f.y-f.h*.42;
   K.timerRing(ctx,tx,ty,rad,s.p,[[0,.45,'#e3d2bd'],[.45,.85,'#57c15a'],[.85,1,'#ff9a3c']]);
-  const lx=f.x-f.w*.4,on=Math.sin(G.t*(ok?14:5))>0;ctx.save();if(on){ctx.shadowColor=ok?'#5cff6a':'#ff6040';ctx.shadowBlur=22}
+  const lx=f.x-f.w*.4,on=Math.sin(G.t*(ok?14:5))>0;ctx.save();if(on)A.glow(ctx,lx,ty,rad*1.15,ok?'#5cff6a':'#ff6040');
   A.el(ctx,lx,ty,rad*.62,rad*.62,'#fff');A.el(ctx,lx,ty,rad*.48,rad*.48,ok?(on?'#4fe05c':'#2f8a35'):(on?'#ff5a3c':'#b0402c'));ctx.restore();
   K.tag(ok?'滴滴！点我捞起来':'炸一炸…',f.x,f.y+f.h*.32,Math.max(26,f.w*.075)*(ok?1+.06*Math.sin(G.t*10):1),ok?'#2f8a35':'#e2553e')}
 function drawDip(){const s=S(),b=mainBox(),w=want(),rs=dipCards(),k=s.phase==='pack'?1+Math.sin(Math.min(1,s.t/.4)*Math.PI)*.06:1;
