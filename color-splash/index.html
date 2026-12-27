@@ -174,6 +174,70 @@ header #home,.soft,.bucket{min-width:64px}
  .word-swatch{width:min(20vmin,65%)}
  .mic{min-width:64px}
 }
+/* 工作台、颜料架和操作反馈共用奶油陶瓷与木头的质感。 */
+.header-actions #music{min-width:64px;white-space:nowrap;padding-inline:8px}
+#music[aria-pressed=false]{background:#e8dfd5;color:#6b5957}
+.shell{background:linear-gradient(180deg,#fff3df35,#59351d34),url('assets/art/workshop-v2.webp') center/cover fixed,#efd4ad}
+header,.topline,.play>.tray{color:#4d2e31}
+.home-floor{position:relative;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-content:end;align-items:end;padding:clamp(12px,3vmin,40px);gap:clamp(10px,2vmin,24px)}
+.home-feature,.home-floor .mode-grid{z-index:1}
+.home-feature{display:grid;align-content:center;justify-items:start;gap:14px;padding:clamp(16px,3vmin,36px);background:#fff6e8f5;border:2px solid #fff9;border-radius:32px;box-shadow:0 10px 24px #58321c45}
+.home-feature h2{color:#5f333c;font-size:clamp(32px,5.6vmin,70px);line-height:1}
+.home-feature p{color:#69454b;font-size:clamp(18px,2.6vmin,25px)}
+.primary-workshop{min-height:64px;padding:10px 24px;border:2px solid #fff9;border-radius:24px;color:#522e21;background:linear-gradient(#ffe69e,#ffb75a);box-shadow:0 5px #b96c37,inset 0 2px #fff9;font-weight:900}
+.primary-workshop:active{transform:translateY(3px);box-shadow:0 2px #b96c37}
+.home-floor .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+.home-floor .mode-grid button{min-height:76px;font-weight:800}
+.home-floor .mode-grid .icon{font-size:clamp(27px,4.4vmin,49px)}
+.home-floor .mode-grid strong{font-size:clamp(16px,2.7vmin,26px)}
+.home-floor>.scene-kid{right:8%;bottom:30%;height:73%;width:40%;filter:drop-shadow(0 10px 12px #50302438)}
+.mix-play{grid-template-rows:auto minmax(440px,1fr) auto}
+.mix-play .mix-scene{grid-template-rows:auto minmax(200px,1fr) auto;gap:12px;padding:clamp(12px,2.2vmin,26px);background:linear-gradient(180deg,#fff3dd25,#db9a6668),url('assets/art/workshop-v2.webp') center/cover,#f8cc9c}
+.mix-scene::before{display:none}
+.mix-recipe,.mix-tools{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.mix-recipe{padding:9px 16px;border-radius:99px;background:#fff8eaf5;color:#58393b;box-shadow:0 5px 15px #47271034;font-size:clamp(17px,2.7vmin,26px)}
+.recipe-dot{display:inline-block;width:1em;height:1em;border-radius:50%;background:var(--swatch);box-shadow:inset 0 2px 3px #fff9,0 0 0 2px #5f38375c;vertical-align:-.05em}
+.mix-stage{position:relative;width:min(78%,510px);height:100%;min-height:200px;display:grid;place-items:center}
+.mix-stage .pot{--turn:0deg;--paint:#d7ac83;--blend:0;width:min(100%,410px);max-height:none;aspect-ratio:1.55;position:relative;display:grid;align-content:start;background:none;touch-action:none;padding:0;filter:drop-shadow(0 18px 14px #60301e54)}
+.bowl-body{position:absolute;inset:23% 4% 1%;border-radius:18% 18% 48% 48% / 25% 25% 66% 66%;border:2px solid #854c37;background:radial-gradient(ellipse at 30% 45%,#fff5d990,transparent 58%),linear-gradient(105deg,#874831,#ef9e69 28%,#ffc089 53%,#985037 88%);box-shadow:inset 3px -10px 12px #65392661,inset 0 3px #ffdcaa}
+.bowl-rim{position:relative;margin:0 1%;height:auto;aspect-ratio:2.55;border:clamp(7px,1.5vmin,15px) solid #d38b60;border-radius:50%;background:#804933;box-shadow:0 3px #71412f,inset 0 8px 14px #65302399,0 -2px #ffd19f;overflow:hidden}
+.bowl-paint{position:absolute;inset:12% 2% 2%;border-radius:50%;background:var(--paint);box-shadow:inset 0 4px 14px #6230245c}
+.bowl-colors,.bowl-blend{position:absolute;inset:0;border-radius:inherit}
+.bowl-colors{transform:rotate(var(--turn));opacity:calc(1 - var(--blend));background:var(--paint)}
+.bowl-blend{background:var(--result,#d7ac83);opacity:var(--blend)}
+.bowl-paint::after{content:"";position:absolute;inset:14% 12%;border-radius:50%;box-shadow:inset 2px 5px #fff6,inset -3px -2px #fff2;pointer-events:none}
+.mix-stage .pot.pour{animation:paint-pour .42s ease-out}
+@keyframes paint-pour{35%{transform:scale(.97,1.04)}}
+.mix-status{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff8e8;padding:6px 12px;border-radius:25px;font-size:clamp(17px,2.7vmin,27px);color:#58393b;box-shadow:0 3px #693d3d20;pointer-events:none}
+.mix-tools .soft{min-height:64px}
+.mix-meter{flex:1;min-width:80px;max-width:250px;height:16px;accent-color:#794c88}
+.mix-bottles .bottle{background:linear-gradient(#fff9ee,#ffe6ba);border-radius:19px}
+.mix-bottles .bottle:disabled{opacity:.55}
+@media(min-width:950px) and (orientation:landscape){
+ .mix-play:has(>.tray){grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) var(--rail)}
+ .mix-play>.topline{grid-column:1/-1;grid-row:1;align-self:start;z-index:2;justify-self:start;margin:12px;flex-direction:row;padding:8px;gap:8px}
+ .mix-play>.topline h2{display:none}
+ .mix-play>.topline .replay{min-height:64px}
+ .mix-play>.mix-scene{grid-column:1;grid-row:1;padding-top:104px}
+ .mix-play>.mix-bottles{grid-column:2;grid-row:1}
+}
+@media(max-width:630px){
+ header a,header button,.bank{min-width:64px;min-height:64px;padding:4px}
+ header #home{min-width:64px}
+ .header-actions #music{padding-inline:4px}
+}
+@media(max-width:365px){
+ header{grid-template-columns:1fr}
+ header h1{grid-row:1}
+ header nav,.header-actions{justify-self:center}
+}
+@media(max-width:699px){
+ .home-floor{grid-template-columns:1fr;padding:8px}
+ .home-floor>.scene-kid{display:none}
+ .mix-play{grid-template-rows:auto minmax(345px,1fr) auto}
+ .mix-scene .mix-tools{gap:6px}
+ .mix-recipe{border-radius:24px}
+}
 </style>
 <script defer src="../shared/park-art.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="小小游乐园"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="stylesheet" href="../app-compat.css"><script defer src="../app-compat.js"></script></head>
@@ -182,7 +246,7 @@ header #home,.soft,.bucket{min-width:64px}
 <header>
   <nav><a href="../index.html" aria-label="返回合集"><span class="park-icon" data-park-art="icon_back.png" aria-hidden="true">‹</span> 合集</a><button id="home" type="button" hidden aria-label="工坊首页"><span class="park-icon" data-park-art="icon_map.png" aria-hidden="true">🏠</span></button></nav>
   <h1>彩虹颜料工坊</h1>
-  <div class="header-actions"><div class="bank" data-flower-counter aria-label="小红花"><span class="park-icon" data-park-art="flower_big.png" aria-hidden="true">🌺</span><output id="flowers">0</output></div><button id="voice-settings" type="button"><span class="park-icon" data-park-art="icon_settings.png" aria-hidden="true">⚙️</span>声音</button></div>
+  <div class="header-actions"><div class="bank" data-flower-counter aria-label="小红花"><span class="park-icon" data-park-art="flower_big.png" aria-hidden="true">🌺</span><output id="flowers">0</output></div><button id="voice-settings" type="button"><span class="park-icon" data-park-art="icon_settings.png" aria-hidden="true">⚙️</span>声音</button><button id="music" type="button" aria-pressed="true" aria-label="关闭配乐">配乐</button></div>
 </header>
 <main id="game" data-park-art-stage></main>
 </div>
@@ -321,18 +385,6 @@ function bottle(color, {locked = false, bucket = false} = {}) {
     '<path d="M30 51Q38 41 51 45" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".72"/>' +
     '<path d="M69 53V78Q66 85 56 85" fill="none" stroke="#4c284d" stroke-width="5" stroke-linecap="round" opacity=".15"/></g></svg>';
 }
-function potSVG(color) {
-  return `<svg viewBox="0 0 300 220" aria-hidden="true">
-    <ellipse cx="150" cy="196" rx="115" ry="16" fill="#6b3d7133"/>
-    <path d="M66 137Q14 151 16 110Q16 87 66 98M234 137Q286 151 284 110Q284 87 234 98" fill="#ffd35c" stroke="#4b3657" stroke-width="10"/>
-    <path d="M47 95H253L225 175Q212 196 150 196Q88 196 75 175Z" fill="#8059b2" stroke="#4b3657" stroke-width="8"/>
-    <path d="M77 122Q84 154 100 161" fill="none" stroke="#c3a6e7" stroke-width="10" stroke-linecap="round"/>
-    <ellipse cx="150" cy="94" rx="104" ry="26" fill="${paints[color] || '#ece0ff'}" stroke="#4b3657" stroke-width="8"/>
-    <circle cx="113" cy="90" r="8" fill="#fff" opacity=".62"/><circle cx="174" cy="99" r="11" fill="#fff" opacity=".52"/>
-    <path d="M150 133 157 147 173 150 161 161 163 177 150 170 137 177 139 161 127 150 143 147Z" fill="#ffdc6b"/>
-  </svg>`;
-}
-
 const $ = selector => document.querySelector(selector);
 const game = $('#game');
 const modal = $('#dialog');
@@ -403,13 +455,41 @@ for (const [key, c] of Object.entries(recipes)) {
 }
 
 const audio = new Audio();
+const music = new Audio('assets/sfx/workshop.mp3');
+const cues = new Audio();
+music.preload = 'none';
+music.loop = true;
+music.volume = .35;
+cues.volume = .65;
+let musicEnabled = load('colorWorkshopMusic') !== false;
+let musicStarted = false;
+function syncMusic() {
+  $('#music').setAttribute('aria-pressed',String(musicEnabled));
+  $('#music').setAttribute('aria-label',musicEnabled ? '关闭配乐' : '开启配乐');
+  if (!musicStarted || !musicEnabled || document.hidden || rotationPause.open || screen === 'follow') {
+    music.pause();
+    return;
+  }
+  if (music.paused) void music.play().catch(() => {});
+}
+$('#music').onclick = () => {
+  musicStarted = true;
+  musicEnabled = !musicEnabled;
+  store('colorWorkshopMusic',musicEnabled);
+  syncMusic();
+};
+function workshopCue(name) {
+  if (document.hidden || rotationPause.open) return;
+  cues.src = 'assets/sfx/' + name + '.mp3';
+  void cues.play().catch(() => {});
+}
 $('#voice-settings').onclick = () => {
   stopAudio();
   window.KidVoice?.openPanel({ previewBase: 'assets/voice/' });
 };
 let stopClip;
 let audioRun = 0;
-function stopAudio() { audioRun++; stopClip?.(); }
+function stopAudio() { audioRun++; stopClip?.(); music.volume = .35; }
 function playClip(id) {
   return new Promise(resolve => {
     let timer;
@@ -475,10 +555,12 @@ function playClip(id) {
 async function say(...ids) {
   stopAudio();
   const run = audioRun;
+  music.volume = .13;
   for (const id of ids) {
     if (run !== audioRun || document.hidden) break;
     await playClip(id);
   }
+  if (run === audioRun) music.volume = .35;
 }
 
 let screen = 'home', epoch = 0, busy = false, prompt = [], stopMic, recordingUrl, drag;
@@ -543,6 +625,7 @@ function view(next) {
   busy = false;
   prompt = [];
   $('#home').hidden = next === 'home';
+  syncMusic();
 }
 function topLine(title, progress = '', action = '') {
   return '<div class="topline"><h2>' + title + '</h2>' +
@@ -571,11 +654,13 @@ function showHome() {
       const locked = !save.unlocked.includes(c);
       return '<button class="bottle" data-color="' + c + '" aria-label="' + c + (locked ? ' 未解锁' : '') +
         '">' + bottle(c,{locked}) + (locked ? '<span>🔒</span>' : '') + '</button>';
-    }).join('') + '</div><div class="home-floor"><div class="mode-grid">' +
-    Object.entries(modes).map(([id,[icon,label,tint]]) => '<button class="tile" style="--tile:' + tint +
-      '" data-mode="' + id + '"><span class="icon">' + icon + '</span><strong>' + label + '</strong></button>').join('') +
-    '</div><aside class="kid-side"><img src="assets/kid/kid_front.png" alt=""><span class="brush" aria-hidden="true">🖌️</span>' +
-    '<button class="soft" id="gallery">🖼️ 我的作品</button></aside></div></section>');
+    }).join('') + '</div><div class="home-floor">' + kid() +
+    '<div class="home-feature"><h2>魔法混色锅</h2><p>倒两种颜料，搅出新颜色。</p>' +
+    '<button class="primary-workshop" data-mode="mix">去调色</button></div><div class="mode-grid">' +
+    Object.entries(modes).filter(([id]) => id !== 'mix').map(([id,[icon,label,tint]]) =>
+      '<button class="tile" style="--tile:' + tint + '" data-mode="' + id + '"><span class="icon">' +
+      icon + '</span><strong>' + label + '</strong></button>').join('') +
+    '<button class="tile" id="gallery"><span class="icon">🖼️</span><strong>我的作品</strong></button></div></div></section>');
   game.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => startMode(btn.dataset.mode));
   game.querySelectorAll('[data-color]').forEach(btn => btn.onclick = () => {
     const c = btn.dataset.color;
@@ -738,6 +823,7 @@ function effect(scene, color, kind) {
 }
 
 function startMode(name) {
+  musicStarted = true;
   round = 0;
   if (name === 'splash') {
     deck = questions(5);
@@ -955,57 +1041,115 @@ function passRead(from) {
   }),1050);
 }
 
+const colorNames = {red:'红', yellow:'黄', blue:'蓝', green:'绿', orange:'橙',
+  purple:'紫', pink:'粉', brown:'棕', black:'黑', white:'白'};
+let stirAmount = 0, stirPointer;
+const colorDot = c => '<i class="recipe-dot" aria-hidden="true" style="--swatch:' + paints[c] +
+  '"></i> ' + colorNames[c];
 function showMix(first = false) {
   view('mix');
   ingredients = [];
-  draw('<section class="play">' + topLine('🧪 魔法混色锅','⭐ ' + round + '/5') +
-    '<div class="scene" id="mix-zone"><div class="ingredients" aria-hidden="true"></div>' +
-    '<div class="pot" aria-label="魔法锅">' + potSVG() + '</div>' + kid() + '</div>' +
-    '<div class="tray palette">' + paintButtons(save.unlocked) + '</div></section>');
+  stirAmount = 0;
+  stirPointer = null;
+  const available = Object.entries(recipes).filter(([key]) => key.split('|').every(c => save.unlocked.includes(c)));
+  const mixOrder = available[round % available.length][0].split('|');
+  draw('<section class="play mix-play">' + topLine('魔法混色锅','🌺 ' + round + '/5') +
+    '<div class="scene mix-scene" id="mix-zone"><div class="mix-recipe">' +
+    mixOrder.map(colorDot).join(' + ') + ' = <span aria-hidden="true">？</span></div>' +
+    '<div class="mix-stage"><button class="pot" disabled aria-label="搅动颜料">' +
+    '<span class="bowl-body"></span><span class="bowl-rim"><span class="bowl-paint">' +
+    '<span class="bowl-colors"></span><span class="bowl-blend"></span></span></span></button>' +
+    '<div class="mix-status" id="mix-status" role="status">先倒一瓶颜料</div></div>' +
+    '<div class="mix-tools"><button class="soft" id="reset-mix" hidden>倒掉重来</button>' +
+    '<progress class="mix-meter" max="1" value="0" aria-label="搅拌进度" hidden></progress>' +
+    '<button class="primary-workshop" id="stir" hidden>搅一搅</button></div></div>' +
+    '<div class="tray palette mix-bottles">' + paintButtons(save.unlocked) + '</div></section>');
   wireDrag('.pot', mix);
-  void hear(...(first ? ['zh_mix'] : []));
-  if (!first) prompt = ['zh_mix'];
-}
-function mix(color, from) {
-  if (busy) return;
-  ingredients.push(color);
-  $('.ingredients').innerHTML = ingredients.map(c => bottle(c)).join('');
   const pot = $('.pot');
-  animate(pot,'spin');
-  if (ingredients.length === 1) {
-    void say('en_' + color);
+  pot.onpointerdown = event => {
+    if (busy || ingredients.length !== 2 || stirPointer || event.button !== 0) return;
+    pot.setPointerCapture(event.pointerId);
+    stirPointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
+  };
+  pot.onpointermove = event => {
+    if (stirPointer?.id !== event.pointerId) return;
+    const distance = Math.hypot(event.clientX-stirPointer.x,event.clientY-stirPointer.y);
+    stirPointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    if (distance > 2) stir(distance / Math.max(260,pot.clientWidth * 1.5));
+  };
+  pot.onpointerup = pot.onlostpointercapture = pot.onpointercancel = event => {
+    if (stirPointer?.id === event.pointerId) stirPointer = null;
+  };
+  pot.onclick = event => { if (!event.detail) stir(.35); };
+  $('#stir').onclick = () => stir(.35);
+  $('#reset-mix').onclick = () => showMix();
+  prompt = ['zh_mix', ...mixOrder.map(c => 'en_' + c)];
+  if (first) void say(...prompt);
+}
+function mix(color) {
+  if (busy || ingredients.length === 2) return;
+  ingredients.push(color);
+  const pot = $('.pot');
+  const [a,b] = ingredients;
+  const first = paints[a];
+  const second = paints[b];
+  pot.style.setProperty('--paint', second ?
+    'conic-gradient(from 25deg,' + first + ' 0 48%, ' + second + ' 52% 98%, ' + first + ')' : first);
+  const result = mixColor(a,b);
+  pot.style.setProperty('--result', paints[result] || first);
+  animate(pot,'pour');
+  workshopCue('pour');
+  $('#reset-mix').hidden = false;
+  $('#mix-status').textContent = second ? '用手指在锅里搅一搅' : '再倒一种颜料';
+  if (second) {
+    pot.disabled = false;
+    $('#stir').hidden = $('.mix-meter').hidden = false;
+    game.querySelectorAll('.mix-bottles button').forEach(button => { button.disabled = true; });
+  }
+  void say('en_' + color);
+}
+function stir(amount) {
+  if (busy || ingredients.length !== 2 || rotationPause.open) return;
+  const before = stirAmount;
+  stirAmount = Math.min(1,stirAmount + amount);
+  const pot = $('.pot');
+  pot.style.setProperty('--turn', (stirAmount * 690) + 'deg');
+  pot.style.setProperty('--blend', Math.max(0, (stirAmount - .4) / .6));
+  $('.mix-meter').value = stirAmount;
+  if (stirAmount < 1) {
+    if (Math.floor(before * 3) !== Math.floor(stirAmount * 3)) workshopCue('stir');
     return;
   }
   busy = true;
+  stirPointer = null;
+  pot.disabled = true;
+  $('#stir').hidden = $('#reset-mix').hidden = true;
   const result = mixColor(...ingredients);
-  ingredients = [];
-  if (result) {
-    round++;
-    if (!save.mixed.includes(result)) save.mixed.push(result);
-    award(1,from);
+  const current = epoch;
+  if (!result) {
+    $('#mix-status').textContent = '试试上面的配方';
+    pot.style.setProperty('--blend', 0);
+    $('#reset-mix').hidden = false;
+    void say(...prompt);
+    return;
+  }
+  const fresh = !save.mixed.includes(result);
+  if (fresh) {
+    save.mixed.push(result);
+    award(2,pot);
     checkpoint();
   }
-  effect($('#mix-zone'),result,result ? 'smoke' : 'smile');
-  if (result) {
-    pot.innerHTML = potSVG(result);
-    $('.scene-kid').src = 'assets/kid/kid_cheer.png';
-  }
-  const current = epoch;
-  const spoken = result ? say('en_mix_' + result,'en_magic') : say('en_tryagain','zh_mix');
-  void Promise.all([spoken, wait(result ? 1250 : 1000)]).then(async () => {
-    if (rotationWait) await rotationWait;
-    if (epoch !== current) return;
-    revealNext(() => {
-      if (round >= 5) finishRound('mix');
-      else {
-        $('.ingredients').replaceChildren();
-        pot.innerHTML = potSVG();
-        $('.scene-kid').src = 'assets/kid/kid_front.png';
-        $('.progress').textContent = '⭐ ' + round + '/5';
-        busy = false;
-      }
-    });
-  });
+  round++;
+  $('.progress').textContent = '🌺 ' + round + '/5';
+  $('.mix-recipe').innerHTML = ingredients.map(colorDot).join(' + ') + ' = ' + colorDot(result);
+  $('#mix-status').textContent = fresh ? '新颜色！小红花 +2' : '调出了' + colorNames[result] + '色！';
+  effect($('#mix-zone'),result,'smoke');
+  workshopCue('discover');
+  void hear('en_mix_' + result);
+  const next = $('#stir');
+  next.textContent = round >= 5 ? '去领奖' : '再调一杯';
+  next.onclick = () => revealNext(() => round >= 5 ? finishRound('mix') : showMix());
+  later(() => { if (epoch === current) next.hidden = false; },750);
 }
 
 const objects = {red:'🍎', yellow:'🍌', blue:'🐳', green:'🐸', orange:'🍊',
@@ -1184,11 +1328,14 @@ function showGallery(newArt = false) {
 
 function suspend() {
   stopAudio();
+  music.pause();
+  cues.pause();
   resetCapture();
   clearDrag();
+  stirPointer = null;
   if (screen === 'follow' && (micMode === 'live' || micMode === 'playback')) showMic('ready');
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else syncMusic(); });
 window.addEventListener('pagehide',suspend);
 // 转屏时保留本轮 DOM 和状态，等待孩子点继续再提交异步步骤。
 const rotationPause = $('#rotation-pause');
@@ -1213,6 +1360,7 @@ $('#rotation-resume').onclick = () => {
   rotationPause.close();
   rotationWait = null;
   resumeRotation();
+  syncMusic();
 };
 window.addEventListener('resize',fitViewport);
 window.visualViewport?.addEventListener('resize',fitViewport);
@@ -1232,8 +1380,9 @@ if (qa) window.__colorSplashQA = {
     if (screen === 'mix') {
       const pair = Object.keys(recipes).map(key => key.split('|')).find(pair =>
         pair.every(c => save.unlocked.includes(c)) && !save.mixed.includes(mixColor(...pair))) || ['red','yellow'];
-      if (ingredients.length) ingredients.length = 0;
-      for (const c of pair) mix(c,game.querySelector('[data-color="' + c + '"]'));
+      if (ingredients.length) showMix();
+      for (const c of pair) mix(c);
+      return stir(1);
     }
     if (screen === 'pick') return showPaint('car');
     if (screen === 'paint') return finishArt();

@@ -96,6 +96,23 @@ p{margin-block:8px}
 @keyframes point{to{translate:0 9px}}
 @media(max-width:580px){.lesson-figure{gap:8px}.lesson-figure .apples{min-width:98px;grid-template-columns:repeat(3,22px);padding:6px}.lesson-figure .apples img{width:22px;height:22px}#levels{grid-template-columns:repeat(3,1fr)}.home-controls,.panel{padding:11px}.row{gap:8px}#collection.upgrades,#collection.cards{grid-template-columns:repeat(2,1fr)}.meter{font-size:20px}}
 @media(max-height:570px){.home-title{margin-bottom:6px}.home-controls{padding:8px}#home-top{position:static;align-self:start;justify-self:stretch}.panel{padding:12px}}
+/* 一关一个任务，营地优先呈现这一关，藏品与建设排在下方。 */
+#home .home-controls{background:#fff5e9f5;border:2px solid #fff9;box-shadow:0 6px #924d5b,0 16px 38px #371a3b54}
+#home .chapter{background:#fff0d4;color:#63344d}
+.mission-board{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px;padding:4px 4px 14px}
+.mission-board h2{color:#78374b;font-size:clamp(23px,3.8vmin,39px)}
+.mission-board p{margin:4px 0 0;color:#663c4e;font-size:clamp(17px,2.4vmin,25px)}
+#play,#lesson-start{background:linear-gradient(#ffdf87,#ffad5c);color:#542d2c;text-shadow:none;box-shadow:0 5px #9f5039,inset 0 2px #fff8;border:2px solid #fff8}
+#levels{padding-block:3px}
+#levels button[aria-current=true]{outline:3px solid #a74867;outline-offset:-3px;background:#ffe2a1}
+#home .camp-tools{border-top:2px solid #f1d4c3;padding-top:12px}
+#home .camp-tools button{font-size:clamp(17px,2.45vmin,23px)}
+#lesson .panel,#result .panel{background:radial-gradient(ellipse at top,#fffbed,#ffead1);color:#623849;border-color:#fff8;box-shadow:0 9px #70445b,0 26px 55px #351b4566}
+#lesson .lesson-figure{background:#fffaee;border:2px solid #fff;border-radius:26px;padding:12px;box-shadow:inset 0 4px 8px #99577515}
+#lesson .lesson-controls{margin-top:20px}
+#lesson-tip{font-size:clamp(20px,3vmin,29px);line-height:1.35}
+@media(min-width:700px){#hud-palette small,.side-section small{font-size:20px}}
+@media(max-width:480px){.mission-board{grid-template-columns:1fr;text-align:center}.mission-board #play{width:100%}}
 </style>
 <script id="castle-rules">
 const Castle = (() => {
@@ -329,14 +346,16 @@ const Castle = (() => {
     <div class="home-wrap">
       <div class="home-title"><span class="chapter">第一章 · 糖果世界</span><h1>小小守城大作战</h1></div>
       <div class="home-controls">
+        <div class="mission-board"><div><h2 id="camp-level"></h2><p id="camp-lesson"></p></div><button class="primary" id="play">开始守城</button></div>
         <div id="levels" aria-label="选择关卡"></div>
-        <div class="row"><button class="primary" id="play">开始守城</button><button data-page="shop">⚡ 升级</button><button data-page="cards">🎴 卡牌</button><button data-page="castle">🏰 我的城堡</button></div>
+        <div class="row camp-tools"><button data-page="shop">⚡ 升级</button><button data-page="cards">🎴 卡牌</button><button data-page="castle">🏰 我的城堡</button></div>
       </div>
     </div>
   </section>
   <section class="layer" id="lesson" hidden><div class="panel">
     <p>今天学什么</p><h2 id="lesson-title"></h2><div class="lesson-figure" id="lesson-figure"></div>
     <p id="lesson-tip"></p>
+    <div class="row lesson-controls"><button class="primary" id="lesson-start">准备好啦</button><button id="lesson-replay">🔊 再听一次</button></div>
   </div></section>
   <section class="layer" id="pause-layer" hidden><div class="panel">
     <h2>休息一下</h2><p>点一下继续守城</p><div class="row"><button class="primary" id="resume">继续</button><button data-page="home">回营地</button></div>
@@ -451,7 +470,8 @@ const Castle = (() => {
   function stopSpeech() {
     speechRun++;
     narration.pause();
-    narration.onended = null;
+    narration.onended = narration.onerror = null;
+    bgm.volume = .20;
   }
   async function speak(ids, priority = false) {
     if (qa || save.muted || !wakeAudio || paused) return;
@@ -462,7 +482,8 @@ const Castle = (() => {
     const run = speechRun;
     const queue = Array.isArray(ids) ? ids : [ids];
     async function next(i) {
-      if (i >= queue.length || run !== speechRun) return;
+      if (run !== speechRun) return;
+      if (i >= queue.length) { bgm.volume = .20; return; }
       const url = window.KidVoice?.url(queue[i], 'assets/voice/');
       if (!url || missing.has(url)) return next(i+1);
       // 在 HTTP 下先探测文件，Capacitor / file 下由 Audio 本身处理加载失败。
@@ -474,7 +495,8 @@ const Castle = (() => {
       narration.onended = () => next(i+1);
       narration.onerror = () => { missing.add(url); next(i+1); };
       narration.src = url;
-      narration.play().catch(() => {});
+      bgm.volume = .075;
+      narration.play().catch(() => { if (run === speechRun) next(i+1); });
     }
     await next(0);
   }
@@ -1056,11 +1078,21 @@ const Castle = (() => {
     updatePalette();
     show('lesson');
     updateHUD();
-    const englishIntro = [null,'en_red','en_3','en_more','en_mix_green',null][index];
-    speak(englishIntro ? ['zh_'+(index+1),englishIntro] : 'zh_'+(index+1),true);
+    speakLesson();
     music();
     sound('upgrade',.28);
     haptic();
+  }
+  function speakLesson() {
+    const index = b.index;
+    const englishIntro = [null,'en_red','en_3','en_more','en_mix_green',null][index];
+    speak(englishIntro ? ['zh_'+(index+1),englishIntro] : 'zh_'+(index+1),true);
+  }
+  function enterBattle() {
+    if (paused || screen !== 'lesson') return;
+    show('fight');
+    const firstGate = b.config.gates[0];
+    tutorialX = firstGate.x; tutorialZ = firstGate.z; tutorialTime = .85;
   }
   function release() {
     const id = pointer;
@@ -1225,11 +1257,14 @@ const Castle = (() => {
     paused = false;
     show('home');
     const next = latest();
+    byId('camp-level').textContent = '第 '+(next+1)+' 关';
+    byId('camp-lesson').textContent = lessons[next][0];
     const el = byId('levels');
     el.replaceChildren();
     for (let index=0;index<levels.length;index++) {
       const button = document.createElement('button');
       button.disabled = index>next && !save.stars[index];
+      if (index === next) button.setAttribute('aria-current','true');
       button.setAttribute('aria-label','第 '+(index+1)+' 关'+(button.disabled?'，未解锁':''));
       button.innerHTML = (index+1)+'<span>'+(button.disabled?'🔒':save.stars[index]?'⭐ '+save.stars[index]:'▶')+'</span>';
       button.onclick = () => { wakeAudio = true; start(index); };
@@ -1295,6 +1330,8 @@ const Castle = (() => {
   }
 
   byId('hud-pause').onclick = pause;
+  byId('lesson-start').onclick = enterBattle;
+  byId('lesson-replay').onclick = speakLesson;
   byId('resume').onclick = resume;
   byId('play').onclick = () => { wakeAudio = true; start(latest()); };
   byId('mute').onclick = () => {
@@ -1325,11 +1362,7 @@ const Castle = (() => {
   function tick(dt, forceFire = false) {
     if (paused || !b || !gameplay.includes(screen) || screen === 'result') return;
     sceneTime += dt;
-    if (screen === 'lesson' && sceneTime >= 3) {
-      show('fight');
-      const firstGate = b.config.gates[0];
-      tutorialX = firstGate.x; tutorialZ = firstGate.z; tutorialTime = .85;
-    }
+    if (screen === 'lesson') return;
     if (screen === 'fight') {
       accumulator += dt*(tutorialTime > 0 ? .52 : 1);
       while (accumulator >= 1/60 && b.phase === 'fight') {
@@ -1395,13 +1428,14 @@ const Castle = (() => {
       const level = {lesson:3,fight:4,gate:4,hit:4,colors:1,numbers:2}[name] ?? 0;
       start(level);
       if (name === 'lesson') { render(); return; }
+      enterBattle();
       if (name === 'gate' || name === 'hit') {
         const eventVisible = name === 'gate'
           ? () => gateFlashes[0] > 0 && popupText.startsWith('ORANGE')
           : () => particles.some(p => p.life>0 && p.kind==='candy');
         for (let i=0;i<720 && !eventVisible();i++) tick(1/60,true);
         advance(.05);
-      } else advance({fight:6.1,colors:5.5,numbers:5.5}[name] ?? 4.45);
+      } else advance({fight:3.1,colors:2.5,numbers:2.5}[name] ?? 1.45);
       if (name === 'break' || name === 'result') {
         for (let i=0;i<3600 && screen!=='break';i++) tick(1/60,true);
         if (name === 'break') advance(.34);
