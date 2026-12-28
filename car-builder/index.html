@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffd58a"><link rel="icon" href="data:,"><title>小小造车厂 · 小小游乐园</title>
+<style>
+/* 一块整屏画布画工厂和道路，按钮与零件托盘浮在上面。 */
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;background:#f6cf94;color:#4b3524;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit;touch-action:none}button{border:0;cursor:pointer;padding:0}a{text-decoration:none}[hidden]{display:none!important}
+:focus-visible{outline:4px solid #2f6fd0;outline-offset:3px}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.chip{display:grid;place-items:center;min-width:68px;height:68px;padding:0 16px;border-radius:22px;background:#fffaf0f2;border:3px solid #fff;box-shadow:0 5px 0 #a8703a55;font-size:22px;font-weight:900}
+.chip:active,.big:active,.part:active{transform:translateY(3px)}
+#bar{position:fixed;z-index:6;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#bar>*{pointer-events:auto}#bar .gap{flex:1;pointer-events:none}
+#road{display:flex;gap:8px;align-items:center;height:84px;padding:6px 12px;border-radius:24px;background:#fffaf0f2;border:3px solid #fff;box-shadow:0 5px 0 #a8703a55}
+#road canvas{width:72px;height:60px;border-radius:14px;background:#cfefff}
+#road canvas.now{outline:5px solid #ff7a2f}#road canvas.ok{opacity:.4}
+#word{position:fixed;z-index:5;left:50%;top:max(112px,calc(env(safe-area-inset-top) + 112px));transform:translateX(-50%);padding:6px 26px;border-radius:26px;background:#fff;color:#d9501e;font-size:clamp(30px,5vmin,50px);font-weight:900;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px #5b381d33}
+#word.pop{animation:pop .35s ease-out}@keyframes pop{0%{scale:.6}60%{scale:1.12}}
+#tray{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:12px;border-radius:32px;background:#8a5530e6;border:4px solid #c98a52;box-shadow:0 8px 24px #4a2a1255;max-width:calc(100vw - 20px)}
+.part{width:clamp(96px,17vmin,150px);height:clamp(86px,15vmin,130px);border-radius:24px;background:linear-gradient(#fffdf6,#ffe9c4);box-shadow:inset 0 -6px #e8bf86;touch-action:none}
+.part canvas{width:100%;height:100%;display:block;pointer-events:none}
+.part.on{outline:6px solid #ffd43d}
+.color{width:clamp(68px,11vmin,96px);height:clamp(68px,11vmin,96px);border-radius:50%;border:5px solid #fff;box-shadow:inset 0 -8px #0002}
+.color.on{outline:6px solid #4b3524}
+.next{width:clamp(84px,14vmin,120px);height:clamp(84px,14vmin,120px);border-radius:50%;background:linear-gradient(#8fe36d,#3fae44);border:5px solid #fff;color:#fff;font-size:clamp(36px,6vmin,54px);font-weight:900;animation:beat 1.1s infinite}
+@keyframes beat{50%{scale:1.07}}
+#ghost{position:fixed;z-index:30;pointer-events:none;width:170px;height:150px;transform:translate(-50%,-50%)}
+#pedals{position:fixed;z-index:6;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));pointer-events:none}
+#pedals button{pointer-events:auto}
+#gas,#horn{border-radius:34px;border:6px solid #fff;color:#fff;font-weight:900;box-shadow:0 10px 0 #0003}
+#gas{width:clamp(150px,24vmin,210px);height:clamp(130px,21vmin,180px);background:linear-gradient(#7fdc5f,#2f9e3d);font-size:clamp(44px,8vmin,68px)}
+#gas.on{transform:translateY(8px);box-shadow:0 2px 0 #0003}
+#horn{width:clamp(104px,16vmin,140px);height:clamp(104px,16vmin,140px);border-radius:50%;background:linear-gradient(#ffb84a,#f0782a);font-size:clamp(40px,7vmin,58px)}
+#act{position:fixed;z-index:7;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:clamp(170px,28vmin,240px);height:clamp(170px,28vmin,240px);border-radius:50%;border:8px solid #fff;background:radial-gradient(circle at 35% 28%,#ff9d75,#e53c2e);color:#fff;font-weight:900;font-size:clamp(34px,6vmin,52px);box-shadow:0 10px 0 #a3231b;animation:beat 1s infinite}
+.screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow:auto}
+#home{background:linear-gradient(90deg,#5a2f1210,#5a2f1230),url(assets/garage.webp) center/cover,#f6cf94;align-content:center;gap:clamp(14px,3vmin,30px)}
+#home h1{margin:0;font-size:clamp(46px,10vmin,92px);line-height:1.1;color:#fff;-webkit-text-stroke:10px #c4511b;paint-order:stroke fill;text-align:center}
+#kid{width:clamp(150px,30vmin,300px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:8px solid #fff;box-shadow:0 10px 26px #4a2a1255}
+.big{min-height:96px;padding:14px 44px;border-radius:36px;background:linear-gradient(#ffdb5c,#ff9b2f);border:6px solid #fff;color:#6b3410;font-size:clamp(32px,6vmin,54px);font-weight:900;box-shadow:0 9px 0 #b9621d}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#trips{display:grid;grid-template-columns:repeat(4,clamp(92px,17vmin,140px));gap:12px;padding:14px;border-radius:32px;background:#fffaf0d9;border:4px solid #fff}
+.trip{position:relative;aspect-ratio:1;border-radius:24px;background:linear-gradient(#d8f3ff,#bfe8a6);border:4px solid #fff;overflow:hidden}
+.trip canvas{width:100%;height:100%;display:block}.trip.next-one{outline:6px solid #ff8a2b}
+.trip b{position:absolute;right:6px;top:4px;font-size:26px}
+.sheet{background:#fffaf0;border:6px solid #fff;border-radius:38px;padding:clamp(18px,4vmin,38px);text-align:center;box-shadow:0 18px 50px #4a2a1266;width:min(94vw,820px)}
+.sheet h2{margin:0 0 10px;font-size:clamp(34px,7vmin,60px);color:#d9501e}
+#win{background:#4a2a1244}#album{background:#4a2a1299}#pause{background:#4a2a1299}
+#photo{width:min(74vw,520px,64dvh);aspect-ratio:1.6;border:10px solid #fff;border-radius:18px;box-shadow:0 8px 22px #4a2a1244}
+#cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:56dvh;overflow:auto;touch-action:pan-y;margin:12px 0}
+#cars button{border-radius:20px;background:linear-gradient(#d8f3ff,#c8ecb0);border:4px solid #fff;box-shadow:0 4px 10px #4a2a1233;touch-action:pan-y}#cars canvas{width:100%;display:block}
+@media(max-width:560px){#road canvas{width:46px;height:42px}#road{height:68px;padding:4px 8px;gap:4px}.chip{min-width:64px;height:64px;padding:0 8px;font-size:18px}#bar{gap:6px}#tray{gap:8px;padding:8px}.part{width:86px;height:80px}.color{width:44px;height:64px;border-radius:18px}#trips{grid-template-columns:repeat(4,1fr);width:92vw}}
+@media(min-aspect-ratio:1/1){#home{grid-template-columns:auto auto;justify-content:center;column-gap:clamp(28px,5vw,80px);row-gap:clamp(8px,2vmin,20px)}#home h1{grid-column:1/-1}#kid{grid-column:1;width:clamp(170px,36vmin,360px)}#start{grid-column:1}#trips{grid-column:2;grid-row:2}#home .row{grid-column:2;grid-row:3}}
+@media(prefers-reduced-motion:reduce){.next,#act,#word.pop{animation:none}}
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="小小游乐园"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="stylesheet" href="../app-compat.css"><script defer src="../app-compat.js"></script></head><body>
+<canvas id="stage" aria-label="造车台和试车道路"></canvas>
+<div id="bar" hidden><button class="chip" id="back" aria-label="回造车厂首页">‹</button><span class="gap"></span><div id="road" aria-label="这趟路会遇到什么"></div><span class="gap"></span><button class="chip" id="stop" aria-label="暂停">Ⅱ</button></div>
+<div id="word" hidden aria-live="polite"></div>
+<div id="tray" hidden></div>
+<div id="pedals" hidden><button id="horn" aria-label="按喇叭">📣</button><button id="gas" aria-label="按住踏板前进">GO</button></div>
+<button id="act" hidden></button>
+<canvas id="ghost" width="340" height="300" hidden></canvas>
+<section id="home" class="screen">
+  <div id="homebar" style="position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px"><a class="chip" href="../index.html">‹ 合集</a><span style="flex:1"></span><button class="chip" id="mute" aria-label="开关声音">🔊</button><button class="chip" id="voice" aria-label="声音设置">⚙️</button></div>
+  <h1>小小造车厂</h1>
+  <img id="kid" alt="小小工程师" src="assets/kid.webp">
+  <button class="big" id="start">🔧 开工！</button>
+  <div id="trips" aria-label="选择旅程"></div>
+  <div class="row"><button class="chip" id="free">🌈 随便造</button><button class="chip" id="openAlbum">📷 我的车库</button></div>
+</section>
+<section id="win" class="screen" hidden><div class="sheet"><h2>We made it!</h2><canvas id="photo" width="800" height="500"></canvas><p class="row" style="font-size:28px;font-weight:900;margin:14px 0"><span id="flowers" data-flower-counter></span></p><div class="row"><button class="big" id="more">下一趟 ›</button><button class="chip" id="winHome" style="height:96px">🏠 回家</button></div></div></section>
+<section id="album" class="screen" hidden><div class="sheet"><h2>我的车库</h2><div id="cars"></div><button class="chip" id="closeAlbum" style="margin:auto">‹ 返回</button></div></section>
+<section id="pause" class="screen" hidden><div class="sheet"><h2>休息一下</h2><div class="row"><button class="big" id="resume">▶ 继续</button><button class="chip" id="pauseHome" style="height:96px">🏠 回家</button></div></div></section>
+<script src="../shared/rewards.js"></script><script src="../shared/voice.js"></script><script src="../shared/avatar.js"></script><script src="logic.js"></script>
+<script>
+(() => {
+'use strict';
+const L = window.CarLogic, $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const QA = new URLSearchParams(location.search).has('qa'), KEY = QA ? 'carBuilderQASave' : 'carBuilderSave';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── 存档 ──
+let save;
+try { save = L.cleanSave(JSON.parse(localStorage.getItem(KEY))); } catch (_) { save = L.cleanSave(null); }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} };
+
+// ── 图片：锚点按切好的素材量出，坐标是车身本地单位（轴心连线中点为原点）──
+const BODY = {
+  // rim 是敞篷车前沿（图片像素），乘客坐在它后面。
+  truck: { w: 360, ax: -182, ay: -193, px: 614, seat: [23, -73, .22], rocket: [-100, -138], nose: 140 },
+  dino: { w: 403, ax: -188, ay: -186, px: 681, seat: [-17, -62, .3], rocket: [-122, -128], nose: 130, rim: [[0, 105], [180, 110], [205, 145], [240, 160], [420, 160], [681, 160]] },
+  tub: { w: 400, ax: -191, ay: -251, px: 598, seat: [3, -88, .3], rocket: [-172, -125], nose: 145, rim: [[0, 160], [60, 168], [130, 192], [200, 203], [400, 203], [480, 190], [560, 170], [598, 160]] }
+};
+const FRIEND_W = { bear: 410, rabbit: 352, cat: 378, penguin: 356, dinosaur: 376 };
+const img = {}, load = (id, src) => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => done(); i.src = src; img[id] = i; });
+const loading = Promise.all([
+  load('garage', 'assets/garage.webp'), load('hills', 'assets/hills.webp'),
+  ...[...L.BODIES, ...Object.keys(L.WHEELS), ...L.GADGETS, ...L.FRIENDS].map(id => load(id, `assets/${id}.webp`))
+]);
+const ready = id => img[id]?.naturalWidth > 0;
+const ratio = id => ready(id) ? img[id].naturalHeight / img[id].naturalWidth : .6;
+
+// ── 声音：配音走语音包，音效和发动机现场合成 ──
+let ac, master, engine, music = 0, beat = 0, clip = null, queue = [];
+function audio() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    ac = new C(); master = ac.createGain(); master.gain.value = save.muted ? 0 : 1; master.connect(ac.destination);
+    const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 45; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0;
+    o.connect(f).connect(g).connect(master); o.start(); engine = { o, g };
+  }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+  return ac;
+}
+function tone(f1, f2, d, type = 'sine', vol = .18, delay = 0) {
+  if (!audio()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(master); o.start(t); o.stop(t + d + .02);
+}
+let noiseBuf;
+function hiss(d, freq, vol = .25, sweep = freq) {
+  if (!audio()) return;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = .7; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(sweep, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + d);
+}
+const sfx = {
+  pick: () => tone(420, 640, .1, 'triangle'), clunk: () => { hiss(.09, 900, .4); tone(190, 80, .16, 'square', .12); tone(1300, 900, .12, 'sine', .08, .04); },
+  ratchet: () => { tone(1500, 900, .035, 'square', .05); hiss(.03, 3000, .16); }, tight: () => { tone(880, 880, .12); tone(1320, 1320, .22, 'sine', .16, .1); },
+  spray: () => hiss(.12, 5200, .07), beep: () => { tone(392, 392, .16, 'square', .1); tone(494, 494, .16, 'square', .08); tone(392, 392, .26, 'square', .1, .22); tone(494, 494, .26, 'square', .08, .22); },
+  stuck: () => { tone(300, 110, .5, 'triangle', .22); tone(190, 70, .5, 'sine', .2, .2); }, splash: () => hiss(.7, 1500, .45, 400),
+  rocket: () => { hiss(1.5, 500, .6, 1800); tone(90, 300, 1.2, 'sawtooth', .08); }, land: () => { tone(120, 45, .25, 'sine', .4); tone(260, 520, .22, 'triangle', .12, .1); },
+  star: n => tone(620 + n * 90, 930 + n * 130, .22, 'sine', .15), win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .32, 'triangle', .16, i * .11)), bump: () => tone(130, 75, .09, 'sine', .14)
+};
+const speech = new Audio(); speech.preload = 'auto';
+function nextClip() {
+  clip = queue.shift() || null; if (!clip) return;
+  speech.src = window.KidVoice.url(clip); const run = clip;
+  speech.play().catch(() => { if (clip === run) clip = null; });
+}
+speech.onended = speech.onerror = () => nextClip();
+function say(...ids) { queue = ids.filter(Boolean); speech.pause(); clip = null; if (!save.muted && !document.hidden) nextClip(); }
+let wordTimer;
+function word(text, ms = 1700) {
+  const w = $('word'); w.textContent = text; w.hidden = false; w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+  clearTimeout(wordTimer); wordTimer = setTimeout(() => { w.hidden = true; }, ms);
+}
+// 轻快的木琴小调，说话时自动让开。
+const TUNE = [60, 64, 67, 64, 62, 65, 69, 65, 64, 67, 72, 67, 65, 62, 59, 62];
+function playMusic(dt) {
+  if (!ac || ac.state !== 'running' || save.muted) return;
+  music -= dt; if (music > 0) return; music = .27;
+  const n = TUNE[beat % 16] + (Math.floor(beat / 32) % 2 ? 5 : 0), f = 440 * 2 ** ((n - 69) / 12), v = clip ? .008 : .028;
+  tone(f, f, .24, 'triangle', v); if (beat % 4 === 0) tone(f / 4, f / 4, .3, 'sine', v * 1.8); beat++;
+}
+
+// ── 画笔 ──
+function put(c, id, x, y, w) { if (ready(id)) c.drawImage(img[id], x, y, w, w * ratio(id)); }
+function drawWheel(c, id, x, y, rot, scale = 1) {
+  const r = L.WHEELS[id] * scale; c.save(); c.translate(x, y); c.rotate(rot);
+  if (ready(id)) c.drawImage(img[id], -r, -r, r * 2, r * 2); else { c.fillStyle = '#333'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); }
+  c.restore();
+}
+const paintCache = new Map();
+// 喷漆只改颜色、保留明暗；画完按车身轮廓裁掉。
+function paintedBody(car) {
+  if (!car.paint?.length || !ready(car.body)) return img[car.body];
+  const last = car.paint.at(-1), key = car.body + car.paint.length + '|' + last + '|' + car.paint[0];
+  if (paintCache.has(key)) return paintCache.get(key);
+  const k = document.createElement('canvas'), i = img[car.body]; k.width = 512; k.height = Math.round(512 * ratio(car.body)); const c = k.getContext('2d');
+  c.drawImage(i, 0, 0, k.width, k.height); c.globalCompositeOperation = 'color';
+  for (const [x, y, color] of car.paint) { c.fillStyle = L.COLORS[color]; c.beginPath(); c.arc(x * k.width, y * k.height, 46, 0, TAU); c.fill(); }
+  c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, k.width, k.height);
+  if (paintCache.size > 40) paintCache.delete(paintCache.keys().next().value);
+  paintCache.set(key, k); return k;
+}
+const lift = car => Math.max(0, ...(car.wheels || []).map(w => w ? (L.WHEELS[w] - 34) * .6 : 0));
+// 在当前坐标系画整车：原点是两轴中点。
+function drawCar(c, car, o = {}) {
+  const b = BODY[car.body], up = lift(car);
+  c.save(); c.translate(0, -up);
+  if (car.gadget === 'rocket') { put(c, 'rocket', b.rocket[0] - 70, b.rocket[1] - 52, 140);
+    if (o.flame) { c.fillStyle = '#ffb21f'; c.beginPath(); c.moveTo(b.rocket[0] - 70, b.rocket[1] - 18); c.lineTo(b.rocket[0] - 150 - Math.random() * 50, b.rocket[1]); c.lineTo(b.rocket[0] - 70, b.rocket[1] + 18); c.fill(); c.fillStyle = '#fff3a0'; c.beginPath(); c.moveTo(b.rocket[0] - 70, b.rocket[1] - 9); c.lineTo(b.rocket[0] - 115, b.rocket[1]); c.lineTo(b.rocket[0] - 70, b.rocket[1] + 9); c.fill(); } }
+  const body = () => { if (ready(car.body)) c.drawImage(paintedBody(car), b.ax, b.ay, b.w, b.w * ratio(car.body)); };
+  const friend = () => { if (!car.friend || !ready(car.friend)) return; const w = FRIEND_W[car.friend] * b.seat[2]; put(c, car.friend, b.seat[0] - w / 2, b.seat[1] - w * ratio(car.friend) + (o.hop || 0) * (b.rim ? 1 : .3), w); };
+  if (b.rim) { // 敞篷：车身 → 乘客 → 再盖一次前沿
+    body(); friend(); const k = b.w / b.px; c.save(); c.beginPath(); b.rim.forEach(([x, y]) => c.lineTo(b.ax + x * k, b.ay + y * k)); c.lineTo(b.ax + b.w + 4, 20); c.lineTo(b.ax - 4, 20); c.closePath(); c.clip(); body(); c.restore();
+  } else { friend(); body(); }
+  if (car.gadget === 'hook') put(c, 'hook', b.nose, -62, 105);
+  if (car.gadget === 'float' && ready('float')) c.drawImage(img.float, -215, -42 + up, 430, 84);
+  c.restore();
+  const w = car.wheels || [];
+  [-1, 1].forEach((side, i) => {
+    if (w[i]) drawWheel(c, w[i], side * L.AXLE, o.dy?.[i] || 0, o.rot || 0);
+    else if (o.slots) { c.save(); c.setLineDash([12, 9]); c.lineWidth = 6; c.strokeStyle = '#fff'; c.fillStyle = '#fff6'; c.beginPath(); c.arc(side * L.AXLE, 0, 42, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+  });
+}
+// 路况小图：不识字也能看出前面有什么。
+function roadIcon(k, type) {
+  const c = k.getContext('2d'), w = k.width = 144, h = k.height = 120; c.fillStyle = '#c9ecff'; c.fillRect(0, 0, w, h); c.fillStyle = '#7ac65a'; c.strokeStyle = '#5b3a20'; c.lineWidth = 4; c.lineCap = 'round';
+  const land = pts => { c.beginPath(); c.moveTo(0, h); pts.forEach(p => c.lineTo(...p)); c.lineTo(w, h); c.fill(); };
+  if (type === 'ice') { c.fillStyle = '#eefaff'; land([[0, 100], [30, 98], [96, 28], [144, 24]]); c.strokeStyle = '#7cc8ee'; c.lineWidth = 9; c.beginPath(); c.moveTo(0, 100); c.lineTo(30, 98); c.lineTo(96, 28); c.lineTo(144, 24); c.stroke(); }
+  else if (type === 'gap') { c.fillRect(0, 64, 42, 56); c.fillRect(102, 64, 42, 56); c.setLineDash([8, 10]); c.lineWidth = 6; c.strokeStyle = '#ff7a2f'; c.beginPath(); c.moveTo(26, 52); c.quadraticCurveTo(72, -14, 118, 52); c.stroke(); }
+  else if (type === 'river') { c.fillRect(0, 62, 30, 58); c.fillRect(114, 62, 30, 58); c.fillStyle = '#3aa5ee'; c.fillRect(30, 74, 84, 46); c.strokeStyle = '#fff'; c.lineWidth = 6; for (const y of [84, 102]) { c.beginPath(); for (let x = 34; x <= 110; x += 4) c.lineTo(x, y + Math.sin(x / 7) * 4); c.stroke(); } }
+  else { land([[0, 88], [144, 88]]); if (type === 'rocks') for (const [x, r] of [[30, 20], [70, 28], [114, 22]]) rock(c, x, 88, r); else logPic(c, 72, 62, 32); }
+}
+function rock(c, x, y, r) { c.fillStyle = '#8d8f9d'; c.beginPath(); c.moveTo(x - r, y + 3); c.quadraticCurveTo(x - r * .9, y - r, x, y - r * 1.05); c.quadraticCurveTo(x + r, y - r * .8, x + r, y + 3); c.fill(); c.fillStyle = '#b9bcc8'; c.beginPath(); c.ellipse(x - r * .25, y - r * .62, r * .38, r * .2, -.4, 0, TAU); c.fill(); }
+function logPic(c, x, y, r) { c.fillStyle = '#8a5530'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = '#e4b377'; c.beginPath(); c.arc(x, y, r * .8, 0, TAU); c.fill(); c.strokeStyle = '#b9783f'; c.lineWidth = r * .07; for (const k of [.25, .5]) { c.beginPath(); c.arc(x, y, r * k, 0, TAU); c.stroke(); } }
+function partIcon(k, id) {
+  const c = k.getContext('2d'); k.width = 300; k.height = 260; if (!ready(id)) return;
+  const wheel = Object.hasOwn(L.WHEELS, id), w = wheel ? L.WHEELS[id] * 4 : 262, h = w * (wheel ? 1 : ratio(id)), s = Math.min(1, 226 / h);
+  c.drawImage(img[id], 150 - w * s / 2, 130 - h * s / 2, w * s, h * s);
+}
+
+// ── 画布与布局 ──
+const stage = $('stage'), g = stage.getContext('2d'); let W = 0, H = 0;
+function resize() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; stage.width = Math.round(W * d); stage.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', resize); resize();
+function cover(id, x, y, w, h) { if (!ready(id)) return; const i = img[id], s = Math.max(w / i.naturalWidth, h / i.naturalHeight); g.drawImage(i, x + (w - i.naturalWidth * s) / 2, y + (h - i.naturalHeight * s) / 2, i.naturalWidth * s, i.naturalHeight * s); }
+const shop = () => ({ s: Math.min(W / 480, H / 560, 2.1), x: W / 2, y: H * .6 });
+
+// ── 状态 ──
+let mode = 'home', paused = false, trip = 0, roads = [], freePlay = false, car, step = '', bolts = [0, 0], color = 'red', run = null, gas = false, time = 0;
+let cam = 0, suspension = [{ y: 0, v: 0 }, { y: 0, v: 0 }], wheelTurn = 0, bits = [], hop = 0, honk = 0, crank = 0, fixAt = 0, drag = null, wobble = 0, last = 0, winAt = 0;
+const STEPS = ['body', 'wheels', 'bolts', 'gadget', 'paint'];
+const LABEL = { truck: 'truck', dino: 'dinosaur car', tub: 'bathtub car', small: 'small wheels', big: 'big wheels', spiky: 'spiky wheels', rocket: 'rocket', float: 'float', hook: 'hook' };
+const TASK = { body: 'zh_body', wheels: 'zh_wheels', bolts: 'zh_bolts', gadget: 'zh_gadget', paint: 'zh_paint' };
+function burst(x, y, n, colors, power = 260) { for (let i = 0; i < n && bits.length < 160; i++) { const a = Math.random() * TAU, p = power * (.4 + Math.random() * .6); bits.push({ x, y, vx: Math.cos(a) * p, vy: Math.sin(a) * p - power * .5, r: 4 + Math.random() * 7, life: .9, color: colors[i % colors.length] }); } }
+const PARTY = ['#ff5d6c', '#ffd23f', '#4cc3ff', '#7ddc6a', '#c98bff'];
+
+function show(name) {
+  mode = name; paused = false; gas = false; $('gas').classList.remove('on');
+  for (const id of ['home', 'win', 'album', 'pause']) $(id).hidden = id !== name;
+  $('bar').hidden = !['build', 'drive'].includes(name); $('pedals').hidden = name !== 'drive'; $('act').hidden = true; $('tray').hidden = true; $('word').hidden = true;
+  dropGhost();
+}
+function goHome() {
+  run = null; say(); show('home'); const next = L.nextTrip(save); $('trips').replaceChildren();
+  L.TRIPS.forEach((t, i) => {
+    const b = document.createElement('button'), k = document.createElement('canvas'), done = save.done.includes(i); b.className = 'trip' + (i === next ? ' next-one' : ''); b.setAttribute('aria-label', '第 ' + (i + 1) + ' 趟');
+    k.width = k.height = 200; const c = k.getContext('2d'); if (ready(t.friend)) { const h = 165, w = h / ratio(t.friend); c.drawImage(img[t.friend], 100 - w / 2, 35, w, h); }
+    b.append(k); if (done) { const s = document.createElement('b'); s.textContent = '⭐'; b.append(s); } b.onclick = () => begin(i); $('trips').append(b);
+  });
+  $('mute').textContent = save.muted ? '🔇' : '🔊';
+}
+function showRoad() {
+  $('road').replaceChildren(...roads.map(type => { const k = document.createElement('canvas'); roadIcon(k, type); return k; }));
+}
+function begin(i, free = false) {
+  audio(); freePlay = free; trip = i;
+  roads = free ? Object.keys(L.ROADS).sort(() => Math.random() - .5).slice(0, 3) : L.TRIPS[i].roads;
+  car = { body: null, wheels: [null, null], gadget: null, paint: [], friend: free ? L.FRIENDS[Math.floor(Math.random() * 5)] : L.TRIPS[i].friend };
+  bolts = [0, 0]; show('build'); showRoad(); setStep('body', free ? 'zh_free' : 'zh_start');
+}
+function setStep(name, intro) {
+  step = name; say(intro, TASK[name]); const tray = $('tray'); tray.replaceChildren(); tray.hidden = name === 'bolts';
+  if (name === 'body') L.BODIES.forEach(id => tray.append(partButton(id)));
+  if (name === 'wheels') Object.keys(L.WHEELS).forEach(id => tray.append(partButton(id)));
+  if (name === 'gadget') L.GADGETS.forEach(id => tray.append(partButton(id)));
+  if (name === 'bolts') word('Turn, turn, turn!', 3000);
+  if (name === 'paint') {
+    for (const [id, hex] of Object.entries(L.COLORS)) { const b = document.createElement('button'); b.className = 'color' + (id === color ? ' on' : ''); b.style.background = hex; b.setAttribute('aria-label', id); b.onclick = () => { color = id; tray.querySelectorAll('.color').forEach(e => e.classList.toggle('on', e === b)); sfx.pick(); say('en_' + id); word(id); }; tray.append(b); }
+    const n = document.createElement('button'); n.className = 'next'; n.id = 'ready'; n.textContent = '➜'; n.setAttribute('aria-label', '造好了，去试车'); n.onclick = startDrive; tray.append(n);
+  }
+}
+const advance = () => setStep(STEPS[STEPS.indexOf(step) + 1]);
+
+// ── 拖零件：拖到车上或轻点都能装 ──
+function partButton(id) {
+  const b = document.createElement('button'), k = document.createElement('canvas'); b.className = 'part'; b.dataset.part = id; b.setAttribute('aria-label', LABEL[id]); partIcon(k, id); b.append(k);
+  b.onpointerdown = e => { if (drag) return; e.preventDefault(); b.setPointerCapture(e.pointerId); drag = { id, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId }; partIcon($('ghost'), id); moveGhost(e); sfx.pick(); };
+  b.onpointermove = e => { if (drag?.pid !== e.pointerId) return; if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 12) drag.moved = true; if (drag.moved) { $('ghost').hidden = false; moveGhost(e); } };
+  b.onpointerup = e => { if (drag?.pid !== e.pointerId) return; const d = drag; dropGhost(); if (paused) return; if (!d.moved || nearCar(e.clientX, e.clientY)) install(id, d.moved ? e.clientX : null); else word(LABEL[id]); };
+  b.onpointercancel = dropGhost;
+  b.onclick = e => { if (e.detail === 0) install(id, null); }; // 键盘操作
+  return b;
+}
+function moveGhost(e) { $('ghost').style.left = e.clientX + 'px'; $('ghost').style.top = e.clientY - 24 + 'px'; }
+function dropGhost() { drag = null; $('ghost').hidden = true; }
+function nearCar(x, y) { const p = mode === 'build' ? shop() : carScreen(); return Math.abs(x - p.x) < 250 * p.s && y > p.y - 270 * p.s && y < p.y + 100 * p.s; }
+function install(id, x) {
+  if (mode === 'drive') { // 路边维修
+    if (!L.swap(run, id)) return;
+    sfx.clunk(); $('tray').hidden = true; $('pedals').hidden = false; word(LABEL[id]); say('en_' + id, 'en_fixed'); const p = carScreen(); burst(p.x, p.y - 40, 26, ['#fff', '#ffe08a', '#d9d9e6']); wobble = 1; return;
+  }
+  if (mode !== 'build') return;
+  const p = shop(); wobble = 1; sfx.clunk(); word(LABEL[id]);
+  if (step === 'body') { car.body = id; say('en_' + id, 'en_great', TASK.wheels); burst(p.x, p.y - 60 * p.s, 18, PARTY); step = 'wheels'; setTray(Object.keys(L.WHEELS)); }
+  else if (step === 'wheels') {
+    let slot = x === null ? car.wheels.findIndex(w => !w) : x < p.x ? 0 : 1; if (car.wheels[slot]) slot = car.wheels[1 - slot] ? slot : 1 - slot;
+    car.wheels[slot] = id; say('en_' + id); burst(p.x + (slot ? 1 : -1) * L.AXLE * p.s, p.y, 14, PARTY);
+    if (car.wheels.every(Boolean)) { step = 'fitted'; $('tray').hidden = true; later(() => setStep('bolts'), 900); }
+  } else if (step === 'gadget') { car.gadget = id; step = 'fitted'; $('tray').hidden = true; say('en_' + id); burst(p.x, p.y - 80 * p.s, 18, PARTY); later(() => setStep('paint'), 1200); }
+}
+function setTray(ids) { $('tray').replaceChildren(...ids.map(partButton)); $('tray').hidden = false; }
+// 用游戏时间排队，暂停或回首页后不会突然跳步。
+let todo = null; function later(fn, ms) { todo = { fn, at: time + ms / 1000, mode, car }; }
+
+// ── 手指在车上：转螺丝、喷漆；路上摇绞盘 ──
+let touch = null;
+stage.onpointerdown = e => {
+  audio(); if (paused || touch) return; stage.setPointerCapture(e.pointerId); touch = { pid: e.pointerId, x: e.clientX, y: e.clientY, bolt: -1, a: 0 }; const p = shop();
+  if (mode === 'build' && step === 'bolts') {
+    let i = e.clientX < p.x ? 0 : 1; if (bolts[i] >= 1) i = 1 - i; touch.bolt = i; touch.a = Math.atan2(e.clientY - p.y, e.clientX - p.x - (i ? 1 : -1) * L.AXLE * p.s); turnBolt(i, .12);
+  }
+  if (mode === 'build' && step === 'paint') spray(e.clientX, e.clientY);
+};
+stage.onpointermove = e => {
+  if (touch?.pid !== e.pointerId || paused) return; const p = shop();
+  if (touch.bolt >= 0 && step === 'bolts') { const a = Math.atan2(e.clientY - p.y, e.clientX - p.x - (touch.bolt ? 1 : -1) * L.AXLE * p.s); let d = a - touch.a; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; touch.a = a; turnBolt(touch.bolt, Math.abs(d) / (TAU * 1.6)); }
+  if (mode === 'build' && step === 'paint' && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 11) { touch.x = e.clientX; touch.y = e.clientY; spray(e.clientX, e.clientY); }
+};
+stage.onpointerup = stage.onpointercancel = e => { if (touch?.pid === e.pointerId) touch = null; };
+let clicks = 0;
+function turnBolt(i, n) {
+  if (bolts[i] >= 1) return; bolts[i] = Math.min(1, bolts[i] + n); clicks += n; if (clicks > .045) { clicks = 0; sfx.ratchet(); }
+  if (bolts[i] >= 1) { sfx.tight(); const p = shop(); burst(p.x + (i ? 1 : -1) * L.AXLE * p.s, p.y, 16, ['#ffe08a', '#fff']); if (touch) touch.bolt = -1; if (bolts.every(b => b >= 1)) { step = 'fitted'; say('en_great'); later(() => setStep('gadget'), 900); } else say('en_turn'); }
+}
+function spray(x, y) {
+  const p = shop(), b = BODY[car.body], u = ((x - p.x) / p.s - b.ax) / b.w, v = ((y - p.y) / p.s + lift(car) - b.ay) / (b.w * ratio(car.body));
+  if (u < -.08 || u > 1.08 || v < -.08 || v > 1.08) return;
+  car.paint.push([+u.toFixed(3), +v.toFixed(3), color]); if (car.paint.length > 240) car.paint.shift(); sfx.spray(); burst(x, y, 2, [L.COLORS[color]], 90);
+}
+
+// ── 试车 ──
+function startDrive() {
+  const ready = L.cleanCar(car); if (!ready) return; car = ready; run = L.createRun(roads, car); suspension = [-1, 1].map(s => ({ y: L.ground(run.route, run.x + s * L.AXLE), v: 0 })); cam = 0; crank = 0; bits = [];
+  show('drive'); showRoad(); say('en_go', 'zh_drive'); word('Go!');
+}
+const press = on => { gas = on && mode === 'drive' && !paused; $('gas').classList.toggle('on', gas); if (on) audio(); };
+$('gas').onpointerdown = e => { e.preventDefault(); $('gas').setPointerCapture(e.pointerId); press(true); }; $('gas').onpointerup = $('gas').onpointercancel = $('gas').onlostpointercapture = () => press(false);
+addEventListener('keydown', e => { if (['ArrowRight', ' '].includes(e.key) && mode === 'drive' && !e.repeat) { if (run?.phase === 'action') pull(.2); else press(true); } }); addEventListener('keyup', e => { if (['ArrowRight', ' '].includes(e.key)) press(false); });
+addEventListener('blur', () => press(false));
+$('horn').onclick = () => { sfx.beep(); word('Beep beep!'); honk = 1; };
+let pullPoint = null;
+$('act').onpointerdown = e => { e.preventDefault(); $('act').setPointerCapture(e.pointerId); pullPoint = [e.clientX, e.clientY]; pull(.14); };
+$('act').onpointermove = e => { if (!pullPoint) return; const d = Math.hypot(e.clientX - pullPoint[0], e.clientY - pullPoint[1]); if (d > 14) { pullPoint = [e.clientX, e.clientY]; if (run?.current?.type === 'log') pull(d / 1100); } };
+$('act').onpointerup = $('act').onpointercancel = () => { pullPoint = null; }; $('act').onclick = e => { if (e.detail === 0) pull(.2); };
+function pull(n) { if (paused || !run || !L.act(run, n)) return; crank += n * 14; if (run.phase === 'action') sfx.ratchet(); }
+const HINT = { rocks: ['Bumpy, bumpy!', 'en_bumpy'], ice: ['Up, up, up!', 'en_up'], river: ['Splash!', 'en_splash'] };
+function onEvent(ev) {
+  const p = carScreen(), [name, arg] = ev.split(':');
+  if (name === 'enter') { word(HINT[arg][0]); say(HINT[arg][1]); if (arg === 'river') { sfx.splash(); burst(p.x + 90 * p.s, p.y, 34, ['#8fd8ff', '#fff', '#4fb4f2']); } }
+  if (name === 'slip') { word('Whoa!'); say('en_whoa'); tone(700, 200, .8, 'sine', .14); }
+  if (name === 'stuck') {
+    const road = L.ROADS[run.current.type], hint = run.tries > 1; sfx.stuck(); wobble = 1; burst(p.x + 110 * p.s, p.y, 14, run.current.type === 'river' ? ['#8fd8ff'] : ['#c9a77c', '#e8d6b8']);
+    press(false); $('pedals').hidden = true; word(hint ? 'We need ' + (road.slot === 'wheels' ? '' : 'a ') + LABEL[road.need] + '!' : 'Uh-oh!', 3200); say(...(hint ? ['en_need_' + road.need] : ['en_stuck', 'zh_think']));
+    setTray(road.slot === 'wheels' ? Object.keys(L.WHEELS) : L.GADGETS); if (run.tries > 2) $('tray').querySelector(`[data-part=${road.need}]`).classList.add('on'); // 先自己想，再听提示，最后亮出来
+  }
+  if (name === 'action') { press(false); $('pedals').hidden = true; const gap = run.current.type === 'gap'; $('act').textContent = gap ? 'JUMP!' : 'PULL!'; $('act').hidden = false; word(gap ? 'Jump!' : 'Pull!'); say(gap ? 'en_jump' : 'en_pull', gap ? null : 'zh_pull'); }
+  if (name === 'jump') { $('act').hidden = true; sfx.rocket(); }
+  if (name === 'land') { $('pedals').hidden = false; sfx.land(); burst(p.x, p.y + 30 * p.s, 24, ['#d9bd92', '#fff']); word('Wow!'); say('en_great'); suspension.forEach(s => { s.v = -240; }); }
+  if (name === 'pulled') { run.route.obstacles.filter(o => o.done && o.type === 'log' && !o.flyAt).forEach(o => { o.flyAt = time; }); $('act').hidden = true; $('pedals').hidden = false; sfx.tight(); say('en_great', 'en_go'); word('Go!'); }
+  if (name === 'star') { sfx.star(+arg); say('en_' + arg); word(['one', 'two', 'three', 'four', 'five'][arg - 1] + ' ⭐', 1000); burst(p.x, p.y - 120 * p.s, 12, ['#ffe04a', '#fff']); }
+  if (name === 'won') { press(false); $('pedals').hidden = true; sfx.win(); word('We made it!'); say('en_made', 'zh_win'); burst(W * .3, H * .35, 60, PARTY, 420); burst(W * .7, H * .35, 60, PARTY, 420); winAt = time + 2.2; }
+}
+function finish() {
+  winAt = 0; const first = !freePlay && !save.done.includes(trip); if (first) save.done.push(trip); save.album.push(L.cleanCar(run.car)); save.album = save.album.slice(-12); store();
+  const n = first ? 2 : 1, R = window.KidRewards; R?.addFlowers(n, 'car-builder'); R?.advanceDaily('learn'); R?.touchStreak(); if (save.done.length === L.TRIPS.length) R?.awardMedal('car-builder-master');
+  $('flowers').textContent = '🌺 +' + n; const finished = run.car; run = null; show('win'); photo($('photo'), finished); say('zh_photo'); $('more').textContent = freePlay ? '再造一辆 ›' : '下一趟 ›'; R?.flyFlower?.($('photo'));
+}
+function photo(k, c0) {
+  const c = k.getContext('2d'), w = k.width, h = k.height; c.clearRect(0, 0, w, h); if (ready('hills')) { const i = img.hills, s = Math.max(w / i.naturalWidth, h / i.naturalHeight); c.drawImage(i, (w - i.naturalWidth * s) / 2, (h - i.naturalHeight * s) / 2, i.naturalWidth * s, i.naturalHeight * s); }
+  c.fillStyle = '#d8b27a'; c.fillRect(0, h * .84, w, h * .16); const s = w / 480; c.save(); c.scale(s, s); const r = c0.wheels.map(x => L.WHEELS[x]), base = h * .87 / s; c.translate(240, base - (r[0] + r[1]) / 2); c.rotate(Math.atan2(r[0] - r[1], 2 * L.AXLE)); drawCar(c, c0); c.restore();
+}
+function openAlbum() {
+  show('album'); $('cars').replaceChildren(...save.album.slice().reverse().map(c => { const b = document.createElement('button'), k = document.createElement('canvas'); k.width = 480; k.height = 300; photo(k, c); b.append(k); b.setAttribute('aria-label', '开这辆车'); b.onclick = () => { audio(); freePlay = true; car = L.cleanCar(c); roads = Object.keys(L.ROADS).sort(() => Math.random() - .5).slice(0, 3); startDrive(); }; return b; }));
+  if (!save.album.length) { const b = document.createElement('div'); b.style.cssText = 'font-size:80px;grid-column:1/-1'; b.textContent = '🚗❔'; $('cars').append(b); }
+}
+
+// ── 绘制 ──
+const view = () => ({ s: L.clamp(Math.min(W / (W > H ? 1000 : 760), H / 720), .45, 1.45), x: W * (W > H ? .34 : .36), y: H * (W > H ? .66 : .6) });
+function carBase() { // 前后轮轴高度决定车身倾斜
+  const r = run.car.wheels.map(w => L.WHEELS[w]); return suspension.map((p, i) => p.y + r[i]);
+}
+function carScreen() { const v = view(), a = run ? carBase() : [0, 0]; return { s: v.s, x: v.x, y: v.y - ((a[0] + a[1]) / 2 + (run?.air || 0) - cam) * v.s }; }
+function floorAt(x) { const o = run.route.obstacles.find(i => x >= i.x && x <= i.x + i.len); let y = L.ground(run.route, x); if (o?.type === 'river') y = Math.max(y, -58 + Math.sin(time * 3) * 5); if (o?.type === 'gap') y = 0; return y; }
+function drawBuild() {
+  cover('garage', 0, 0, W, H); const p = shop(); g.save(); g.translate(p.x, p.y); g.scale(p.s, p.s);
+  g.fillStyle = '#3d25142e'; g.beginPath(); g.ellipse(0, 62, 215, 24, 0, 0, TAU); g.fill();
+  if (!car.body) { g.setLineDash([16, 12]); g.lineWidth = 7; g.strokeStyle = '#fff'; g.fillStyle = '#fff5'; g.beginPath(); g.roundRect(-160, -125 + Math.sin(time * 3) * 4, 320, 135, 44); g.fill(); g.stroke(); }
+  else {
+    g.rotate(Math.sin(wobble * 20) * wobble * .035); drawCar(g, car, { slots: step === 'wheels', hop: -Math.abs(Math.sin(time * 4)) * 4 });
+    if (step === 'bolts') bolts.forEach((b, i) => { const x = (i ? 1 : -1) * L.AXLE; g.save(); g.translate(x, 0); g.lineWidth = 11; g.strokeStyle = '#fff9'; g.beginPath(); g.arc(0, 0, 66, 0, TAU); g.stroke(); g.strokeStyle = b >= 1 ? '#4cc552' : '#ff8a2b'; g.beginPath(); g.arc(0, 0, 66, -Math.PI / 2, -Math.PI / 2 + TAU * b); g.stroke();
+      if (b < 1) { g.rotate(b * TAU * 1.6 + (b ? 0 : Math.sin(time * 4) * .35)); g.fillStyle = '#5d6b80'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.roundRect(8, -10, 88, 20, 10); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, 21, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#ffd23f'; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(Math.cos(k * TAU / 6) * 11, Math.sin(k * TAU / 6) * 11); g.fill(); } g.restore(); });
+  }
+  g.restore();
+}
+function drawDrive() {
+  const v = view(), R = run.route, left = run.x - v.x / v.s - 60, right = left + W / v.s + 120, X = x => (x - run.x) * v.s + v.x, Y = y => v.y - (y - cam) * v.s;
+  // 远景左右镜像着接，边缘不会断开。
+  g.fillStyle = '#a9ddfb'; g.fillRect(0, 0, W, H);
+  if (ready('hills')) { const h = Math.max(H * 1.02, W * .5), w = h / ratio('hills'), off = run.x * .16 * v.s; for (let i = Math.floor(off / w); i * w - off < W; i++) { g.save(); g.translate(i * w - off, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(img.hills, 0, 0, w + 1, h); g.restore(); } }
+  const sky = freePlay ? 'day' : L.TRIPS[trip].sky, tint = { sunset: '#ff8a4a38', night: '#1c2a7a78', snow: '#e8f6ff55' }[sky]; if (tint) { g.fillStyle = tint; g.fillRect(0, 0, W, H); }
+  // 路边小动物，按喇叭会跳起来。
+  for (let i = Math.floor(left / 620); i <= right / 620; i++) { const x = i * 620 + 330, f = L.FRIENDS[((i % 5) + 5) % 5]; if (x < 300 || x > R.end || R.obstacles.some(o => x > o.x - 150 && x < o.x + o.len + 120) || !ready(f)) continue; const w = 84 * v.s, h = w * ratio(f), up = Math.abs(Math.sin(honk * Math.PI * 2)) * 60 * v.s; g.drawImage(img[f], X(x), Y(L.ground(R, x)) - h + 8 * v.s - up, w, h); }
+  // 河水在河床前面、车后面。
+  for (const o of R.obstacles) if (o.type === 'river') { g.fillStyle = '#3ca8ee'; g.fillRect(X(o.x), Y(-22), o.len * v.s, 260 * v.s); }
+  const segs = []; let a = left; for (const o of R.obstacles) if (o.type === 'gap' && o.x + o.len > left && o.x < right) { segs.push([a, o.x]); a = o.x + o.len; } segs.push([a, right]);
+  const snow = sky === 'snow';
+  for (const [from, to] of segs) if (to > from) {
+    const path = () => { g.beginPath(); for (let x = from; x < to; x += 9) g.lineTo(X(x), Y(L.ground(R, x))); g.lineTo(X(to), Y(L.ground(R, to - .01))); };
+    path(); g.lineTo(X(to), H + 50); g.lineTo(X(from), H + 50); g.closePath(); const m = g.createLinearGradient(0, v.y, 0, H); m.addColorStop(0, snow ? '#dcecf5' : '#8fce62'); m.addColorStop(.25, snow ? '#b5d2e4' : '#66ad4b'); m.addColorStop(1, snow ? '#86afc9' : '#4a8a3e'); g.fillStyle = m; g.fill();
+    g.lineJoin = 'round'; g.lineCap = 'butt'; path(); g.strokeStyle = '#a87b4b'; g.lineWidth = 30 * v.s; g.stroke(); path(); g.strokeStyle = '#ecd0a0'; g.lineWidth = 20 * v.s; g.stroke();
+  }
+  for (const o of R.obstacles) {
+    if (o.x > right || o.x + o.len < left) continue;
+    if (o.type === 'rocks') for (let i = 0; i < 6; i++) rock(g, X(o.x + (i + .5) * o.len / 6), Y(-4), 40 * v.s);
+    if (o.type === 'ice') { g.beginPath(); for (let x = o.x; x <= o.x + o.len; x += 10) g.lineTo(X(x), Y(L.ground(R, x))); g.strokeStyle = '#7fd0f5'; g.lineWidth = 30 * v.s; g.stroke(); g.strokeStyle = '#eafaff'; g.lineWidth = 15 * v.s; g.stroke(); }
+    // 木头拉开后从车顶飞到后面
+    if (o.type === 'log') { const k = o.pull, f = o.done ? Math.min(1, (time - o.flyAt) / 1.1) : 0, x = X(o.x + 65 - k * 22 - f * 760), y = Y(62 + 1500 * f * (1 - f)); logPic(g, x + (o === run.current ? Math.sin(crank * 2) * 5 : 0) * v.s, y, 64 * v.s); if (o === run.current && run.phase === 'action') { const p = carScreen(); g.strokeStyle = '#5d4a3a'; g.lineWidth = 6 * v.s; g.beginPath(); g.moveTo(p.x + 210 * v.s, p.y - 10 * v.s); g.lineTo(x - 60 * v.s, y); g.stroke(); } }
+  }
+  for (const s of R.stars) if (!s.got && s.x > left && s.x < right) { g.font = `${64 * v.s}px serif`; g.textAlign = 'center'; g.fillText('⭐', X(s.x), Y(L.ground(R, s.x) + 215 + Math.sin(time * 4 + s.x) * 8)); }
+  // 终点彩旗门
+  if (R.end < right + 300) { const x = X(R.end + 40), y = Y(0); g.fillStyle = '#fff'; g.fillRect(x, y - 270 * v.s, 14 * v.s, 270 * v.s); for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) { g.fillStyle = (r + q) % 2 ? '#fff' : '#ff5d4d'; g.fillRect(x + (14 + q * 24) * v.s, y - (270 - r * 24) * v.s + Math.sin(time * 5 + q * .7) * 4 * v.s, 24.5 * v.s, 24.5 * v.s); } }
+  const p = carScreen(), axle = carBase(), air = run.phase === 'jump', angle = air ? -.22 + run.jump.t * .36 : -Math.atan2(axle[1] - axle[0], 2 * L.AXLE); g.save(); g.translate(p.x, p.y); g.scale(v.s, v.s); g.rotate(angle + Math.sin(wobble * 22) * wobble * .05);
+  drawCar(g, run.car, { rot: wheelTurn, flame: air, hop: run.phase === 'won' ? -Math.abs(Math.sin(time * 8)) * 34 : Math.sin(time * 9) * Math.min(4, run.v / 70) }); g.restore();
+  // 车前的一层透明水，让车看起来浮在里面。
+  for (const o of R.obstacles) if (o.type === 'river' && o.x < right && o.x + o.len > left) { g.beginPath(); const x1 = o.x + 34, x2 = o.x + o.len - 34; for (let x = x1; x <= x2; x += 12) g.lineTo(X(x), Y(-26 + Math.sin(x / 34 + time * 3) * 6)); g.lineTo(X(x2 - 60), Y(-168)); g.lineTo(X(x1 + 60), Y(-168)); g.closePath(); g.fillStyle = '#56bdf59c'; g.fill(); }
+}
+function update(dt) {
+  time += dt; wobble = Math.max(0, wobble - dt * 1.7); honk = Math.max(0, honk - dt * 1.3); playMusic(dt);
+  if (todo && time >= todo.at) { const t = todo; todo = null; if (t.mode === mode && t.car === car) t.fn(); }
+  for (const b of bits) { b.life -= dt; b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; } bits = bits.filter(b => b.life > 0);
+  if (mode === 'drive' && run) {
+    const before = run.x; L.tick(run, dt, gas); wheelTurn += (run.x - before) / 40; if (run.phase === 'slip') wheelTurn += dt * 22; if (gas && run.phase === 'stuck') wheelTurn += dt * 12;
+    suspension.forEach((p, i) => { const y = floorAt(run.x + (i ? 1 : -1) * L.AXLE); p.v += ((y - p.y) * 420 - p.v * 24) * dt; p.y += p.v * dt; if (p.y < y - 6) { p.y = y - 6; p.v = Math.max(p.v, 0); } });
+    cam += ((suspension[0].y + suspension[1].y) / 2 * .75 + run.air * .45 - cam) * Math.min(1, dt * 5);
+    for (const ev of run.events.splice(0)) onEvent(ev);
+    const nextAt = run.route.obstacles.findIndex(o => !o.done); [...$('road').children].forEach((k, i) => { k.classList.toggle('ok', nextAt < 0 || i < nextAt); k.classList.toggle('now', i === nextAt); });
+    if (winAt && time > winAt) finish();
+  }
+  if (engine) { const on = mode === 'drive' && run && !paused && run.phase !== 'won'; engine.g.gain.setTargetAtTime(on ? .035 + (run.v / 390) * .05 : 0, ac.currentTime, .08); engine.o.frequency.setTargetAtTime(42 + (run?.v || 0) * .16, ac.currentTime, .08); }
+}
+function draw() {
+  g.clearRect(0, 0, W, H); if (mode === 'build') drawBuild(); else if (mode === 'drive' && run) drawDrive(); else if (mode === 'win') cover('garage', 0, 0, W, H);
+  for (const b of bits) { g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
+}
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!paused && !document.hidden) { // 小步推进，慢设备上弹簧也稳定
+    let rest = dt; while (rest > 1e-6) { const h = Math.min(1 / 60, rest); update(h); rest -= h; } if (mode !== 'home' && mode !== 'album') draw(); } requestAnimationFrame(frame); }
+
+// ── 暂停、声音、导航 ──
+function pause() { if (paused || !['build', 'drive'].includes(mode)) return; paused = true; press(false); dropGhost(); touch = null; pullPoint = null; speech.pause(); $('pause').hidden = false; ac?.suspend().catch(() => {}); }
+$('resume').onclick = () => { paused = false; $('pause').hidden = true; last = performance.now(); audio(); if (clip && !save.muted) speech.play().catch(() => {}); };
+$('stop').onclick = pause; $('back').onclick = $('pauseHome').onclick = $('winHome').onclick = $('closeAlbum').onclick = () => { audio(); todo = null; goHome(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); speech.pause(); ac?.suspend().catch(() => {}); } else if (!paused) audio(); });
+const face = () => { $('kid').src = window.KidAvatar?.url('assets/kid.webp') || 'assets/kid.webp'; }; face(); addEventListener('kidavatarchange', face);
+let portrait = H > W; addEventListener('resize', () => { if (portrait !== innerHeight > innerWidth) { portrait = !portrait; pause(); } });
+$('mute').onclick = () => { save.muted = !save.muted; store(); audio(); if (master) master.gain.value = save.muted ? 0 : 1; if (save.muted) say(); $('mute').textContent = save.muted ? '🔇' : '🔊'; };
+$('voice').onclick = () => window.KidVoice.openPanel();
+$('start').onclick = () => begin(L.nextTrip(save)); $('free').onclick = () => begin(0, true); $('openAlbum').onclick = openAlbum;
+$('more').onclick = () => freePlay ? begin(0, true) : begin((trip + 1) % L.TRIPS.length);
+loading.then(() => { goHome(); requestAnimationFrame(frame); document.body.dataset.ready = '1'; });
+if (QA) window.__carQA = { state: () => ({ mode, step, paused, phase: run?.phase, x: run?.x, road: run?.current?.type, stars: run?.stars, car: JSON.parse(JSON.stringify(run?.car || car || null)), bolts: [...bolts], save }), shop, carScreen, skip: seconds => { for (let i = 0; i < seconds * 60; i++) update(1 / 60); draw(); } };
+})();
+</script></body></html>
