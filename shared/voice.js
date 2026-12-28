@@ -4,16 +4,10 @@
   const DEFAULTS = { en: 'ava', zh: 'xiaoxiao' };
   const PACKS = {
     en: [
-      { id: 'ana', name: '安娜（Ana）', description: '卡通小女孩' },
-      { id: 'ava', name: '艾娃（Ava）', description: '温柔老师' },
-      { id: 'emma', name: '艾玛（Emma）', description: '开朗清晰' },
-      { id: 'jenny', name: '珍妮（Jenny）', description: '友好标准' }
+      { id: 'ava', name: '艾娃（Ava）', description: '温柔老师' }
     ],
     zh: [
-      { id: 'xiaoxiao', name: '晓晓', description: '温暖亲切' },
-      { id: 'xiaoyi', name: '晓伊', description: '活泼卡通姐姐' },
-      { id: 'yunxia', name: '云夏', description: '卡通小男孩' },
-      { id: 'ava', name: '艾娃（Ava）', description: '说中文的 Ava' }
+      { id: 'xiaoxiao', name: '晓晓', description: '温暖亲切' }
     ]
   };
 
@@ -50,7 +44,7 @@
     .kidvoice-head { display:flex;align-items:center;justify-content:space-between;gap:12px }
     .kidvoice-panel h2 { font-size:clamp(23px,4vw,34px);margin:0 }
     .kidvoice-panel h3 { font-size:19px;margin:16px 0 8px }
-    .kidvoice-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px }
+    .kidvoice-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
     .kidvoice-panel button {
       box-sizing:border-box;display:grid;align-content:center;justify-items:start;gap:4px;
       min-width:0;min-height:88px;margin:0;padding:9px 12px;border:2px solid #dbc9ef;
@@ -97,7 +91,7 @@
               <span class="kidvoice-description">${pack.description}</span>
             </button>`).join('')}
         </div>`).join('')}
-      <p class="kidvoice-status" role="status">点一个音色试听，两款游戏共用此设置。</p>`;
+      <p class="kidvoice-status" role="status">点一下，听听声音。</p>`;
 
     const status = dialog.querySelector('.kidvoice-status');
     dialog.querySelector('.kidvoice-close').onclick = () => dialog.close();
@@ -132,7 +126,7 @@
         preview.pause();
         preview.src = url(lang === 'en' ? 'en_great' : 'zh_good', previewBase);
         status.textContent = '已选中 · 正在试听';
-        preview.onended = () => { status.textContent = '点一个音色试听，两款游戏共用此设置。'; };
+        preview.onended = () => { status.textContent = '点一下，听听声音。'; };
         const unavailable = () => {
           if (run === previewRun && dialog.open) status.textContent = '试听暂不可用';
         };

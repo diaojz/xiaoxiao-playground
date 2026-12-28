@@ -2,7 +2,7 @@
 /* 厨房是一整块全屏 canvas（柜台、案板、烤箱、配料盒都画在上面，方便跨区域拖动）；首页、商店、结算等是 DOM 浮层。 */
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:#5a3b2a}
-body{background:url(assets/bg_kitchen.png) center/cover no-repeat,linear-gradient(170deg,#ffe9cf,#fff6e6 45%,#f6dcc0)}
+body{background:url(assets/bg_kitchen.webp) center/cover no-repeat,linear-gradient(170deg,#ffe9cf,#fff6e6 45%,#f6dcc0)}
 button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cursor:pointer}a{text-decoration:none}[hidden]{display:none!important}
 /* 汉堡 / 薯条 / 饮料站：换成快餐厨房的背景。 */
 body.fast{background-image:url(assets/bg_fastfood.webp),linear-gradient(170deg,#ffe9cf,#fff6e6 45%,#f6dcc0)}
@@ -26,7 +26,7 @@ body.fast{background-image:url(assets/bg_fastfood.webp),linear-gradient(170deg,#
 .ghost{background:#fff;border:3px solid #f5cfb4;color:#9a5a35}
 .big{min-height:120px;min-width:min(320px,80vw);font-size:44px;border-radius:34px;letter-spacing:4px}
 /* 首页：店铺门面背景，孩子在左（竖屏在上），按钮在右（竖屏在下）。 */
-#home{background:url(assets/bg_shopfront.png) center/cover no-repeat,linear-gradient(170deg,#ffe3c4,#fff4df);padding:0}
+#home{background:url(assets/bg_shopfront.webp) center/cover no-repeat,linear-gradient(170deg,#ffe3c4,#fff4df);padding:0}
 .homeWrap{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;padding:max(84px,env(safe-area-inset-top)) 4vw 4vh}
 .homeWrap>*{min-height:0}.homeKid{width:100%;max-width:520px;max-height:76dvh;object-fit:contain;filter:drop-shadow(0 12px 18px #6b3a1f55)}
 .stars .s{display:inline-block;animation:starIn .5s cubic-bezier(.3,1.8,.5,1) both}.stars .s.off{filter:grayscale(1) opacity(.35)}
@@ -109,7 +109,7 @@ body.fast{background-image:url(assets/bg_fastfood.webp),linear-gradient(170deg,#
 <a id="back" class="card" href="../index.html">‹ 合集</a>
 <div id="hudR"><div id="coins" class="card pill" aria-label="金币"><img class="coinI" src="assets/coin.webp" alt="金币"> <b>0</b></div><button id="mute" class="round card" aria-label="静音">♪</button><button id="pauseBtn" class="round card" aria-label="暂停">Ⅱ</button></div>
 <div id="toast" hidden></div><div id="learnPop" hidden></div><div id="rankPop" hidden><div class="rp"><div class="rpEmo"></div><div class="rpT">升级啦！</div><div class="rpName"></div><div class="rpEn"></div></div></div><nav id="stations" aria-label="换个地方做" hidden></nav>
-<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.png" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><div class="menuRow"><span><img src="assets/prod_normal.png" alt="">披萨</span><span><img src="assets/burger.webp" alt="">汉堡</span><span><img src="assets/nugget_box_full.webp" alt="">鸡块</span><span><img src="assets/icecream_done.webp" alt="">冰淇淋</span></div><p id="homeDay">第 1 天</p><div id="homeRank" class="rank"></div><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn"><img src="assets/ic_free.webp" alt=""><span>自由厨房</span></button><button id="bookBtn" class="iconBtn"><img src="assets/ic_book.webp" alt=""><span>图鉴</span></button><button id="albumBtn" class="iconBtn"><img src="assets/ic_album.webp" alt=""><span>我的菜单</span></button><button id="shopBtn" class="iconBtn"><img src="assets/ic_shop.webp" alt=""><span>商店</span></button><button id="setBtn" class="iconBtn"><img src="assets/ic_set.webp" alt=""><span>设置</span></button></div></div></div></section>
+<section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.webp" alt="戴厨师帽的小厨师"><div class="panel"><h1>小小披萨店</h1><div class="menuRow"><span><img src="assets/prod_normal.webp" alt="">披萨</span><span><img src="assets/burger.webp" alt="">汉堡</span><span><img src="assets/nugget_box_full.webp" alt="">鸡块</span><span><img src="assets/icecream_done.webp" alt="">冰淇淋</span></div><p id="homeDay">第 1 天</p><div id="homeRank" class="rank"></div><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn"><img src="assets/ic_free.webp" alt=""><span>自由厨房</span></button><button id="bookBtn" class="iconBtn"><img src="assets/ic_book.webp" alt=""><span>图鉴</span></button><button id="albumBtn" class="iconBtn"><img src="assets/ic_album.webp" alt=""><span>我的菜单</span></button><button id="shopBtn" class="iconBtn"><img src="assets/ic_shop.webp" alt=""><span>商店</span></button><button id="setBtn" class="iconBtn"><img src="assets/ic_set.webp" alt=""><span>设置</span></button></div></div></div></section>
 <section id="shop" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="shopBack" class="ghost">‹ 返回</button><h2>商店</h2><div class="pill"><img class="coinI" src="assets/coin.webp" alt="金币"> <b id="shopCoins">0</b></div></div><div class="goal shopGoal" id="shopGoal"></div><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div></div></section>
 <section id="settings" class="screen" hidden><div class="panel"><h2>设置</h2><button id="busyT" class="toggle"><span>👥 忙碌餐厅（多位客人）</span><b></b></button><button id="enT" class="toggle"><span>🔤 食物说英语</span><b></b></button><button id="voiceT" class="toggle"><span>🔊 声音设置</span><b style="background:#ffe08a;color:#7a4313">选</b></button><div class="btns"><button id="setClose" class="primary">好了</button></div></div></section>
 <section id="album" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="albumBack" class="ghost">‹ 返回</button><h2>我的菜单</h2><span style="min-width:120px"></span></div><p id="albumEmpty">还没有照片哦～去「自由厨房」做点好吃的吧！</p><div class="albumGrid" id="albumGrid"></div></div></section>
@@ -117,7 +117,7 @@ body.fast{background-image:url(assets/bg_fastfood.webp),linear-gradient(170deg,#
 <section id="cardPop" class="screen" hidden><div class="panel cardPanel"><div id="cardBody"></div><div class="btns"><button id="cardEn" class="primary">🔊 English</button><button id="cardZh" class="ghost">🔊 中文</button><button id="cardClose" class="ghost">好了</button></div></div></section>
 <section id="pauseScreen" class="screen" hidden><div class="panel"><h2>休息一下</h2><p>客人等你回来！</p><div class="btns"><button id="resume" class="primary">继续做</button><button id="quit" class="ghost">回店门口</button></div></div></section>
 <section id="celebrate" class="screen" hidden><div class="panel"><div class="bigEmo">🍕🍓🧀🥟</div><h2>你是小小大厨师！</h2><p>四种披萨你都做过啦，真厉害！<br>汉堡、薯条、鸡块、热狗、冰淇淋、奶昔都等着你来做！</p><div id="celebrateGoal" class="goal"></div><div class="btns"><button id="celebrateGo" class="primary big">接着做！</button></div></div></section>
-<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.png" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="learned" id="resultLearn"></div><div class="goal" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
+<section id="result" class="screen" hidden><div class="panel"><img class="kid" src="assets/kid_chef_cheer.webp" alt="小厨师欢呼"><h2 id="resultTitle">打烊啦！</h2><div class="stars" id="resultStars"></div><div class="rewards" id="resultRewards"></div><div class="learned" id="resultLearn"></div><div class="goal" id="resultUnlock"></div><div class="btns"><button id="toShop" class="primary">🛒 去商店</button><button id="nextDay" class="ghost">明天再来</button></div></div></section>
 <script src="../shared/avatar.js"></script><script src="../shared/voice.js"></script><script src="../shared/rewards.js"></script>
 <script src="menu.js"></script><script src="stations/core.js"></script><script src="stations/burger.js"></script><script src="stations/fries.js"></script><script src="stations/drink.js"></script><script src="stations/nugget.js"></script><script src="stations/hotdog.js"></script><script src="stations/icecream.js"></script><script src="stations/shake.js"></script>
 <script>
@@ -468,13 +468,13 @@ const IMG={},ING_SPR={};
 let iconCache={},dirty=true;
 function loadImg(key,src,store=IMG){const im=new Image();im.onload=()=>{const ok=()=>{store[key]=im;iconCache={};dropSprites();dirty=true};im.decode?im.decode().then(ok,ok):ok()};im.src=src}
 const ANIMALS=['bear','rabbit','pig','giraffe'];
-loadImg('chef','assets/kid_chef.png');
-ANIMALS.forEach(a=>loadImg(a,'assets/customer_'+a+'.png'));
+loadImg('chef','assets/kid_chef.webp');
+ANIMALS.forEach(a=>loadImg(a,'assets/customer_'+a+'.webp'));
 // 只有前 6 种配料有生图；草莓、蓝莓用矢量画。
 // 水果的图也试着加载（没有就用矢量画）；蘸酱瓶同理。
-ING_IDS.forEach(id=>loadImg(id,'assets/ing_'+id+'.png',ING_SPR));
-['ketchup','cheese'].forEach(id=>loadImg('dip_'+id,'assets/dip_'+id+'.png'));
-['normal','fruit','crust','fold'].forEach(id=>loadImg('prod_'+id,'assets/prod_'+id+'.png'));
+ING_IDS.forEach(id=>loadImg(id,'assets/ing_'+id+'.webp',ING_SPR));
+['ketchup','cheese'].forEach(id=>loadImg('dip_'+id,'assets/dip_'+id+'.webp'));
+['normal','fruit','crust','fold'].forEach(id=>loadImg('prod_'+id,'assets/prod_'+id+'.webp'));
 // 汉堡、薯条、饮料站的设备和食材（名单在 stations/core.js）。
 PizzaStations.PRELOAD.forEach(id=>loadImg(id,'assets/'+id+'.webp'));
 
@@ -787,9 +787,9 @@ function closeDay(){
   },900);
 }
 // ===== 图鉴 / 小知识 / 等级 界面 =====
-const CARD_IMG={ketchup:'dip_ketchup.png',cheese:'dip_cheese.png',bun:'bun_top.webp',patty:'patty_cooked.webp',lettuce:'lay_lettuce.webp',pickle:'lay_pickle.webp',onion:'lay_onion.webp',cola:'cola.webp',juice:'juice.webp',ice:'ice.webp',
+const CARD_IMG={ketchup:'dip_ketchup.webp',cheese:'dip_cheese.webp',bun:'bun_top.webp',patty:'patty_cooked.webp',lettuce:'lay_lettuce.webp',pickle:'lay_pickle.webp',onion:'lay_onion.webp',cola:'cola.webp',juice:'juice.webp',ice:'ice.webp',
   chicken:'nug_star_fried.webp',honey:'dip_honey.webp',chili:'dip_chili.webp',sausage:'sausage_cooked.webp',mustard:'wave_mustard.webp',icecream:'icecream_done.webp',vanilla:'swirl_vanilla.webp',choco:'ing_choco.webp',cherry:'top_cherry.webp',milk:'milk.webp',banana:'ing_banana.webp'};
-const cardImg=id=>'assets/'+(CARD_IMG[id]||`ing_${id}.png`);
+const cardImg=id=>'assets/'+(CARD_IMG[id]||`ing_${id}.webp`);
 const COIN='<img class="coinI" src="assets/coin.webp" alt="金币">';
 const stars3=lv=>'★'.repeat(lv)+'☆'.repeat(3-lv);
 function rankHTML(){const r=rankOf(save.totalStars),pct=r.next?Math.round((save.totalStars-r.at)/(r.next.at-r.at)*100):100;
@@ -827,7 +827,7 @@ function openCard(id){const b=BOOK[id],lv=bookLevel(save.book[id]||0);sfx.click(
 }
 // 小目标进度条：四种披萨各一格。
 // HTML 里的小图标：有图用图，图坏了退回 emoji（不会出现破图框）。
-const picIcon=(name,emo)=>`<img class="pic" src="assets/${name.includes('.')?name:name+'.png'}" alt="${emo}" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
+const picIcon=(name,emo)=>`<img class="pic" src="assets/${name.includes('.')?name:name+'.webp'}" alt="${emo}" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
 function goalHTML(){const g=goalProgress(save);
   return`<div class="goalTitle">${g.all?'四种披萨都做过啦！':`四种披萨都做一做（${g.done.length}/4）`}</div><div class="goalRow">${GOAL_KINDS.map(k=>`<span class="gk${g.done.includes(k)?' on':''}"><i>${picIcon('prod_'+k,GOAL_INFO[k].emo)}</i>${GOAL_INFO[k].name}${g.done.includes(k)?' ✔':''}</span>`).join('')}</div>`}
 function renderUnlock(el){el.innerHTML=goalHTML()}
@@ -1433,7 +1433,7 @@ function updateHud(){$('#coins b').textContent=save.coins;$('#mute').textContent
 // 站点条：每个站一个大图标，角标是还等着几份；别的站有人等 / 有东西要点会跳。站再多（7 个起）只留图标。
 let barKey='';
 function buildBar(){const el=$('#stations');el.classList.toggle('many',ST_IDS.length>=7);
-  el.innerHTML=ST_IDS.map(id=>`<button class="stBtn" data-st="${id}" aria-label="${ST[id].name}">${picIcon(ST[id].icon+(ST[id].icon.startsWith('prod_')?'.png':'.webp'),ICON_EMO[ST[id].icon]||'🍽️')}<span>${ST[id].name}</span><b hidden></b></button>`).join('');
+  el.innerHTML=ST_IDS.map(id=>`<button class="stBtn" data-st="${id}" aria-label="${ST[id].name}">${picIcon(ST[id].icon+(ST[id].icon.startsWith('prod_')?'.webp':'.webp'),ICON_EMO[ST[id].icon]||'🍽️')}<span>${ST[id].name}</span><b hidden></b></button>`).join('');
   el.querySelectorAll('.stBtn').forEach(b=>b.onclick=()=>{if(G.playing&&!G.paused)setStation(b.dataset.st)})}
 function placeBar(){const r=L.bar;if(!r)return;Object.assign($('#stations').style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',flexDirection:L.land?'column':'row'});document.body.classList.toggle('fast',G.playing&&!ST[G.station].full)}
 function updateBar(force){
@@ -1446,7 +1446,7 @@ function hideScreens(){clearTimeout(toastTimer);$('#toast').hidden=true;$('#lear
 function showAlbum(){hideScreens();$('#album').hidden=false;const a=loadAlbum();$('#albumEmpty').hidden=a.length>0;$('#albumGrid').innerHTML=a.map((u,i)=>`<img src="${u}" alt="我做的第 ${a.length-i} 份作品">`).join('')}
 function showHome(){
   hideScreens();G.playing=false;G.board=null;G.paused=false;$('#home').hidden=false;placeBar();
-  $('#homeKid').src=window.KidAvatar?KidAvatar.url('assets/kid_chef.png'):'assets/kid_chef.png';
+  $('#homeKid').src=window.KidAvatar?KidAvatar.url('assets/kid_chef.webp'):'assets/kid_chef.webp';
   $('#homeDay').textContent=`第 ${save.day} 天 · 今天有 ${customersFor(save.day)} 位客人`;
   $('#homeRank').innerHTML=rankHTML();
   updateHud();dirty=true;

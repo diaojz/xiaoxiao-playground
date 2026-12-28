@@ -2,7 +2,7 @@
 /* 布局：竖屏「上信息 / 中棋盘 / 下出牌和道具」，横屏「左信息 / 中棋盘 / 右出牌和道具」，背景铺满。 */
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:#4a3a5c}
-body{background:url(assets/bg.png) center/cover no-repeat,linear-gradient(160deg,#ffd9e6,#fff1c9 55%,#d4f3ff)}
+body{background:url(assets/bg.webp) center/cover no-repeat,linear-gradient(160deg,#ffd9e6,#fff1c9 55%,#d4f3ff)}
 body.skin-space{background:radial-gradient(ellipse at 20% 10%,#4b3d8f,transparent 50%),radial-gradient(ellipse at 90% 90%,#1f5b7a,transparent 50%),#15132e;color:#eef}
 body.skin-ocean{background:linear-gradient(170deg,#c9f2ff,#7fd3ef 60%,#3aa0c8)}
 button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cursor:pointer}a{text-decoration:none}[hidden]{display:none!important}
@@ -97,7 +97,7 @@ body.skin-candy{background:linear-gradient(#fff0cc45,#bd785756),url(assets/facto
 <div id="toast" hidden></div>
 <section id="home" class="screen">
   <a class="back card home-back" href="../index.html">‹ 合集</a>
-  <div class="home-hero"><img class="kid" src="assets/kid_win.png" alt=""></div>
+  <div class="home-hero"><img class="kid" src="assets/kid_win.webp" alt=""></div>
   <div class="panel"><h1>方块合成大挑战</h1><p>把一样的积木放到一起，看看数字能变多大！</p>
   <div class="btns"><button id="goNext" class="primary starter">开始闯关</button><button id="goLevels" class="ghost">选关</button><button id="goEndless" class="ghost">无尽挑战</button></div>
   <p id="record"></p><div class="skins" id="skins"></div></div>
@@ -312,7 +312,7 @@ function lose(why){
 }
 function showResult({win,stars,text,rewards}){
   $('#result').hidden=false;
-  $('#resultKid').src=win?'assets/kid_win.png':'assets/kid_sad.png';
+  $('#resultKid').src=win?'assets/kid_win.webp':'assets/kid_sad.webp';
   $('#resultTitle').textContent=win?'过关啦！':(G.mode==='endless'?'挑战结束':'差一点点！');
   $('#resultStars').textContent=win?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'';
   $('#resultText').textContent=text;

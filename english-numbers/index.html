@@ -296,12 +296,12 @@ button:focus-visible,.button:focus-visible{outline-color:#884160}
 <div class="scene" aria-hidden="true"></div>
 <div class="shell">
 <header class="top">
-<a class="button" href="../index.html"><span class="icon park-icon" data-park-art="icon_back.png" aria-hidden="true">‹</span><small>合集</small></a>
+<a class="button" href="../index.html"><span class="icon park-icon" data-park-art="icon_back.webp" aria-hidden="true">‹</span><small>合集</small></a>
 <div class="bank"><div class="bank-line"><button id="chest" hidden aria-label="打开宝箱"></button><div class="counter" data-flower-counter aria-label="小红花"><span id="flower-icon"></span><output id="flowers">0</output></div></div><progress id="chest-progress" max="10" value="0" aria-label="宝箱进度"></progress></div>
-<nav aria-label="成就与设置"><button id="book"> <span class="icon park-icon" data-park-art="icon_book.png" aria-hidden="true">📒</span><small>收藏册</small></button><button id="trophy"><span class="icon park-icon" data-park-art="icon_trophy.png" aria-hidden="true">🏆</span><small>奖杯屋</small></button><button id="voice-settings" type="button"><span class="icon park-icon" data-park-art="icon_settings.png" aria-hidden="true">⚙️</span><small>声音</small></button></nav>
+<nav aria-label="成就与设置"><button id="book"> <span class="icon park-icon" data-park-art="icon_book.webp" aria-hidden="true">📒</span><small>收藏册</small></button><button id="trophy"><span class="icon park-icon" data-park-art="icon_trophy.webp" aria-hidden="true">🏆</span><small>奖杯屋</small></button><button id="voice-settings" type="button"><span class="icon park-icon" data-park-art="icon_settings.webp" aria-hidden="true">⚙️</span><small>声音</small></button></nav>
 </header>
 <main id="stage"></main>
-<footer><button id="replay" class="replay" aria-label="再听一次"><span class="icon park-icon" data-park-art="icon_sound.png" aria-hidden="true">🔊</span><small>再听一次</small></button><div id="lesson-action" data-park-art-stage></div><button id="road" hidden aria-label="回到数字岛"><span class="icon park-icon" data-park-art="icon_map.png" aria-hidden="true">🏝️</span><small>数字岛</small></button></footer>
+<footer><button id="replay" class="replay" aria-label="再听一次"><span class="icon park-icon" data-park-art="icon_sound.webp" aria-hidden="true">🔊</span><small>再听一次</small></button><div id="lesson-action" data-park-art-stage></div><button id="road" hidden aria-label="回到数字岛"><span class="icon park-icon" data-park-art="icon_map.webp" aria-hidden="true">🏝️</span><small>数字岛</small></button></footer>
 </div>
 <div class="modal" id="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-title" hidden></div>
 <dialog id="rotation-pause" aria-label="转屏后继续"><button id="rotation-resume">▶ 继续玩</button></dialog>
@@ -475,7 +475,7 @@ function playClip(id, showWord) {
     showWord?.classList.add('speaking');
     // 先播所选音色，再试默认音色，最后交给系统朗读。录音直接使用 blob 地址。
     const defaultUrl = id.startsWith('blob:') ? id :
-      'assets/voice/' + (id.startsWith('zh_') ? 'zh-xiaoxiao/' : 'en-ana/') + id + '.mp3';
+      'assets/voice/' + (id.startsWith('zh_') ? 'zh-xiaoxiao/' : 'en-ava/') + id + '.mp3';
     const urls = [...new Set([window.KidVoice?.url(id) || defaultUrl, defaultUrl])];
     let attempt = 0;
     function tryNext() {
@@ -614,11 +614,11 @@ function sceneFor(name) {
   scene.dataset.art = file;
   hydrate(document.body);
 }
-const animalArt = value => value <= 10 ? art('animal_' + value + '.png', animals[value - 1]) : toys[value - 1];
-const hat = id => art('hat_' + id + '.png', outfits[id][0], 'outfit');
+const animalArt = value => value <= 10 ? art('animal_' + value + '.webp', animals[value - 1]) : toys[value - 1];
+const hat = id => art('hat_' + id + '.webp', outfits[id][0], 'outfit');
 function kid(kind = 'avatar') {
   const id = rewards.getState().outfit;
-  return '<span class="kid-wrap ' + kind + '"><img class="kid" src="assets/kid/kid_' + kind + '.png" alt="小主角">' + (id ? hat(id) : '') + '</span>';
+  return '<span class="kid-wrap ' + kind + '"><img class="kid" src="assets/kid/kid_' + kind + '.webp" alt="小主角">' + (id ? hat(id) : '') + '</span>';
 }
 function draw(markup) {
   stage.innerHTML = markup;
@@ -706,7 +706,7 @@ function grantMedal(id, automatic = false) {
   if (!rewards.awardMedal(id) || automatic) return;
   const [image, emoji, title] = medals[id];
   reveals.push(() => {
-    openModal(title, art('medal_' + image + '.png', emoji, 'item-hero reveal'));
+    openModal(title, art('medal_' + image + '.webp', emoji, 'item-hero reveal'));
     effect(['🏆', '✨', '🎊']);
     void say([image % 2 ? 'en_medal' : 'zh_medal']);
   });
@@ -723,14 +723,14 @@ function openChest() {
   const id = rewards.openChest();
   if (!id) return;
   updateBank();
-  openModal('打开宝箱', art('chest_closed.png', '🎁', 'item-hero chest-opening'), () => redrawRewards());
+  openModal('打开宝箱', art('chest_closed.webp', '🎁', 'item-hero chest-opening'), () => redrawRewards());
   const sheet = dialog.firstElementChild;
   $('#close-reveal').hidden = true;
   void say([rewards.getState().chestsOpened % 2 ? 'en_chest' : 'zh_chest']);
   setTimeout(() => {
     if (dialog.firstElementChild !== sheet) return;
-    openModal('宝箱开啦！', art('chest_open.png', '🎁', 'item-hero reveal') + '<div class="outfit-drop"><button id="wear">' +
-      art('hat_' + id + '.png', outfits[id][0], 'item-hero') + '<small>戴上' + outfits[id][1] + '</small></button></div>', redrawRewards);
+    openModal('宝箱开啦！', art('chest_open.webp', '🎁', 'item-hero reveal') + '<div class="outfit-drop"><button id="wear">' +
+      art('hat_' + id + '.webp', outfits[id][0], 'item-hero') + '<small>戴上' + outfits[id][1] + '</small></button></div>', redrawRewards);
     $('#wear').onclick = () => {
       rewards.equipOutfit(id);
       $('#close-reveal').click();
@@ -799,7 +799,7 @@ function showAlbum() {
 function renderAlbum(level) {
   const slots = range(level * 10 - 9, level * 10).map(value => {
     const collected = save.learned.includes(value);
-    const preview = value <= 10 ? art('animal_' + value + '.png', animals[value - 1], collected ? '' : 'silhouette') : save.stickers[value] || '❔';
+    const preview = value <= 10 ? art('animal_' + value + '.webp', animals[value - 1], collected ? '' : 'silhouette') : save.stickers[value] || '❔';
     return '<button class="slot ' + (collected ? '' : 'locked') + '" data-card="' + value + '"' +
       (collected ? '' : ' disabled') + '>' + preview + '<small>' + value + (collected ? ' ⭐' : ' · ❔') + '</small></button>';
   }).join('');
@@ -827,13 +827,13 @@ function renderTrophies() {
   const slots = Object.entries(medals).map(([id, [image, emoji, label]]) => {
     const locked = !value.medals[id];
     return '<button class="slot ' + (locked ? 'locked' : '') + '" data-medal="' + id + '"' + (locked ? ' disabled' : '') + '>' +
-      art('medal_' + image + '.png', emoji, locked ? 'silhouette' : '') + '<small>' + label + (locked ? ' 🔒' : '') + '</small></button>';
+      art('medal_' + image + '.webp', emoji, locked ? 'silhouette' : '') + '<small>' + label + (locked ? ' 🔒' : '') + '</small></button>';
   }).join('');
   draw('<section class="screen"><div class="lesson-heading"><h2 class="lesson-title">' +
-    art('trophy.png', '🏆') + ' 奖杯屋 · 连续 ' + value.streak.days + ' 天</h2></div><div class="trophy-layout"><div class="medals">' + slots +
+    art('trophy.webp', '🏆') + ' 奖杯屋 · 连续 ' + value.streak.days + ' 天</h2></div><div class="trophy-layout"><div class="medals">' + slots +
     '</div><div class="sheet"><h2>我的装扮</h2><div class="outfits">' +
     (value.outfits.length ? value.outfits.map(id => '<button data-outfit="' + id + '" aria-pressed="' + (value.outfit === id) + '">' +
-      art('hat_' + id + '.png', outfits[id][0]) + '<small>' + outfits[id][1] + (value.outfit === id ? ' ✓' : '') + '</small></button>').join('') :
+      art('hat_' + id + '.webp', outfits[id][0]) + '<small>' + outfits[id][1] + (value.outfit === id ? ' ✓' : '') + '</small></button>').join('') :
       '<p>打开宝箱收集装扮</p>') + '</div></div></div></section>');
   stage.querySelectorAll('[data-outfit]').forEach(button => button.onclick = () => {
     const id = button.dataset.outfit;
@@ -842,7 +842,7 @@ function renderTrophies() {
   });
   stage.querySelectorAll('[data-medal]:enabled').forEach(button => button.onclick = () => {
     const [image, emoji, title] = medals[button.dataset.medal];
-    openModal(title, art('medal_' + image + '.png', emoji, 'item-hero reveal'));
+    openModal(title, art('medal_' + image + '.webp', emoji, 'item-hero reveal'));
     void say(['en_medal']);
   });
 }
@@ -1188,7 +1188,7 @@ function showFeed() {
   mini = 'feed';
   let fed = 0;
   draw('<section class="screen lesson">' + heading('🧺 喂一喂') + '<div class="feed"><div class="feeder">' + animalArt(n) +
-    '<button data-target class="basket" aria-label="把水果放进篮子">' + art('basket.png', '🧺') + '<strong id="fed">0 / ' + n + '</strong></button></div>' +
+    '<button data-target class="basket" aria-label="把水果放进篮子">' + art('basket.webp', '🧺') + '<strong id="fed">0 / ' + n + '</strong></button></div>' +
     '<div class="pieces" style="--columns:' + Math.min(6, n + 1) + '">' +
     range(1, n + 1).map((i) => '<button class="piece" aria-label="水果 ' + i + '">' + ['🍎','🍐','🍓','🍊','🍑'][i % 5] + '</button>').join('') +
     '</div></div></section>');
@@ -1215,9 +1215,9 @@ function showTrain() {
   const cars = trainCars(n);
   let placed = 0;
   draw('<section class="screen lesson">' + heading('🚂 数字火车') + '<div class="train"><div class="rails">' +
-    art('train_engine.png', '🚂') +
+    art('train_engine.webp', '🚂') +
     cars.map((value, index) => '<button class="rail" data-target="' + index + '" aria-label="第 ' + (index + 1) + ' 节车厢">' +
-      art('train_car.png', '🚃') + '<strong>' + (value === cars[0] ? value + '?' : '?') + '</strong></button>').join('') +
+      art('train_car.webp', '🚃') + '<strong>' + (value === cars[0] ? value + '?' : '?') + '</strong></button>').join('') +
     '</div><div class="pieces" style="--columns:' + cars.length + '">' + shuffle(cars).map(value =>
       '<button class="piece" data-value="' + value + '">' + value + '</button>').join('') + '</div></div></section>');
   wirePieces((piece, car) => {
@@ -1237,7 +1237,7 @@ function optionButtons(bubbles) {
   options = choicesFor(n, save.unlockedLevel * 10);
   return '<div class="balloons">' + options.map((value, i) => '<button class="balloon' + (bubbles ? ' bubble' : '') +
     '" data-choice="' + value + '" style="' + colors(i + 1) + '">' +
-    (bubbles ? art('bubble.png') : '') + '<span>' + value + '</span></button>').join('') + '</div>';
+    (bubbles ? art('bubble.webp') : '') + '<span>' + value + '</span></button>').join('') + '</div>';
 }
 function showBubbles() {
   const current = view('find', ['zh_bubble', en(n)]);
@@ -1282,7 +1282,7 @@ function showRocket(standalone = false) {
   mini = 'rocket';
   rocketExpected = 10;
   draw('<section class="screen lesson">' + heading('🚀 火箭倒数') + '<div class="rocket-stage">' +
-    art('rocket.png', '🚀', 'item-hero') + '<div class="countdown">' + range(1, 10).reverse().map(value =>
+    art('rocket.webp', '🚀', 'item-hero') + '<div class="countdown">' + range(1, 10).reverse().map(value =>
       '<button data-count="' + value + '">' + value + '</button>').join('') + '</div></div></section>');
   stage.querySelectorAll('[data-count]').forEach(button => button.onclick = () => {
     if (busy) return;
@@ -1378,7 +1378,7 @@ function nextRound() {
   const dailyReward = rewards.advanceDaily('review');
   draw('<section class="screen"><div class="lesson-heading"><h2 class="lesson-title">复习完成</h2></div><div class="celebration">' + kid('cheer') +
     '<span class="reward" aria-label="大星星">🌟</span></div></section>');
-  $('#lesson-action').innerHTML = '<button id="star-home" class="next-btn">' + '<span class="icon park-icon" data-park-art="icon_map.png" aria-hidden="true">🏝️</span><small>数字岛</small>' + '</button>';
+  $('#lesson-action').innerHTML = '<button id="star-home" class="next-btn">' + '<span class="icon park-icon" data-park-art="icon_map.webp" aria-hidden="true">🏝️</span><small>数字岛</small>' + '</button>';
   $('#star-home').onclick = () => showHome();
   if (dailyReward) {
     updateBank(true);
@@ -1398,8 +1398,8 @@ function suspendAudio() {
   stopAudio();
 }
 
-$('#flower-icon').innerHTML = art('flower.png', '🌺');
-$('#chest').innerHTML = art('chest_closed.png', '🎁') + '<small>宝箱</small>';
+$('#flower-icon').innerHTML = art('flower.webp', '🌺');
+$('#chest').innerHTML = art('chest_closed.webp', '🎁') + '<small>宝箱</small>';
 hydrate(document.body);
 updateBank();
 rewards.touchStreak();

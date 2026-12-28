@@ -244,9 +244,9 @@ header,.topline,.play>.tray{color:#4d2e31}
 <body>
 <div class="shell">
 <header>
-  <nav><a href="../index.html" aria-label="返回合集"><span class="park-icon" data-park-art="icon_back.png" aria-hidden="true">‹</span> 合集</a><button id="home" type="button" hidden aria-label="工坊首页"><span class="park-icon" data-park-art="icon_map.png" aria-hidden="true">🏠</span></button></nav>
+  <nav><a href="../index.html" aria-label="返回合集"><span class="park-icon" data-park-art="icon_back.webp" aria-hidden="true">‹</span> 合集</a><button id="home" type="button" hidden aria-label="工坊首页"><span class="park-icon" data-park-art="icon_map.webp" aria-hidden="true">🏠</span></button></nav>
   <h1>彩虹颜料工坊</h1>
-  <div class="header-actions"><div class="bank" data-flower-counter aria-label="小红花"><span class="park-icon" data-park-art="flower_big.png" aria-hidden="true">🌺</span><output id="flowers">0</output></div><button id="voice-settings" type="button"><span class="park-icon" data-park-art="icon_settings.png" aria-hidden="true">⚙️</span>声音</button><button id="music" type="button" aria-pressed="true" aria-label="关闭配乐">配乐</button></div>
+  <div class="header-actions"><div class="bank" data-flower-counter aria-label="小红花"><span class="park-icon" data-park-art="flower_big.webp" aria-hidden="true">🌺</span><output id="flowers">0</output></div><button id="voice-settings" type="button"><span class="park-icon" data-park-art="icon_settings.webp" aria-hidden="true">⚙️</span>声音</button><button id="music" type="button" aria-pressed="true" aria-label="关闭配乐">配乐</button></div>
 </header>
 <main id="game" data-park-art-stage></main>
 </div>
@@ -259,7 +259,7 @@ header,.topline,.play>.tray{color:#4d2e31}
 (() => {
 'use strict';
 // 有自定义头像就用孩子照片，否则用默认小朋友。
-const avatarSrc = () => window.KidAvatar?.url('assets/kid/kid_avatar.png') || 'assets/kid/kid_avatar.png';
+const avatarSrc = () => window.KidAvatar?.url('assets/kid/kid_avatar.webp') || 'assets/kid/kid_avatar.webp';
 
 // 纯逻辑供游戏和 Node 自测共用。
 const paints = {
@@ -525,7 +525,7 @@ function playClip(id) {
     stopClip = done;
     // 先播所选音色，再试默认音色，最后交给系统朗读。录音直接使用 blob 地址。
     const defaultUrl = id.startsWith('blob:') ? id :
-      'assets/voice/' + (id.startsWith('zh_') ? 'zh-xiaoxiao/' : 'en-ana/') + id + '.mp3';
+      'assets/voice/' + (id.startsWith('zh_') ? 'zh-xiaoxiao/' : 'en-ava/') + id + '.mp3';
     const urls = [...new Set([window.KidVoice?.url(id) || defaultUrl, defaultUrl])];
     let attempt = 0;
     function tryNext() {
@@ -630,14 +630,14 @@ function view(next) {
 function topLine(title, progress = '', action = '') {
   return '<div class="topline"><h2>' + title + '</h2>' +
     (progress ? '<span class="progress">' + progress + '</span>' : '') +
-    '<div class="play-actions"><button class="soft replay" id="replay" aria-label="再听一次"><span class="park-icon" data-park-art="icon_sound.png" aria-hidden="true">🔊</span></button>' + action + '</div></div>';
+    '<div class="play-actions"><button class="soft replay" id="replay" aria-label="再听一次"><span class="park-icon" data-park-art="icon_sound.webp" aria-hidden="true">🔊</span></button>' + action + '</div></div>';
 }
 function hear(...ids) {
   prompt = ids;
   return say(...ids);
 }
 function kid(cheer = false) {
-  return '<img class="scene-kid" alt="" src="assets/kid/kid_' + (cheer ? 'cheer' : 'front') + '.png">';
+  return '<img class="scene-kid" alt="" src="assets/kid/kid_' + (cheer ? 'cheer' : 'front') + '.webp">';
 }
 function paintButtons(list, bucket = false) {
   return list.map(c => '<button class="bottle' + (bucket ? ' bucket' : '') + '" data-color="' + c +
@@ -876,7 +876,7 @@ function splash(c, from) {
   later(() => {
     figure.innerHTML = drawing(artName,{},false,c);
     animate(figure,'jump');
-    $('.scene-kid').src = 'assets/kid/kid_cheer.png';
+    $('.scene-kid').src = 'assets/kid/kid_cheer.webp';
   },250);
   const current = epoch;
   void Promise.all([spoken, wait(1750)]).then(async () => {
@@ -1031,7 +1031,7 @@ function passRead(from) {
   checkpoint();
   showMic('passed');
   const avatar = $('.scene-kid');
-  avatar.src = 'assets/kid/kid_cheer.png';
+  avatar.src = 'assets/kid/kid_cheer.webp';
   animate(avatar,'jump');
   void say('en_great');
   later(() => revealNext(() => {
