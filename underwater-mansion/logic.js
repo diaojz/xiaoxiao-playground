@@ -108,6 +108,7 @@
       enFirst: true,      // 先英文后中文；false 则先中文后英文
       muted: false,
       flowersGiven: 0,    // 已经奖励过的小红花数（按等级）
+      seenIntro: false,   // 看过「怎么玩」没有
       book: {}            // 图鉴：id → 听过 / 卖出过的次数（点亮图鉴）
     };
   }
@@ -151,6 +152,7 @@
     if (typeof raw.enFirst === 'boolean') s.enFirst = raw.enFirst;
     if (typeof raw.muted === 'boolean') s.muted = raw.muted;
     s.flowersGiven = clamp(int(raw.flowersGiven, 0), 0, 99);
+    if (typeof raw.seenIntro === 'boolean') s.seenIntro = raw.seenIntro;
     if (raw.book && typeof raw.book === 'object') {
       for (const k of Object.keys(WORDS)) { const n = clamp(int(raw.book[k], 0), 0, 999); if (n > 0) s.book[k] = n; }
     }
@@ -235,7 +237,8 @@
   const chestReady = (save, now = 0) => now >= save.chestAt;
   function openChest(save, now = 0, rng = Math.random) {
     if (!chestReady(save, now)) return { ok: false, wait: save.chestAt - now };
-    const pool = [['shell', 45], ['starfish', 32], ['pearl', 23]];
+    // 宝箱里除了贝壳、海星、珍珠，也能开出糖果、棒棒糖、棉花糖，这样 1 级就能做礼物、蛋糕。
+    const pool = [['shell', 28], ['starfish', 20], ['pearl', 14], ['candy', 16], ['lollipop', 14], ['cottoncandy', 8]];
     const items = [];
     for (let n = 0; n < 2; n++) {
       let r = rng() * 100, pick = 'shell';

@@ -275,6 +275,25 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 .basket .bi2 img{width:100%;height:auto;display:block}
 #objs{z-index:2}
 
+/* 顶部「现在做这个」引导条：永远只提示下一步，按钮一键到对应场景 */
+#quest{position:absolute;z-index:14;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:76px;max-width:calc(100% - 16px);padding:5px 8px 5px 10px;background:linear-gradient(#fffdf4f7,#fff0cdf7);border:3px solid #fff;border-radius:26px;box-shadow:0 5px 0 #06384a44,0 10px 24px #05384a66}
+#quest .qIcon{width:52px;height:52px;flex:none;display:grid;place-items:center;background:#fff7d6;border-radius:18px;border:2px solid #ffd36b}
+#quest .qIcon img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 2px #05384a44)}
+#quest #qText{font-size:21px;font-weight:900;color:#7a4313;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0}
+#qBtn{flex:none;min-height:64px;min-width:108px;padding:0 16px;border-radius:20px;background:linear-gradient(#ffd56e,#ffad4f);box-shadow:0 4px 0 #d98a3a;color:#7a4313;font-size:21px;font-weight:900;white-space:nowrap}
+#qBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #d98a3a}
+.glow{animation:glowPulse .8s ease-in-out 3!important;outline:5px solid #ffd24a;outline-offset:3px;border-radius:26px;z-index:6}
+@keyframes glowPulse{50%{filter:brightness(1.15) drop-shadow(0 0 14px #ffd24a)}}
+/* 怎么玩 */
+.howPanel{width:min(94vw,780px)}
+.howGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin:10px 0}
+.howCard{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #f5dcc6;border-radius:22px;padding:10px 12px;font-size:21px;font-weight:900;color:#0d4d5c;line-height:1.3}
+.howCard img{width:58px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 4px #05384a55)}
+.howCard b{display:block;color:#e2553e;font-size:21px}
+.readyTag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#7fd36a;color:#fff;border:2px solid #fff;border-radius:14px;font-size:20px;padding:0 10px;font-weight:900;white-space:nowrap;line-height:1.25;box-shadow:0 3px 0 #4c9c3d}
+@media (max-aspect-ratio:1/1){.howGrid{grid-template-columns:1fr}}
+#toast{top:calc(max(84px,calc(env(safe-area-inset-top) + 76px)) + 82px)}
+
 /* 通用淡入 */
 @keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 .fade{animation:fadeIn .25s ease-out}
@@ -295,6 +314,7 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 <div id="stage">
   <div id="bgBlur"></div>
   <div id="world"><div id="objs"></div><div id="ambient" aria-hidden="true"></div></div>
+  <div id="quest" hidden><span class="qIcon"><img id="qIcon" alt=""></span><span id="qText"></span><button id="qBtn">去这里 →</button></div>
 </div>
 
 <div id="panel"><div class="panelInner" id="panelInner"></div></div>
@@ -328,6 +348,20 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
 
 <section id="fever" class="screen" hidden></section>
 
+<section id="howto" class="screen" hidden>
+  <div class="panel howPanel">
+    <h2>怎么玩海底大别墅</h2>
+    <div class="howGrid">
+      <div class="howCard"><img src="assets/items/flower.webp" alt=""><span><b>1 花园</b>点空花盆种花 → 点一下浇水 → 长好点收下来；宝箱出现了点开找宝贝</span></div>
+      <div class="howCard"><img src="assets/items/gift.webp" alt=""><span><b>2 手作台</b>点一张卡片 → 再点托盘 3 下，两样原料做成更值钱的宝贝</span></div>
+      <div class="howCard"><img src="assets/items/octopus.webp" alt=""><span><b>3 小店</b>客人气泡里要什么，就点篮子里的那件卖给他，赚金币</span></div>
+      <div class="howCard"><img src="assets/items/sofa.webp" alt=""><span><b>4 我的家</b>用金币买家具，拖一拖摆好；不想要了拖进回收篮原价卖回</span></div>
+    </div>
+    <p>不知道下一步做什么？看画面上方的黄色小条，点「去这里」就行！</p>
+    <div class="btns"><button id="tutOk" class="primary big">开始玩！</button></div>
+  </div>
+</section>
+
 <section id="book" class="screen" hidden>
   <div class="panel bookPanel">
     <div class="bookHead"><button id="bookBack" class="ghost">‹ 返回</button><h2>海底大别墅图鉴</h2><span style="min-width:96px;font-size:20px;color:#8a6a50">点一下听读音</span></div>
@@ -339,6 +373,7 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;cu
   <div class="panel">
     <h2>休息一下</h2>
     <p>你的别墅、金币和宝贝都好好存着，随时回来！</p>
+    <button id="howtoBtn" class="toggle"><span>❓ 怎么玩</span><b style="background:#ffe08a;color:#7a4313">看</b></button>
     <button id="enFirstT" class="toggle"><span>🔤 配音顺序</span><b></b></button>
     <button id="enT" class="toggle"><span>🗣️ 双语配音（听英文）</span><b></b></button>
     <button id="muteT" class="toggle"><span>🔊 声音</span><b></b></button>
