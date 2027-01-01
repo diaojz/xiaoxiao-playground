@@ -74,6 +74,8 @@ function drawGrill(){const s=S(),g=griddle(),p=plateAt();
     // 肉饼边上的小油泡。
     for(let b=0;b<10;b++){const an=b*.628+G.t*.4,z=(G.t*2.4+b*.37)%1;ctx.globalAlpha=1-z;A.el(ctx,a.x+Math.cos(an)*a.w*.5,a.y+a.w*.05+Math.sin(an)*a.w*.36,a.w*.03*z+2,a.w*.03*z+2,'#fff3c4')}ctx.globalAlpha=1;
     patty(a.x+j,a.y,a.w,q.side?1:q.p*.38,{sx:1+sq,sy:1-sq});smoke(a.x,a.y-a.w*.25,a.w,4);
+    // 油星子：煎得越久跳得越欢。
+    for(let b=0;b<7;b++){const q2=(G.t*(1.4+b*.13)+b*.31)%1,an=b*2.3+i,px=a.x+Math.cos(an)*a.w*(.34+q2*.12),py=a.y-q2*a.w*.38-Math.sin(q2*Math.PI)*a.w*.12;ctx.globalAlpha=(1-q2)*.85;A.el(ctx,px,py,a.w*.018*(1-q2*.4),a.w*.014*(1-q2*.4),b%2?'#ffe9a6':'#ffb347')}ctx.globalAlpha=1;
     const done=q.p>=1,rr=Math.max(17,a.w*.13);K.timerRing(ctx,a.x+a.w*.44,a.y-a.w*.42,rr,q.p,[[0,.98,done?'#57c15a':'#ffb24a'],[.98,1,'#57c15a']]);
     if(done){const k=1+.08*Math.sin(G.t*9);K.tag(q.side?'熟啦！点我':'点我翻面',a.x,a.y+a.w*.02,Math.max(24,a.w*.17)*k,'#e2553e')}})}
 function drawToaster(){const s=S(),t=toaster(),p=plateAt(),bw=t.w*.5,on=s.toastP>0&&s.toastP<1;

@@ -30,7 +30,10 @@ function update(dt){const s=S();s.t+=dt;s.foam=Math.max(0,s.foam-dt*.28);
 // ----- 画 -----
 function stream(f){const s=S(),m=mac(),n=m.noz[f],col=FLAVORS[f],w=m.w*.03,h=A.cupH(cupW()),y1=m.base-h*(1-(.9-s.level*.62));
   const g=ctx.createLinearGradient(n.x-w,0,n.x+w,0);g.addColorStop(0,col.color);g.addColorStop(.4,col.hi);g.addColorStop(1,col.color);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(n.x-w*.7,n.y-4);for(let i=0;i<=8;i++)ctx.lineTo(n.x-w*(.7+.12*Math.sin(G.t*30+i*1.7)),n.y+(y1-n.y)*i/8);for(let i=8;i>=0;i--)ctx.lineTo(n.x+w*(.7+.12*Math.sin(G.t*28+i*1.5)),n.y+(y1-n.y)*i/8);ctx.closePath();ctx.fill();
-  for(let i=0;i<5;i++){const q=(G.t*3+i*.2)%1;ctx.globalAlpha=1-q;A.el(ctx,n.x+Math.sin(i*4+G.t*9)*w*3*q,y1-q*w*3,w*.3,w*.3,col.foam)}ctx.globalAlpha=1}
+  for(let i=0;i<5;i++){const q=(G.t*3+i*.2)%1;ctx.globalAlpha=1-q;A.el(ctx,n.x+Math.sin(i*4+G.t*9)*w*3*q,y1-q*w*3,w*.3,w*.3,col.foam)}ctx.globalAlpha=1;
+  // 落进杯口的飞溅小水珠和一圈涟漪。
+  for(let i=0;i<7;i++){const q=(G.t*2.6+i*.37)%1,side=i%2?1:-1;ctx.globalAlpha=(1-q)*.85;A.el(ctx,n.x+side*w*(2+q*7),y1-q*w*2.4-Math.sin(q*Math.PI)*w*1.2,w*(.34-q*.2),w*(.34-q*.2),i%3?col.hi:col.foam)}ctx.globalAlpha=1;
+  ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle=col.foam;ctx.lineWidth=Math.max(2,w*.22);const rr=w*(1+((G.t*2.4)%1)*5);ctx.beginPath();ctx.ellipse(n.x,y1,rr,rr*.32,0,0,7);ctx.stroke();ctx.restore()}
 function drawCups(){const w=want(),cs=cups();for(const z of['s','l']){const r=cs[z],hot=w&&w.size===z,k=hot?1+.03*Math.sin(G.t*6):1;ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.scale(k,k);ctx.fillStyle=hot?'#fff1c4':'#fffdf8e8';K.rr(-r.w/2,-r.h/2,r.w,r.h,30);ctx.fill();ctx.strokeStyle=hot?'#ffa92e':'#f0d8c0';ctx.lineWidth=hot?6:3;ctx.stroke();
     const cw=Math.min(r.w*.8,(r.h-90)/A.ratio('cup_empty'))*(z==='s'?.72:1);A.shadow(ctx,0,r.h/2-58,cw*.7,cw*.16);A.cup(ctx,0,r.h/2-56,cw);K.label(SIZES[z].name,0,r.h/2-28,28,'#7a4313',r.w-10);ctx.restore()}}
 function draw(){const s=S();if(s.phase==='cup'){drawCups();return}

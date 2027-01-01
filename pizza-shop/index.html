@@ -10,22 +10,29 @@ body.fast{background-image:linear-gradient(var(--wall,#00000000),var(--wall,#000
 .pic{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.24em;display:inline-block}
 .item .buy .coinI,.item .buy img{width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.18em}
 #cv{position:fixed;inset:0;display:block;touch-action:none}
-.card{background:#fffaf2f2;border:3px solid #fff;border-radius:22px;box-shadow:0 5px 14px #8a4b2a2e;font-weight:900}
-#back{position:fixed;z-index:15;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:grid;place-items:center;min-width:64px;min-height:64px;padding:0 14px;font-size:20px}
+.card{background:linear-gradient(#fffdf8f5,#fff7ecf2);border:3px solid #fff;border-radius:22px;box-shadow:0 5px 14px #8a4b2a2e,inset 0 1px 0 #fff;font-weight:900}
+#back{position:fixed;z-index:15;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:64px;padding:0 14px 0 8px;font-size:20px}
+#back svg{width:24px;height:24px;fill:none;stroke:#7a4a2a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.round svg{width:30px;height:30px;fill:none;stroke:#7a4a2a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.round.muted svg{color:#b9a593;stroke:#b9a593}
+.round .slash{display:none}.round.muted .slash{display:block}
+.round{transition:transform .12s,box-shadow .12s}.round:active{transform:translateY(2px)}
 #hudR{position:fixed;z-index:15;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
 .round{width:64px;height:64px;font-size:24px;display:grid;place-items:center}
 .pill{display:flex;align-items:center;gap:6px;height:64px;padding:0 16px;font-size:24px}
 #coins b{min-width:2ch;text-align:right}
 #coins.bump{animation:bump .35s}@keyframes bump{50%{transform:scale(1.18)}}
 .screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#fff1dfc4;padding:max(84px,calc(env(safe-area-inset-top) + 76px)) 16px 16px;overflow:auto}
-.panel{width:min(92vw,620px);text-align:center;background:#fffaf3f7;border:4px solid #fff;border-radius:34px;padding:clamp(18px,3.5vmin,36px);box-shadow:0 14px 40px #8a4b2a40;font-size:22px;line-height:1.5}
+.panel{width:min(92vw,620px);text-align:center;background:linear-gradient(#fffdf9fa,#fff6e9f7);border:4px solid #fff;border-radius:34px;padding:clamp(18px,3.5vmin,36px);box-shadow:0 16px 42px #8a4b2a40,inset 0 1px 0 #fff;font-size:22px;line-height:1.5}
 .panel h1{font-size:clamp(40px,7vmin,66px);margin:0 0 4px;color:#e2553e;line-height:1.15;letter-spacing:2px}
 .panel h2{font-size:clamp(32px,5.5vmin,50px);margin:0 0 6px;color:#e2553e;line-height:1.2}
 .panel p{margin:8px 0}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
-.primary,.ghost{min-height:72px;min-width:150px;border-radius:24px;padding:12px 26px;font-size:24px;font-weight:900}
-.primary{background:linear-gradient(#ffd56e,#ffad4f);color:#7a4313;box-shadow:0 6px #d98a3a}.primary:active{transform:translateY(4px);box-shadow:0 2px #d98a3a}
-.ghost{background:#fff;border:3px solid #f5cfb4;color:#9a5a35}
+.primary,.ghost{min-height:72px;min-width:150px;border-radius:24px;padding:12px 26px;font-size:24px;font-weight:900;transition:transform .12s,box-shadow .12s}
+.primary{background:linear-gradient(#ffe08a,#ffad4f 55%,#ff9c3d);color:#7a4313;border:3px solid #fff;box-shadow:0 6px #d98a3a,inset 0 2px 0 #fff8}
+.primary:active{transform:translateY(4px);box-shadow:0 2px #d98a3a,inset 0 2px 0 #fff8}
+.ghost{background:linear-gradient(#fff,#fff6ec);border:3px solid #f5cfb4;color:#9a5a35;box-shadow:0 4px #f0dcc8}
+.ghost:active{transform:translateY(3px);box-shadow:0 1px #f0dcc8}
 .big{min-height:120px;min-width:min(320px,80vw);font-size:44px;border-radius:34px;letter-spacing:4px}
 /* 首页：店铺门面背景，孩子在左（竖屏在上），按钮在右（竖屏在下）。 */
 #home{background:linear-gradient(var(--wall,#00000000),var(--wall,#00000000)),url(assets/bg_shopfront.webp) center/cover no-repeat,linear-gradient(170deg,#ffe3c4,#fff4df);padding:0}
@@ -87,12 +94,12 @@ body.fast{background-image:linear-gradient(var(--wall,#00000000),var(--wall,#000
 .tab.on{background:#ffe08a;border-color:#f0a93c;color:#7a4313}
 #shop{background:#fff1dff2}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;overflow:auto;padding:6px;align-content:start}
-.item{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;align-items:center;gap:6px;padding:16px 10px 14px;border-radius:28px;background:#fff;border:4px solid #f7e3d2;font-size:24px;font-weight:900;color:#6a3d22;box-shadow:0 6px 0 #f3d9c2}
+.item{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;align-items:center;gap:6px;padding:16px 10px 14px;border-radius:28px;background:linear-gradient(#fffdf9,#fff7ef);border:4px solid #f7e3d2;font-size:24px;font-weight:900;color:#6a3d22;box-shadow:0 6px 0 #f3d9c2,0 12px 20px #8a4b2a12}
 .item .ic{width:112px;height:112px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#fff9ef,#fde9d4);display:grid;place-items:center}
 .item img{width:100px;height:100px;object-fit:contain}.item .emo{font-size:70px;line-height:1}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:16px;font-size:20px;font-weight:900}
 .chip.own{background:#dff5d2;color:#2f7a2a}.chip.lock{background:#f1e6dc;color:#9a7a60}.chip.on{background:#ffe08a;color:#7a4313}
-.item .buy{min-height:64px;min-width:150px;border-radius:20px;font-size:24px;font-weight:900;background:linear-gradient(#a8e38f,#6fc45c);color:#1f5a1a;box-shadow:0 4px #57a246}
+.item .buy{min-height:64px;min-width:150px;border-radius:20px;font-size:24px;font-weight:900;background:linear-gradient(#b9ec9f,#6fc45c 60%,#5eb84b);color:#1f5a1a;border:2px solid #fff;box-shadow:0 4px #57a246,inset 0 1px 0 #fff8}
 .item .buy:disabled{background:#eee;color:#999;box-shadow:0 4px #ccc}
 .item .buy.wear{background:linear-gradient(#fff,#fff3e0);color:#9a5a35;box-shadow:0 4px #f0c39f;border:3px solid #f5cfb4}
 .item.owned{border-color:#cfeabf;box-shadow:0 6px 0 #d6eccb}.item.equipped{border-color:#f0a93c;background:#fffbea;box-shadow:0 6px 0 #f0c060}
@@ -109,11 +116,12 @@ body.fast{background-image:linear-gradient(var(--wall,#00000000),var(--wall,#000
 .stars{font-size:clamp(46px,8vmin,76px);letter-spacing:6px;line-height:1.2}
 .rewards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:22px;font-weight:900}.rewards span{background:#fff3c4;border-radius:16px;padding:6px 14px}
 .unlock{font-size:20px;color:#9a6a45;margin-top:10px}.unlock .bar{height:16px;border-radius:9px;background:#f3e2d2;overflow:hidden;margin-top:6px}.unlock .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb24f,#ff7a59)}
-#toast{position:fixed;z-index:20;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 76px));transform:translateX(-50%);background:#fffbeef7;border-radius:30px;padding:10px 22px;font-size:22px;font-weight:900;pointer-events:none;box-shadow:0 6px 18px #8a4b2a33;max-width:90vw;text-align:center;color:#6a3d22}
+#toast{position:fixed;z-index:20;left:50%;top:var(--toast-top,max(84px,calc(env(safe-area-inset-top) + 76px)));transform:translateX(-50%);background:#fffdf8f7;border:3px solid #fff;border-radius:30px;padding:10px 24px;font-size:22px;font-weight:900;pointer-events:none;box-shadow:0 8px 22px #8a4b2a33;max-width:min(90vw,560px);text-align:center;color:#6a3d22;animation:toastIn .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes toastIn{from{transform:translate(-50%,-10px) scale(.92);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 </style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="小小游乐园"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="stylesheet" href="../app-compat.css"><script defer src="../app-compat.js"></script></head><body>
 <canvas id="cv" aria-label="快餐厨房：做披萨、汉堡、薯条、饮料，端给客人"></canvas>
-<a id="back" class="card" href="../index.html">‹ 合集</a>
-<div id="hudR"><div id="coins" class="card pill" aria-label="金币"><img class="coinI" src="assets/coin.webp" alt="金币"> <b>0</b></div><button id="mute" class="round card" aria-label="静音">♪</button><button id="pauseBtn" class="round card" aria-label="暂停">Ⅱ</button></div>
+<a id="back" class="card" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>合集</span></a>
+<div id="hudR"><div id="coins" class="card pill" aria-label="金币"><img class="coinI" src="assets/coin.webp" alt="金币"> <b>0</b></div><button id="mute" class="round card" aria-label="静音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path class="slash" d="M4 4l16 16"/></svg></button><button id="pauseBtn" class="round card" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="2" fill="currentColor" stroke="none"/></svg></button></div>
 <div id="toast" hidden></div><div id="learnPop" hidden></div><div id="rankPop" hidden><div class="rp"><div class="rpEmo"></div><div class="rpT">升级啦！</div><div class="rpName"></div><div class="rpEn"></div></div></div><nav id="stations" aria-label="换个地方做" hidden></nav>
 <section id="home" class="screen"><div class="homeWrap"><img id="homeKid" class="homeKid" src="assets/kid_chef.webp" alt="戴厨师帽的小厨师"><div id="homeHat" class="homeHat" aria-hidden="true"></div><div class="panel"><h1 id="homeTitle">小小披萨店</h1><div class="menuRow"><span><img src="assets/prod_normal.webp" alt="">披萨</span><span><img src="assets/burger.webp" alt="">汉堡</span><span><img src="assets/nugget_box_full.webp" alt="">鸡块</span><span><img src="assets/icecream_done.webp" alt="">冰淇淋</span></div><p id="homeDay">第 1 天</p><div id="homeRank" class="rank"></div><button id="openBtn" class="primary big">开店！</button><div class="iconRow"><button id="freeBtn" class="iconBtn"><img src="assets/ic_free.webp" alt=""><span>自由厨房</span></button><button id="bookBtn" class="iconBtn"><img src="assets/ic_book.webp" alt=""><span>图鉴</span></button><button id="albumBtn" class="iconBtn"><img src="assets/ic_album.webp" alt=""><span>我的菜单</span></button><button id="shopBtn" class="iconBtn"><img src="assets/ic_shop.webp" alt=""><span>商店</span></button><button id="setBtn" class="iconBtn"><img src="assets/ic_set.webp" alt=""><span>设置</span></button></div></div></div></section>
 <section id="shop" class="screen" hidden><div class="panel shopPanel"><div class="shopHead"><button id="shopBack" class="ghost">‹ 返回</button><h2>商店</h2><div class="pill"><img class="coinI" src="assets/coin.webp" alt="金币"> <b id="shopCoins">0</b></div></div><div class="goal shopGoal" id="shopGoal"></div><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div></div></section>
@@ -554,6 +562,8 @@ ANIMALS.forEach(a=>loadImg(a,'assets/customer_'+a+'.webp'));
 ING_IDS.forEach(id=>loadImg(id,'assets/ing_'+id+'.webp',ING_SPR));
 ['ketchup','cheese'].forEach(id=>loadImg('dip_'+id,'assets/dip_'+id+'.webp'));
 ['normal','fruit','crust','fold'].forEach(id=>loadImg('prod_'+id,'assets/prod_'+id+'.webp'));
+// 披萨站真实感素材：圆木板、生面团、压开的饼皮、三种酱料纹理（Codex 原生 image_gen 生成，转 WebP 透明图）。
+['pizza_board','dough_ball','dough_flat','sauce_tomato','sauce_cheese','sauce_pumpkin'].forEach(n=>loadImg(n,'assets/'+n+'.webp'));
 // 汉堡、薯条、饮料站的设备和食材（名单在 stations/core.js）。
 PizzaStations.PRELOAD.forEach(id=>loadImg(id,'assets/'+id+'.webp'));
 
@@ -709,7 +719,7 @@ function update(dt){
   // 各站自己走；台上有做好的、出餐台又空出来了，就自动挪过去。
   for(const id of ST_IDS){const s=G.st[id];if(!isReady(id))ST[id].update(dt);else{s.t+=dt;if(s.t>.6&&!drag&&G.pass.length<PASS_CAP){const r=stageMid();pushPass(s.item,r);G.st[id]=ST[id].fresh()}}}
   for(const x of G.pass)if(x.fly&&(x.fly.t+=dt/.45)>=1)delete x.fly;
-  if(G.board){const b=G.board;b.phaseT+=dt;
+  if(G.board){const b=G.board;b.phaseT+=dt;if(b.kneadKick)b.kneadKick=Math.max(0,b.kneadKick-dt*4);
     // 涂酱 30 秒还没涂完：小勺子来帮忙。
     if(b.phase==='sauce'&&b.phaseT>30){if(!b.helping){b.helping=true;toast('我来帮你涂一涂！');voice('zh_help')}
       const a=b.phaseT*5,r=.15+((b.phaseT*.12)%.7);paintSauce(b,Math.cos(a)*r,Math.sin(a)*r)}}
@@ -860,7 +870,7 @@ let vectorOnly=false;
 function snapPhoto(pz,retry){try{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.fillStyle='#fff4e2';x.fillRect(0,0,240,240);
   x.fillStyle='#ffffff';x.beginPath();x.arc(120,124,112,0,7);x.fill();x.strokeStyle='#f0d2b8';x.lineWidth=4;x.stroke();drawItem(x,pz,120,124,pz.kind==='pizza'?200:176);
   let data;try{data=c.toDataURL('image/jpeg',.82)}finally{vectorOnly=false}
-  const a=[data,...loadAlbum()].slice(0,24);localStorage.setItem(albumKey,JSON.stringify(a))}catch(e){if(!retry&&e&&e.name==='SecurityError'){vectorOnly=true;snapPhoto(pz,true)}}}
+  const a=[data,...loadAlbum()].slice(0,24);localStorage.setItem(albumKey,JSON.stringify(a))}catch(e){if(!retry&&e&&e.name==='SecurityError'){vectorOnly=true;try{delete pz._sl}catch(_){}snapPhoto(pz,true)}}}
 function closeDay(){
   if(!G.playing||G.free)return;G.playing=false;drag=null;activeId=null;
   const flowers=dayFlowers(G.stars,G.items);
@@ -978,17 +988,34 @@ function drawAnimal(a,x,y,s){
   ctx.strokeStyle='#3a2a2a';ctx.lineWidth=Math.max(2,r*.06);ctx.beginPath();ctx.arc(x,y+r*.33,r*.2,.2,Math.PI-.2);ctx.stroke();
   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y+r*1.5,r*1.1,r*.6,0,Math.PI,0);ctx.fill();
 }
-// 饼底：带投影的面饼 + 一圈浅色面粉高光。
+// 饼底：优先贴真实感生饼皮图（按模具形状裁剪，烤过再蒙一层金黄/焦糖色），缺图退回矢量画法。
 function pizzaBase(c,pz,cx,cy,R,crust,edge){
+  const im=!vectorOnly&&IMG.dough_flat;
   c.save();c.shadowColor='#0003';c.shadowBlur=R*.08;c.shadowOffsetY=R*.04;shapePath(c,pz.shape,cx,cy,R);c.fillStyle=crust;c.fill();c.restore();
-  c.lineJoin='round';c.lineWidth=Math.max(2,R*.035);c.strokeStyle=edge;shapePath(c,pz.shape,cx,cy,R);c.stroke();c.fillStyle=crust;c.fill();
+  if(im){
+    c.save();shapePath(c,pz.shape,cx,cy,R);c.clip();
+    const s=R*2.66;c.drawImage(im,cx-s/2,cy-s/2,s,s);
+    if(pz.bake==='good'){const g=c.createRadialGradient(cx-R*.25,cy-R*.25,R*.2,cx,cy,R*1.05);g.addColorStop(0,'#ffd27a3a');g.addColorStop(.72,'#e1953a4a');g.addColorStop(1,'#b96a2480');c.fillStyle=g;c.fillRect(cx-R*1.2,cy-R*1.2,R*2.4,R*2.4)}
+    else if(pz.bake==='burnt'){const g=c.createRadialGradient(cx-R*.2,cy-R*.2,R*.2,cx,cy,R*1.05);g.addColorStop(0,'#c47a2a70');g.addColorStop(.7,'#8a4a1e9a');g.addColorStop(1,'#4a230ab0');c.fillStyle=g;c.fillRect(cx-R*1.2,cy-R*1.2,R*2.4,R*2.4)}
+    c.restore();
+  }
+  c.lineJoin='round';c.lineWidth=Math.max(2,R*.035);c.strokeStyle=edge;shapePath(c,pz.shape,cx,cy,R);c.stroke();
+  if(!im){c.fillStyle=crust;shapePath(c,pz.shape,cx,cy,R);c.fill()}
   // 饼边一圈浅色面粉高光，看着更像面饼。
   c.save();shapePath(c,pz.shape,cx,cy,R*.95);c.lineWidth=Math.max(2,R*.05);c.strokeStyle=pz.bake?'#f6c77455':'#fff3d688';c.stroke();c.restore();
 }
 // 披萨本体：揉面阶段是一团会越揉越圆的面团；压模后按形状画饼边、酱、配料，烤过变金黄。
 function drawPizza(c,pz,cx,cy,R){
   if(pz.phase==='knead'){
-    const k=Math.min(1,pz.knead.count/KNEAD_NEED),r=R*(.5+.12*k),wob=(1-k)*.22;
+    const k=Math.min(1,pz.knead.count/KNEAD_NEED),im=!vectorOnly&&IMG.dough_ball;
+    if(im){
+      // 面团球：每搓一下轻轻压扁回弹，越搓越圆润；底下留一圈面粉。
+      const press=Math.max(0,(pz.kneadKick||0))*Math.sin(G.t*18)*.035,sz=R*(1.16+.16*k)*(1+.025*Math.sin(G.t*2.6+pz.wob));
+      c.save();c.translate(cx,cy);c.rotate((1-k)*Math.sin(pz.wob)*.08);c.scale(1+press*2,1-press*2);
+      const fg=c.createRadialGradient(0,sz*.36,sz*.02,0,sz*.36,sz*.5);fg.addColorStop(0,'#fffaf0d9');fg.addColorStop(.55,'#fff7e688');fg.addColorStop(1,'#fff7e600');c.fillStyle=fg;c.beginPath();c.ellipse(0,sz*.36,sz*.5,sz*.16,0,0,7);c.fill();
+      c.shadowColor='#6b3a1f2e';c.shadowBlur=R*.08;c.shadowOffsetY=R*.04;c.drawImage(im,-sz/2,-sz/2,sz,sz);c.restore();return;
+    }
+    const r=R*(.5+.12*k),wob=(1-k)*.22;
     c.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,q=r*(1+wob*Math.sin(a*3+pz.wob)*.6+wob*Math.sin(a*5+pz.wob*2)*.4);const x=cx+Math.cos(a)*q,y=cy+Math.sin(a)*q*.86;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();
     const g=c.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r*1.1);g.addColorStop(0,'#fffaf0');g.addColorStop(1,k>=1?'#f2d8a8':'#ead0a0');c.fillStyle=g;c.fill();
     c.strokeStyle='#d9b57c';c.lineWidth=Math.max(2,R*.02);c.stroke();return;
@@ -1013,7 +1040,7 @@ function wobblyPath(c,shape,cx,cy,r,seed){c.beginPath();for(const p of SHAPES[sh
 // 合成酱层：柔边遮罩 × 渐变底色 → 按饼形裁剪 → 边缘加深 + 羽化 → 斑驳、点缀、光泽。按 尺寸|酱|版本|烤 缓存。
 // 酱的样子（底色、斑驳、光泽、羽化）和涂到哪无关，单独存一张 look；涂的时候每次只做两次贴图：look × 遮罩。
 function sauceLayer(pz,R){
-  const S=Math.min(900,Math.max(48,Math.ceil(R*2*Math.min(2,DPR||1)))),lk=[S,pz.sauce,pz.bake||'',pz.shape].join('|'),key=lk+'|'+pz.sauceVer;
+  const S=Math.min(900,Math.max(48,Math.ceil(R*2*Math.min(2,DPR||1)))),lk=[S,pz.sauce,pz.bake||'',pz.shape,vectorOnly?'v':'i'].join('|'),key=lk+'|'+pz.sauceVer;
   if(pz._sl&&pz._sl.key===key)return pz._sl.cv;
   const o=pz._sl||(pz._sl={cv:document.createElement('canvas'),look:document.createElement('canvas')});
   if(o.lk!==lk){sauceLook(o.look,pz,S);o.lk=lk}
@@ -1023,14 +1050,18 @@ function sauceLayer(pz,R){
 }
 function sauceLook(cv,pz,S){
   cv.width=cv.height=S;const x=cv.getContext('2d'),h=S/2,look=SAUCE_LOOK[pz.sauce]||SAUCE_LOOK.tomato,rnd=rngFrom(Math.floor(pz.wob*1e4)+7);
-  const g=x.createRadialGradient(h*.8,h*.75,S*.04,h,h,h*.95);g.addColorStop(0,look.hi);g.addColorStop(.45,look.base);g.addColorStop(1,look.dark);x.fillStyle=g;x.fillRect(0,0,S,S);
+  const tex=!vectorOnly&&IMG['sauce_'+pz.sauce];
+  if(tex){x.drawImage(tex,0,0,S,S)}
+  else{const g=x.createRadialGradient(h*.8,h*.75,S*.04,h,h,h*.95);g.addColorStop(0,look.hi);g.addColorStop(.45,look.base);g.addColorStop(1,look.dark);x.fillStyle=g;x.fillRect(0,0,S,S)}
+  // 用真实纹理时只轻扫一层高光和深浅变化，避免盖住质感。
+  if(tex){const g2=x.createRadialGradient(h*.75,h*.72,S*.05,h,h,h*.95);g2.addColorStop(0,'#ffffff2e');g2.addColorStop(.5,'#ffffff00');g2.addColorStop(1,look.dark+'66');x.fillStyle=g2;x.fillRect(0,0,S,S)}
   x.globalCompositeOperation='destination-in';wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.fillStyle='#000';x.fill();
   x.globalCompositeOperation='source-atop';x.lineJoin='round';
   // 边缘酱更厚、颜色更深一点。
   wobblyPath(x,pz.shape,h,h,h*SAUCE_IN,pz.wob);x.strokeStyle=look.dark+'88';x.lineWidth=S*.035;x.stroke();
-  // 斑驳：深浅不一的小块，让酱看起来不是一整块平涂。
-  for(let i=0;i<16;i++){const a=rnd()*6.28,d=rnd()*h*.75;x.fillStyle=(i%2?look.dark:look.hi)+(i%2?'38':'50');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.03+rnd()*.06),S*(.02+rnd()*.04),rnd()*3,0,7);x.fill()}
-  for(let i=0;i<22;i++){const a=rnd()*6.28,d=rnd()*h*.78;x.fillStyle=look.fleck+(pz.sauce==='cheese'?'cc':'dd');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.006+rnd()*.008),S*(.004+rnd()*.005),rnd()*3,0,7);x.fill()}
+  // 斑驳：深浅不一的小块，让酱看起来不是一整块平涂（真实纹理图上一半就够）。
+  for(let i=0;i<(tex?7:16);i++){const a=rnd()*6.28,d=rnd()*h*.75;x.fillStyle=(i%2?look.dark:look.hi)+(i%2?'38':'50');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.03+rnd()*.06),S*(.02+rnd()*.04),rnd()*3,0,7);x.fill()}
+  for(let i=0;i<(tex?6:22);i++){const a=rnd()*6.28,d=rnd()*h*.78;x.fillStyle=look.fleck+(pz.sauce==='cheese'?'cc':'dd');x.beginPath();x.ellipse(h+Math.cos(a)*d,h+Math.sin(a)*d,S*(.006+rnd()*.008),S*(.004+rnd()*.005),rnd()*3,0,7);x.fill()}
   // 光泽：左上一道弧形高光 + 几个小亮点。
   x.strokeStyle='#ffffff70';x.lineCap='round';x.lineWidth=S*.03;x.beginPath();x.arc(h,h,h*.58,3.55,4.45);x.stroke();
   x.lineWidth=S*.014;x.strokeStyle='#ffffff55';x.beginPath();x.arc(h,h,h*.47,3.7,4.15);x.stroke();
@@ -1160,10 +1191,11 @@ function drawCounter(){
       const hl=cu===tgt,bd=hl&&G.station==='pizza'&&G.board;
       const fav=isFavorite(cu.animal,cu.order);
       layer('seat'+i,rect(sp.bx,sp.by,sp.bw,sp.bh),[hl,G.station==='pizza',fav,cu.animal,bd&&[bd.phase,bd.shape,bd.style,bd.phase==='top'&&JSON.stringify(countTops(bd.toppings))],JSON.stringify(cu.order.parts,(k,v)=>k==='item'?undefined:v)].join('|'),()=>{
-      ctx.fillStyle='#ffffff';rr(sp.bx,sp.by,sp.bw,sp.bh,18);ctx.fill();ctx.lineWidth=hl?5:2.5;ctx.strokeStyle=hl?'#ffb02e':'#f0d2b8';ctx.stroke();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sp.bx+1,sp.by+sp.bh*.5);ctx.lineTo(sp.bx-12,sp.by+sp.bh*.62);ctx.lineTo(sp.bx+1,sp.by+sp.bh*.74);ctx.fill();
-      drawChips(orderChips(cu,hl),rect(sp.bx+6,sp.by+(fav?14:4),sp.bw-12,sp.bh-(fav?18:8)));
-      if(fav)text('❤️ 最爱',sp.bx+8,sp.by+11,18,'#e2553e','left');
+      ctx.save();ctx.shadowColor='#8a4b2a2e';ctx.shadowBlur=12;ctx.shadowOffsetY=4;ctx.fillStyle='#ffffff';rr(sp.bx,sp.by,sp.bw,sp.bh,20);ctx.fill();ctx.restore();
+      ctx.lineWidth=hl?5:2.5;ctx.strokeStyle=hl?'#ffb02e':'#efd3ba';rr(sp.bx,sp.by,sp.bw,sp.bh,20);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sp.bx+1,sp.by+sp.bh*.5-12);ctx.lineTo(sp.bx-14,sp.by+sp.bh*.62);ctx.lineTo(sp.bx+1,sp.by+sp.bh*.74-12);ctx.fill();
+      drawChips(orderChips(cu,hl),rect(sp.bx+8,sp.by+(fav?16:5),sp.bw-16,sp.bh-(fav?21:10)));
+      if(fav){ctx.fillStyle='#ffe3df';rr(sp.bx+6,sp.by+5,78,22,11);ctx.fill();text('❤️ 最爱',sp.bx+14,sp.by+16,18,'#e2553e','left')}
       if(cu.order.parts.length>1){const doneN=cu.order.parts.filter(p=>p.got).length;K.A.pic(ctx,'tray_combo',sp.bx+sp.bw-18,sp.by+12,34);if(doneN>0){ctx.fillStyle='#e8453c';rr(sp.bx+sp.bw-52,sp.by-8,46,24,12);ctx.fill();text(doneN+'/'+cu.order.parts.length,sp.bx+sp.bw-29,sp.by+4,16,'#fff')}}},18);
     }
     ctx.restore();});
@@ -1207,17 +1239,35 @@ function label(t,x,y,size,color='#6a3d22',maxW=0,align='center'){text('',0,0,siz
 // 步骤条：当前步骤是写着「现在做什么」的大药丸，其余缩成小圆点，步骤再多也放得下。
 function stepNow(){const st=ST[G.station],n=st.steps.length-1;if(isReady(G.station))return n;const a=G.free?null:serveAct();return a&&!st.busy()?n:st.cur()}
 function drawSteps(){
-  const st=ST[G.station],list=st.steps,r=L.steps,cur=stepNow(),n=list.length,g=7,fs=Math.max(22,Math.min(27,r.h*.48));
+  const st=ST[G.station],list=st.steps,r=L.steps,cur=stepNow(),n=list.length,g=8,fs=Math.max(22,Math.min(27,r.h*.46));
   const word=cur>=0?list[cur][0]+' '+(st.stepText&&st.stepText(cur)||list[cur][1]):'';
-  const big=word?Math.min(r.w*.62,textW(ctx,word,`900 ${fs}px ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif`)+44):0,m=n-(word?1:0),u=Math.min(r.h*.86,(r.w-big-g*(n-1))/Math.max(1,m)),total=big+m*u+g*(n-1);
-  const pill=(i,x)=>{const e=list[i][0],on=i===cur,done=cur>i,w=on?big:u,h=on?r.h:u;
-    ctx.save();ctx.translate(x,r.y+r.h/2);
-    ctx.fillStyle=on?'#ffcf4a':done?'#c9ecb8':'#fff8eee6';rr(-w/2,-h/2,w,h,h/2);ctx.fill();ctx.strokeStyle=on?'#f09a1c':'#fff';ctx.lineWidth=on?4:2;ctx.stroke();
-    if(on)label(word,0,1,fs,'#7a4313',w-28);else if(done)tick(0,0,u*.27);else text(e,0,1,Math.min(24,u*.55));ctx.restore()};
+  const iconW=word?Math.min(38,r.h*.64):0;
+  const big=word?Math.min(r.w*.74,textW(ctx,word,`900 ${fs}px ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif`)+iconW+64):0,m=n-(word?1:0),u=Math.min(r.h*.9,(r.w-big-g*(n-1))/Math.max(1,m)),total=big+m*u+g*(n-1);
   const xs=[];let x=r.x+(r.w-total)/2;list.forEach((_,i)=>{const w=i===cur?big:u;xs.push(x+w/2);x+=w+g});
-  layer('steps',r,[G.station,cur,word].join('|'),()=>list.forEach((_,i)=>{if(i!==cur)pill(i,xs[i])}));
+  const pill=(i)=>{
+    const e=list[i][0],on=i===cur,done=cur>i,w=on?big:u,h=on?r.h:u*.88,cx=xs[i],cy=r.y+r.h/2;
+    ctx.save();ctx.translate(cx,cy);
+    if(on){
+      ctx.fillStyle='#8a4b2a22';rr(-w/2,-h/2+4,w,h,h/2);ctx.fill();
+      const gr=ctx.createLinearGradient(0,-h/2,0,h/2);gr.addColorStop(0,'#ffe693');gr.addColorStop(.55,'#ffcf5e');gr.addColorStop(1,'#ffb447');
+      ctx.fillStyle=gr;rr(-w/2,-h/2,w,h,h/2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+      const ir=Math.min(h*.7,34);
+      ctx.fillStyle='#fff9ea';ctx.beginPath();ctx.arc(-w/2+h*.54,0,ir/2,0,7);ctx.fill();
+      text(e,-w/2+h*.54,1,Math.min(27,ir*.68));
+      label(word,-w/2+h*.54+ir/2+9,1,fs,'#6a3b10',w-h*1.08-26,'left');
+    }else{
+      ctx.fillStyle='#8a4b2a18';ctx.beginPath();ctx.arc(0,2,u*.42,0,7);ctx.fill();
+      ctx.fillStyle=done?'#dff3d0':'#fffaf2';ctx.beginPath();ctx.arc(0,0,u*.42,0,7);ctx.fill();
+      ctx.strokeStyle=done?'#7fd36a':'#edd6bf';ctx.lineWidth=done?4:2.5;ctx.stroke();
+      if(done)tick(0,0,u*.24);else text(e,0,1,Math.min(25,u*.44));
+    }
+    ctx.restore()};
+  layer('steps',r,[G.station,cur,word].join('|'),()=>{
+    // 步骤之间一条细细的进度线，后面没做的用浅色。
+    if(xs.length>1){ctx.strokeStyle='#efdac5';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(xs[0],r.y+r.h/2);ctx.lineTo(xs[xs.length-1],r.y+r.h/2);ctx.stroke()}
+    list.forEach((_,i)=>{if(i!==cur)pill(i)})});
   // 当前这一步轻轻呼吸：整颗药丸存成一块，缩放着贴。
-  if(cur>=0){const k=1+.025*Math.sin(G.t*5),cx=xs[cur],cy=r.y+r.h/2;ctx.save();ctx.translate(cx,cy);ctx.scale(k,k);ctx.translate(-cx,-cy);layer('stepOn',rect(cx-big/2,r.y,big,r.h),G.station+word,()=>pill(cur,cx));ctx.restore()}
+  if(cur>=0){const k=1+.025*Math.sin(G.t*5),cx=xs[cur],cy=r.y+r.h/2;ctx.save();ctx.translate(cx,cy);ctx.scale(k,k);ctx.translate(-cx,-cy);layer('stepOn',rect(cx-big/2,r.y,big,r.h),G.station+word,()=>pill(cur));ctx.restore()}
 }
 // 推荐的模具：客人点了形状就用那个，否则圆形。
 function suggestMold(){const t=pizzaWant();return t&&t.shape?t.shape:'circle'}
@@ -1259,10 +1309,12 @@ function paintLeft(r,b,sug,held){
 function drawBoard(){
   const b=G.board,{cx,cy,R}=L;
   // 圆木案板。
-  layer('wood',rect(cx-R*1.08,cy-R*1.08,R*2.16,R*2.16),'',()=>{
-  ctx.fillStyle='#8a4b2a30';ctx.beginPath();ctx.arc(cx,cy+6,R*1.08,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.2,cx,cy,R*1.1);g.addColorStop(0,'#f3c98f');g.addColorStop(1,'#d79a5b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.08,0,7);ctx.fill();
-  ctx.strokeStyle='#c4844a55';ctx.lineWidth=2;for(const k of[.4,.7,.95]){ctx.beginPath();ctx.arc(cx,cy,R*k,0,7);ctx.stroke()}});
+  layer('wood',rect(cx-R*1.22,cy-R*1.22,R*2.44,R*2.44),'',()=>{
+  const wb=!vectorOnly&&IMG.pizza_board;
+  if(wb){ctx.save();ctx.shadowColor='#6b3a1f38';ctx.shadowBlur=18;ctx.shadowOffsetY=8;const s=R*2.54;ctx.drawImage(wb,cx-s/2,cy-s/2,s,s);ctx.restore()}
+  else{ctx.fillStyle='#8a4b2a30';ctx.beginPath();ctx.arc(cx,cy+6,R*1.08,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.2,cx,cy,R*1.1);g.addColorStop(0,'#f3c98f');g.addColorStop(1,'#d79a5b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.08,0,7);ctx.fill();
+    ctx.strokeStyle='#c4844a55';ctx.lineWidth=2;for(const k of[.4,.7,.95]){ctx.beginPath();ctx.arc(cx,cy,R*k,0,7);ctx.stroke()}}});
   if(!b){if(G.playing)text(G.ovens.some(Boolean)||G.pass.length?'烤好就端给客人～':'等客人进门',cx,cy,26,'#8a5a35');return}
   if(drag&&drag.type==='pizza'&&drag.pz===b)return;
   ctx.save();if(shakeT>0)ctx.translate(0,Math.sin(shakeT*60)*4);drawPizza(ctx,b,cx,cy,R);ctx.restore();
@@ -1514,7 +1566,10 @@ function pizzaDown(p){
 // 返回 false 表示这一笔做完了，框架放掉拖动。
 function pizzaMove(p,d){
   const b=G.board;
-  if(d.type==='knead'){if(!b||b.phase!=='knead')return false;const before=b.knead.count;kneadMove(b.knead,p.x,L.R*1.2);if(b.knead.count>before){sfx.knead();b.wob+=1.3;if(b.knead.count>=KNEAD_NEED){kneadDone(b);return false}}}
+  if(d.type==='knead'){if(!b||b.phase!=='knead')return false;const before=b.knead.count;kneadMove(b.knead,p.x,L.R*1.2);b.kneadKick=Math.max(0,(b.kneadKick||0));if(b.knead.count>before){sfx.knead();b.wob+=1.3;b.kneadKick=1;
+      // 搓面时扬起一点面粉。
+      for(let i=0;i<8;i++)particles.push({x:L.cx+(Math.random()-.5)*L.R*1.25,y:L.cy+(Math.random()-.2)*L.R*.55,vx:(Math.random()-.5)*55,vy:-25-Math.random()*45,g:40,r:2+Math.random()*3.5,c:'#fffaf0',life:.45+Math.random()*.3,star:false});
+      if(b.knead.count>=KNEAD_NEED){kneadDone(b);return false}}}
   if(d.type==='sauce'){if(b&&b.phase==='sauce'){spoonAt=p;const u=toUnit(p);if(u.x*u.x+u.y*u.y<1.3){paintSauce(b,u.x,u.y);if(Math.random()<.25)sfx.squish()}}if(!b||b.phase!=='sauce'){spoonAt=null;return false}}
 }
 cv.addEventListener('pointermove',e=>{
@@ -1546,7 +1601,7 @@ cv.addEventListener('pointerup',e=>endPointer(e,false));
 cv.addEventListener('pointercancel',e=>endPointer(e,true));
 
 // ===== HUD / 浮层 =====
-function updateHud(){$('#coins b').textContent=save.coins;$('#mute').textContent=save.muted?'🔇':'♪';$('#pauseBtn').hidden=!G.playing;updateBar(true)}
+function updateHud(){$('#coins b').textContent=save.coins;$('#mute').classList.toggle('muted',save.muted);$('#mute').setAttribute('aria-label',save.muted?'取消静音':'静音');$('#pauseBtn').hidden=!G.playing;updateBar(true)}
 // 站点条：每个站一个大图标，角标是还等着几份；别的站有人等 / 有东西要点会跳。站再多（7 个起）只留图标。
 let barKey='';
 function buildBar(){const el=$('#stations');el.classList.toggle('many',ST_IDS.length>=7);
@@ -1558,7 +1613,7 @@ function updateBar(force){
   const key=JSON.stringify([show,info]);if(key===barKey&&!force)return;barKey=key;$('#stations').hidden=!show;
   $('#stations').querySelectorAll('.stBtn').forEach((b,i)=>{const q=info[i];b.classList.toggle('on',q.on);b.classList.toggle('call',q.call);const n=b.querySelector('b');n.hidden=!q.n;n.textContent=q.n});
 }
-let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2200)}
+let toastTimer=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;const cooking=G.playing&&$('#home').hidden&&L.steps;el.style.top=cooking?Math.round(L.steps.y+L.steps.h+6)+'px':'';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2300)}
 function hideScreens(){clearTimeout(toastTimer);$('#toast').hidden=true;$('#learnPop').hidden=true;for(const id of['home','shop','settings','album','book','cardPop','pauseScreen','result','celebrate'])$('#'+id).hidden=true}
 function showAlbum(){hideScreens();$('#album').hidden=false;const a=loadAlbum();$('#albumEmpty').hidden=a.length>0;$('#albumGrid').innerHTML=a.map((u,i)=>`<img src="${u}" alt="我做的第 ${a.length-i} 份作品">`).join('')}
 function showHome(){
