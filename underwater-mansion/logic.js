@@ -48,7 +48,7 @@
     crown: ['pearl', 'starfish']
   };
   const RECIPE_ORDER = ['bouquet', 'gift', 'cake', 'necklace', 'crown'];
-  const RECIPE_LEVEL = { bouquet: 1, gift: 1, cake: 2, necklace: 3, crown: 3 };
+  const RECIPE_LEVEL = { bouquet: 1, gift: 1, cake: 2, necklace: 2, crown: 3 };
   // 原料从哪来（给提示用）
   const FROM = {
     flower: '花园', grass: '花园', tree: '花园',
@@ -72,21 +72,37 @@
 
   // ===== 等级：按累计成交件数升级，不倒扣 =====
   const LEVELS = [
-    { n: 1, name: '小摊主', en: 'Little Stall Keeper', at: 0, perk: '花园 · 宝箱 · 2 种手作' },
-    { n: 2, name: '小店长', en: 'Shop Manager', at: 8, perk: '恐龙蛋 · 存钱罐 · 交换客人' },
-    { n: 3, name: '手作师', en: 'Craft Master', at: 20, perk: '糖果狂欢 · 全部 5 种手作' },
-    { n: 4, name: '大老板', en: 'Big Boss', at: 40, perk: '两位客人 · 恐龙帮忙捡贝壳' },
-    { n: 5, name: '别墅主人', en: 'Mansion Owner', at: 70, perk: '开派对 · 客人来参观' }
+    { n: 1, name: '小摊主', en: 'Little Stall Keeper', at: 0, perk: '花园 · 宝箱 · 花束和礼物' },
+    { n: 2, name: '小店长', en: 'Shop Manager', at: 3, perk: '恐龙蛋 · 交换客人 · 蛋糕和项链' },
+    { n: 3, name: '手作师', en: 'Craft Master', at: 8, perk: '糖果狂欢 · 皇冠 · 恐龙更快' },
+    { n: 4, name: '大老板', en: 'Big Boss', at: 15, perk: '两位客人 · 恐龙帮忙捡贝壳' },
+    { n: 5, name: '别墅主人', en: 'Mansion Owner', at: 25, perk: '开派对 · 每次卖出多 1 枚小费' }
   ];
 
   // ===== 时间参数（毫秒） =====
-  const PLANT_MS = 20000;      // 浇完水 20 秒长好
-  const WATER_SPEED = 4000;    // 再浇一次快 4 秒
-  const CHEST_CD = 9000;       // 宝箱 9 秒后再出现
-  const DINO_CD = 7000;        // 恐龙宝宝找一次贝壳的间隔
-  const DINO_CD_L4 = 4000;     // 大老板以后恐龙更勤快
-  const FEVER_MS = 12000;      // 糖果狂欢一场 12 秒
-  const FEVER_CD = 15000;      // 两场之间歇 15 秒
+  const PLANT_MS = 15000;      // 浇完水 15 秒长好
+  const WATER_SPEED = 5000;    // 再浇一次快 5 秒
+  const CHEST_CD = 6000;       // 宝箱 6 秒后再出现
+  const DINO_CD = 5000;        // 恐龙宝宝找一次贝壳的间隔
+  const DINO_CD_L4 = 3000;     // 大老板以后恐龙更勤快
+  const FEVER_MS = 10000;      // 糖果狂欢一场 10 秒
+  const FEVER_CD = 10000;      // 两场之间歇 10 秒
+  const HARVEST_N = 3;         // 收一棵得 3 个
+  const CHEST_N = 3;           // 开一次宝箱得 3 件
+
+  // ===== 主线任务：前 10 步手把手把一圈生意走完，每完成一步马上发金币 =====
+  const TASKS = [
+    { id: 'plant', text: '在花园种下一朵花', icon: 'seed', ev: 'plant', reward: 2 },
+    { id: 'water', text: '点一下花盆，给它浇水', icon: 'seed', ev: 'water', reward: 2 },
+    { id: 'harvest', text: '等几秒长好，点它收下来', icon: 'flower', ev: 'harvest', reward: 2 },
+    { id: 'craftBouquet', text: '去手作台，点卡片做一束 花束 Bouquet', icon: 'bouquet', ev: 'craft', item: 'bouquet', reward: 3 },
+    { id: 'sell', text: '去小店，把做好的东西卖给客人', icon: 'coin', ev: 'sell', reward: 3 },
+    { id: 'buy', text: '去我的家，买一件家具', icon: 'sofa', ev: 'buy', reward: 3 },
+    { id: 'chest', text: '在花园开一个 宝箱 Treasure box', icon: 'chest', ev: 'chest', reward: 2 },
+    { id: 'craftGift', text: '去手作台，做一件 礼物 Gift', icon: 'gift', ev: 'craft', item: 'gift', reward: 3 },
+    { id: 'lv2', text: '升到 2 级 小店长', icon: 'egg', minLevel: 2, reward: 5 },
+    { id: 'sold5', text: '一共卖出 5 件宝贝', icon: 'coin', minSold: 5, reward: 5 }
+  ];
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const int = (v, def = 0) => Number.isFinite(v) ? Math.floor(v) : def;
@@ -109,6 +125,7 @@
       muted: false,
       flowersGiven: 0,    // 已经奖励过的小红花数（按等级）
       seenIntro: false,   // 看过「怎么玩」没有
+      taskI: 0,           // 主线任务做到第几条
       book: {}            // 图鉴：id → 听过 / 卖出过的次数（点亮图鉴）
     };
   }
@@ -153,6 +170,8 @@
     if (typeof raw.muted === 'boolean') s.muted = raw.muted;
     s.flowersGiven = clamp(int(raw.flowersGiven, 0), 0, 99);
     if (typeof raw.seenIntro === 'boolean') s.seenIntro = raw.seenIntro;
+    // 加主线之前的老存档：已经卖过几件的孩子早就会玩了，不再从「种一朵花」教起。
+    s.taskI = clamp(int(raw.taskI, s.sold >= LEVELS[1].at ? TASKS.length : 0), 0, TASKS.length);
     if (raw.book && typeof raw.book === 'object') {
       for (const k of Object.keys(WORDS)) { const n = clamp(int(raw.book[k], 0), 0, 999); if (n > 0) s.book[k] = n; }
     }
@@ -197,7 +216,7 @@
     p.s = 1; p.readyAt = 0;
     return { ok: true, kind: p.k, s: 1 };
   }
-  // 浇水：刚种下（s=1）开始计时 20 秒；正在长（s=2）再浇一次快 4 秒，立刻长好的不算。
+  // 浇水：刚种下（s=1）开始计时 15 秒；正在长（s=2）再浇一次快 5 秒，立刻长好的不算。
   function water(save, i, now = 0) {
     const p = save.plots[i];
     if (!p) return { ok: false, reason: 'plot' };
@@ -216,13 +235,13 @@
     });
     return ready;
   }
-  // 收获：同一棵一次收 2 个，地空出来可以再种。
+  // 收获：同一棵一次收 3 个，地空出来可以再种。
   function harvest(save, i) {
     const p = save.plots[i];
     if (!p) return { ok: false, reason: 'plot' };
     if (p.s !== 3) return { ok: false, reason: 'not-ready', s: p.s };
     const kind = p.k;
-    const n = 2;
+    const n = HARVEST_N;
     add(save, kind, n);
     markBook(save, kind);
     p.s = 0; p.readyAt = 0;
@@ -233,16 +252,23 @@
     return p && p.s === 2 ? Math.max(0, p.readyAt - now) : 0;
   };
 
-  // ===== 宝箱：捡到的东西随机 2 件，不能花金币买 =====
+  // ===== 宝箱：捡到的东西随机 3 件，不能花金币买 =====
   const chestReady = (save, now = 0) => now >= save.chestAt;
   function openChest(save, now = 0, rng = Math.random) {
     if (!chestReady(save, now)) return { ok: false, wait: save.chestAt - now };
     // 宝箱里除了贝壳、海星、珍珠，也能开出糖果、棒棒糖、棉花糖，这样 1 级就能做礼物、蛋糕。
     const pool = [['shell', 28], ['starfish', 20], ['pearl', 14], ['candy', 16], ['lollipop', 14], ['cottoncandy', 8]];
     const items = [];
-    for (let n = 0; n < 2; n++) {
+    // 主线走到「开宝箱 / 做礼物」时，箱子里一定有做礼物还缺的糖，不让孩子反复开箱碰运气。
+    const task = taskCurrent(save);
+    let sure = task && (task.id === 'chest' || task.id === 'craftGift') ? RECIPES.gift.filter(k => count(save, k) < 1) : [];
+    // 平时也保证有一件是客人正缺的料（棉花糖很少见，全靠运气会让孩子干等）。
+    if (!sure.length) sure = save.guests.filter(g => count(save, g.want) < 1).flatMap(g => RECIPES[g.want] || [g.want])
+      .filter(k => count(save, k) < 1 && pool.some(([id]) => id === k)).slice(0, 1);
+    for (let n = 0; n < CHEST_N; n++) {
       let r = rng() * 100, pick = 'shell';
       for (const [id, w] of pool) { if (r < w) { pick = id; break; } r -= w; }
+      if (sure[n]) pick = sure[n];
       items.push(pick);
       add(save, pick);
       markBook(save, pick);
@@ -306,7 +332,7 @@
     if (lack) return { ok: false, reason: 'lack', lack };
     return { ok: true };
   }
-  // 做一件：吃两样原料，出一件成品（调用前 UI 已经让玩家点了 3 下）。
+  // 做一件：吃两样原料，出一件成品（页面上点一下卡片就做好）。
   function craft(save, id) {
     const c = canCraft(save, id);
     if (!c.ok) return c;
@@ -344,7 +370,15 @@
       const last = save.guests[save.guests.length - 1];
       save.guests.push(makeGuest(save, rng, last ? last.want : null));
     }
+    helpFirstSale(save);
     return save.guests;
+  }
+  // 主线第一次卖东西：客人一定想要篮子里已有的宝贝（优先刚做好的手作），不会做好了却没人买。
+  function helpFirstSale(save) {
+    const task = taskCurrent(save), g = save.guests[0];
+    if (!g || !task || task.ev !== 'sell' || save.guests.some(x => count(save, x.want) > 0)) return;
+    const want = RECIPE_ORDER.concat(RAW).find(id => count(save, id) > 0);
+    if (want) Object.assign(g, { want, price: SELL[want], trade: false, give: null });
   }
   // 卖东西 / 交换：给对了东西才成交；给错只摇头，不扣东西。
   function sell(save, idx, itemId, rng = Math.random) {
@@ -402,7 +436,7 @@
     if (!f) return { ok: false };
     // 左右留一点边，上下不让家具跑出地板。
     f.x = clamp(Number(x) || 0, 6, 94);
-    f.y = clamp(Number(y) || 0, 36, 92);
+    f.y = clamp(Number(y) || 0, 36, 86);
     return { ok: true, id, x: f.x, y: f.y };
   }
   // 存钱罐目标：下一件还没买的家具（按清单顺序）。
@@ -411,6 +445,25 @@
     if (!id) return { done: true, id: null, price: 0, progress: 1, remain: 0 };
     const price = FURN[id];
     return { done: false, id, price, progress: clamp(save.coins / price, 0, 1), remain: Math.max(0, price - save.coins) };
+  }
+
+  // ===== 主线任务 =====
+  function taskCurrent(save) { return TASKS[save.taskI] || null; }
+  // 做了一件事后调用：完成当前主线就发奖励、自动进下一条。返回 {done, reward, task, next, allDone} 或 null。
+  function taskCheck(save, ev, opt = {}) {
+    const task = taskCurrent(save);
+    if (!task) return null;
+    let ok = false;
+    if (task.minSold != null) ok = save.sold >= task.minSold;
+    else if (task.minLevel != null) ok = levelOf(save.sold).n >= task.minLevel;
+    else if (task.ev === 'buy' && save.placed.length) ok = true; // 提前买过家具也算
+    else if (task.ev === ev) ok = !task.item || task.item === opt.item;
+    if (!ok) return null;
+    save.taskI++;
+    save.coins = clamp(save.coins + task.reward, 0, 999999);
+    const next = taskCurrent(save);
+    helpFirstSale(save);
+    return { done: task, reward: task.reward, next, allDone: !next };
   }
 
   // 小红花：每升一级送 1 朵（1 级开场不算升级）。返回这次该补几朵（页面去调 KidRewards）。
@@ -422,7 +475,8 @@
   return {
     WORDS, PHRASES, SELL, RAW, RECIPES, RECIPE_ORDER, RECIPE_LEVEL, FROM,
     FURN, FURN_ORDER, FURN_SPOT, GUESTS, LEVELS,
-    PLANT_MS, WATER_SPEED, CHEST_CD, DINO_CD, DINO_CD_L4, FEVER_MS, FEVER_CD,
+    PLANT_MS, WATER_SPEED, CHEST_CD, DINO_CD, DINO_CD_L4, FEVER_MS, FEVER_CD, HARVEST_N, CHEST_N, TASKS,
+    taskCurrent, taskCheck,
     newSave, loadSave, levelOf, levelInfo,
     add, count, totalItems, markBook,
     plant, water, tick, harvest, plantRemain,

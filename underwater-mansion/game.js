@@ -11,7 +11,7 @@
   try { save = R.loadSave(JSON.parse(localStorage.getItem(saveKey))); } catch (_) { save = R.newSave(); }
   const persist = () => { try { localStorage.setItem(saveKey, JSON.stringify(save)); } catch (_) {} };
 
-  let scene = 'out', running = false, crafting = null, chestOpenedAt = 0, fever = null, drag = null, justDragged = 0;
+  let scene = 'out', running = false, lastMade = 'gift', chestOpenedAt = 0, fever = null, drag = null, justDragged = 0;
   let homeGreeted = false, lastChest = null, lastDino = null, lastFever = null;
   const BG = { out: 'bg_outside.webp', make: 'bg_workshop.webp', shop: 'bg_shop.webp', home: 'bg_room.webp' };
   const guestWidth = { octopus: 17, turtle: 16, seal: 18, crab: 19, penguin: 14, puffer: 19 };
@@ -87,6 +87,34 @@
     n.style.left = (r.left + r.width / 2) + 'px'; n.style.top = (r.top + r.height * .25) + 'px';
     n.style.transform = 'translate(-50%,0)';
     document.body.append(n); setTimeout(() => n.remove(), 950);
+  }
+  // 一小把彩带从某个位置炸开：手作成功、卖出、完成主线任务时用。
+  function burstAt(rect) {
+    if (!rect) return;
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const cols = ['#ffc54a', '#ff7f8a', '#7fe3e0', '#a8e38f', '#c9a7ff', '#fff3a0'];
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement('i');
+      sp.style.cssText = `position:fixed;z-index:36;top:${cy}px;left:${cx}px;width:10px;height:14px;border-radius:3px;background:${cols[i % cols.length]};pointer-events:none`;
+      document.body.append(sp);
+      const ang = (Math.PI * 2 * i) / 14, d = 70 + Math.random() * 90;
+      sp.animate([
+        { transform: 'translate(-50%,-50%) scale(.4) rotate(0)', opacity: 1 },
+        { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d - 10}px) scale(1) rotate(${Math.random() * 360 - 180}deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${Math.cos(ang) * d * 1.1}px,${Math.sin(ang) * d * 1.1 + 70}px) scale(.6) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }
+      ], { duration: 800 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => sp.remove();
+    }
+  }
+  // 做完一件事就报给主线任务；完成了发金币、弹提示、撒彩带。
+  function taskEvent(ev, opt) {
+    const r = R.taskCheck(save, ev, opt || {});
+    if (!r) return false;
+    sfx('levelup', .4, 1.2); sfx('coin', .45);
+    toast(`✅ 任务完成：${r.done.text}  +${r.reward} 金币`, 1700);
+    const qb = $('#quest').getBoundingClientRect();
+    if (qb.width) burstAt(qb);
+    if (r.allDone) setTimeout(() => toast('🎉 主线全部完成！接下来想做什么就做什么', 3200), 2600);
+    return true;
   }
   // 让图片从 fromRect 飞到 toRect；cls=coinFly 时落袋叮一声。
   function flyTo(fromRect, toRect, src, cls = 'flyItem', count = 1) {
@@ -181,7 +209,7 @@
       } else { inner = pic(p.k, 'plant s3'); hint = '收'; cls = 'ready'; }
       h += `<button class="o plot ${cls}" data-act="plot" data-i="${i}" style="left:${PLOT_X[i]}%;top:63%;--w:12" aria-label="${R.WORDS[p.k][1]} ${hint}"><span class="hint">${hint}</span>${inner}</button>`;
     });
-    // 宝箱：9 秒出现一次，点开掉 2 件宝贝，然后藏起来等下一次。
+    // 宝箱：6 秒出现一次，点开掉 3 件宝贝，然后藏起来等下一次。
     const opened = chestOpenedAt && t - chestOpenedAt < 1400;
     if (opened) h += `<div class="o chest" style="left:61%;top:76%;--w:13">${pic('chest_open')}</div>`;
     else if (R.chestReady(save, t)) h += `<button class="o chest ready" data-act="chest" style="left:61%;top:76%;--w:13" aria-label="宝箱"><span class="hint">打开</span>${pic('chest')}</button>`;
@@ -220,15 +248,8 @@
 
   function makeHtml() {
     const kid = `<div class="o kidSpot" style="left:22%;top:76%;--w:10"><img src="${kidSrc()}" alt="小主人"></div>`;
-    if (crafting) {
-      const r = R.RECIPES[crafting.id], n = crafting.n;
-      let inner;
-      if (n < 2) inner = `<span class="mix">${pic(r[0])}${pic(r[1])}</span>`;
-      else inner = `<span class="mix">${pic(r[0])}${pic(r[1])}</span>${pic(crafting.id, 'ghost')}<span class="glint">✨</span>`;
-      return `<button class="o craftBig n${n}" data-act="stir" style="left:50%;top:57%;--w:21" aria-label="点一点，做${R.WORDS[crafting.id][1]}">
-        <span class="hint">点托盘 ${n}/3</span>${inner}<span class="dots">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></button>` + kid;
-    }
-    return kid + `<div class="o bubble2" style="left:52%;top:37%;--w:40">${craftedOnce ? '再选一张卡片，做别的宝贝' : '点下面的卡片，把两样原料做成更值钱的宝贝！'}</div>`;
+    return kid + `<div class="o bubble2" style="left:51%;top:36%;--w:42">点下面一张卡片，马上做好一件宝贝！</div>`
+      + `<div class="o deco" style="left:51%;top:60%;width:calc(var(--u)*16)"><img src="assets/items/${lastMade}.webp" alt=""></div>`;
   }
 
   function shopHtml() {
@@ -275,6 +296,8 @@
   // ===== 底部面板：篮子 / 手作卡片 / 家具卡片 =====
   function renderPanel() {
     const inv = Object.keys(save.inv).filter(k => save.inv[k] > 0);
+    // 小店里客人要的排最前面，篮子再满也不会滑到屏幕外。
+    if (scene === 'shop') { const w = id => save.guests.some(g => g.want === id) ? 0 : 1; inv.sort((a, b) => w(a) - w(b)); }
     const tray = inv.length
       ? inv.map(id => {
           const want = scene === 'shop' && save.guests.some(g => g.want === id);
@@ -309,46 +332,70 @@
   // ===== 顶部「现在做这个」：永远只给一个下一步，点按钮直接去对的地方并高亮 =====
   const SCENE_NAME = { out: '花园', make: '手作台', shop: '小店', home: '我的家' };
   const GUEST_ZH = { octopus: '小章鱼', turtle: '小海龟', seal: '小海豹', crab: '小螃蟹', penguin: '小企鹅', puffer: '小河豚' };
-  const CRAFTED = ['crown', 'necklace', 'cake', 'bouquet', 'gift'];
-  function sourceOf(id) {
-    if (R.RECIPES[id]) return { scene: 'make', where: '手作台' };
-    if (['flower', 'grass', 'tree'].includes(id)) return { scene: 'out', where: '花园' };
-    if (['candy', 'lollipop', 'cottoncandy'].includes(id)) return lvNum() >= 3 ? { scene: 'out', where: '花园（糖果狂欢或宝箱）' } : { scene: 'out', where: '花园的宝箱' };
-    return { scene: 'out', where: lvNum() >= 2 ? '花园的宝箱或恐龙宝宝' : '花园的宝箱' };
+  const zhOf = id => R.WORDS[id][1];
+  const step = (icon, text, sc, target = '', extra = {}) => ({ icon, text, scene: sc, target, ...extra });
+  // 某个花盆现在该做什么
+  function plotStep(i, why = '') {
+    const p = save.plots[i], zh = zhOf(p.k);
+    const text = [`点空花盆，种下${zh}`, `点一下花盆，给${zh}浇水`, `再浇一次水，${zh}长得更快`, `${zh}长好了！点它收下来`][p.s];
+    return step(p.s === 0 ? 'seed' : p.k, why + text, 'out', 'plot', { i });
+  }
+  // 按状态优先级挑一个花盆（0 空 1 待浇水 2 在长 3 长好）
+  function plotBy(...states) {
+    for (const st of states) { const i = save.plots.findIndex(p => p.s === st); if (i >= 0) return i; }
+    return 0;
+  }
+  // 想要某样东西，下一步该做什么：能做就去做，缺料就一路找到花园里能点的那个东西。
+  function needStep(id, why = '') {
+    if (R.RECIPES[id]) {
+      const c = R.canCraft(save, id);
+      if (c.reason === 'lack') return needStep(c.lack, `${why}做${zhOf(id)}还缺${zhOf(c.lack)}，`);
+      return step(id, `${why}点卡片做${zhOf(id)}`, 'make', 'recipe', { id });
+    }
+    const pi = save.plots.findIndex(p => p.k === id);
+    if (pi >= 0) return plotStep(pi, why);
+    const t = now(), sweet = ['candy', 'lollipop', 'cottoncandy'].includes(id);
+    if (sweet && R.feverReady(save, t)) return step(id, why + '去糖果狂欢接糖果', 'out', 'fever');
+    if (!sweet && id !== 'starfish' && R.dinoReady(save, t)) return step('dino_big', why + '恐龙宝宝找到宝贝啦，点它！', 'out', 'egg');
+    if (R.chestReady(save, t)) return step('chest', why + '点开宝箱找一找', 'out', 'chest');
+    return step('chest', why + '等一等，宝箱马上又来', 'out');
+  }
+  // 赚金币的下一步：客人要的有了就卖，没有就去准备（优先马上能做好的那位）。
+  function earnStep() {
+    const g = save.guests.find(x => R.count(save, x.want) > 0);
+    if (g) return step(g.want, g.trade ? `用${zhOf(g.want)}和${GUEST_ZH[g.who]}换${zhOf(g.give)}` : `把${zhOf(g.want)}卖给${GUEST_ZH[g.who]}，赚 ${g.price} 金币`, 'shop', 'trayChip', { id: g.want });
+    const w = save.guests.find(x => R.canCraft(save, x.want).ok) || save.guests[0];
+    return w ? needStep(w.want, `客人要${zhOf(w.want)}：`) : step('coin', '去小店看看客人要买什么', 'shop');
+  }
+  // 主线任务该去哪、点哪里
+  function taskStep(task) {
+    if (task.ev === 'plant') return plotStep(plotBy(0, 3, 2, 1));
+    if (task.ev === 'water') return plotStep(plotBy(1, 2, 0, 3));
+    if (task.ev === 'harvest') return plotStep(plotBy(3, 2, 1, 0));
+    if (task.ev === 'craft') return needStep(task.item);
+    if (task.ev === 'chest') return R.chestReady(save, now()) ? step('chest', task.text, 'out', 'chest') : step('chest', '等一等，宝箱马上又来', 'out');
+    if (task.ev === 'buy') { const g = R.goal(save); if (g.id && save.coins >= g.price) return step(g.id, `买一件家具：${zhOf(g.id)}`, 'home', 'furnCard', { id: g.id }); }
+    return earnStep();
   }
   function quest() {
-    const t = now(), lv = lvNum();
-    if (crafting) return { icon: crafting.id, text: `点上面的托盘，做${R.WORDS[crafting.id][1]}（${crafting.n}/3）`, scene: 'make', target: 'tray' };
-    if (scene === 'shop') {
-      const gi = save.guests.findIndex(g => R.count(save, g.want) > 0);
-      if (gi >= 0) {
-        const g = save.guests[gi];
-        return { icon: g.want, text: g.trade ? `用 ${R.WORDS[g.want][1]} 和${GUEST_ZH[g.who]}换 ${R.WORDS[g.give][1]}` : `把 ${R.WORDS[g.want][1]} 卖给${GUEST_ZH[g.who]}，赚 ${g.price} 金币`, scene: 'shop', target: 'trayChip', id: g.want };
-      }
-    }
-    const crafted = CRAFTED.find(id => R.count(save, id) > 0);
-    if (crafted) return { icon: crafted, text: `去小店把 ${R.WORDS[crafted][1]} 卖给客人，能卖 ${R.SELL[crafted]} 金币`, scene: 'shop', target: '' };
-    const canR = R.RECIPE_ORDER.find(id => R.canCraft(save, id).ok);
-    if (canR) return { icon: canR, text: `去手作台做 ${R.WORDS[canR][1]}，能卖 ${R.SELL[canR]} 金币`, scene: 'make', target: 'recipe', id: canR };
-    const ri = save.plots.findIndex(p => p.s === 3);
-    if (ri >= 0) return { icon: save.plots[ri].k, text: '花长好了！点它收下来', scene: 'out', target: 'plot', i: ri };
-    if (R.chestReady(save, t)) return { icon: 'chest', text: '宝箱出现了！点开找宝贝', scene: 'out', target: 'chest' };
-    if (lv >= 2 && save.egg < 5) return { icon: 'egg', text: `去摸摸恐龙蛋（${save.egg}/5）`, scene: 'out', target: 'egg' };
-    if (lv >= 2 && save.egg === 5) return { icon: 'dino', text: '点一下恐龙蛋，宝宝要出来啦', scene: 'out', target: 'egg' };
-    if (lv >= 2 && R.dinoReady(save, t)) return { icon: 'dino_big', text: '恐龙宝宝找到宝贝啦，点它！', scene: 'out', target: 'egg' };
-    if (scene === 'shop' && save.guests.length) {
-      const g = save.guests[0], src = sourceOf(g.want);
-      return { icon: g.want, text: `客人要 ${R.WORDS[g.want][1]}，去${src.where}找`, scene: src.scene, target: src.scene === 'make' ? 'recipe' : '', id: g.want };
-    }
-    const g = R.goal(save);
-    if (!g.done && save.coins >= g.price) return { icon: g.id, text: `金币够啦！去我的家买 ${R.WORDS[g.id][1]}`, scene: 'home', target: 'furnCard', id: g.id };
-    return { icon: 'coin', text: '去小店看看客人要买什么', scene: 'shop', target: '' };
+    const task = R.taskCurrent(save);
+    if (!task) return freeQuest();
+    const q = taskStep(task), left = (task.minLevel ? R.LEVELS[task.minLevel - 1].at : task.minSold || 0) - save.sold;
+    return { ...q, text: `主线 ${save.taskI + 1}/${R.TASKS.length}：${left > 0 ? `再卖 ${left} 件！` : ''}${q.text}` };
+  }
+  function freeQuest() {
+    const lv = lvNum(), g = R.goal(save);
+    if (save.guests.some(x => R.count(save, x.want) > 0)) return earnStep();
+    if (!g.done && save.coins >= g.price) return step(g.id, `金币够啦！去我的家买${zhOf(g.id)}`, 'home', 'furnCard', { id: g.id });
+    if (lv >= 2 && save.egg < 5) return step('egg', `去摸摸恐龙蛋（${save.egg}/5）`, 'out', 'egg');
+    if (lv >= 2 && save.egg === 5) return step('dino', '点一下恐龙宝宝，它要帮你找宝贝啦', 'out', 'egg');
+    return earnStep();
   }
   function targetEl(q) {
     if (q.target === 'plot') return objs.querySelector(`.plot[data-i="${q.i}"]`);
     if (q.target === 'chest') return objs.querySelector('.chest');
     if (q.target === 'egg') return objs.querySelector('.egg');
-    if (q.target === 'tray') return objs.querySelector('.craftBig');
+    if (q.target === 'fever') return objs.querySelector('.fever');
     if (q.target === 'trayChip') return panelInner.querySelector(`.trayChip[data-id="${q.id}"]`);
     if (q.target === 'recipe') return panelInner.querySelector(`.cardBtn.recipe[data-id="${q.id}"]`);
     if (q.target === 'furnCard') return panelInner.querySelector(`.cardBtn.furn[data-id="${q.id}"]`);
@@ -356,6 +403,7 @@
   }
   function pulse(q) {
     const el = targetEl(q); if (!el) return;
+    if (panelInner.contains(el)) el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow');
     setTimeout(() => el.classList.remove('glow'), 2500);
   }
@@ -372,6 +420,7 @@
     $('#qText').textContent = q.text;
     const b = $('#qBtn');
     b.textContent = same ? '点这里' : `去${SCENE_NAME[q.scene]} →`;
+    b.hidden = same && !q.target; // 只能等一等的时候不放按钮，免得点了没反应
     b.dataset.scene = q.scene;
     b.onclick = () => {
       sfx('click', .45);
@@ -392,14 +441,15 @@
   // ===== 花园 =====
   function actPlot(i, btn) {
     const t = now(), p = save.plots[i];
-    if (p.s === 0) { R.plant(save, i, t); sfx('plant'); say(p.k); }
-    else if (p.s === 1) { R.water(save, i, t); sfx('water'); say(p.k); }
-    else if (p.s === 2) { const r = R.water(save, i, t); if (r.ok) { sfx('water', .5, 1.15); noteAt(btn, r.done ? '长好啦' : '-4 秒'); } }
+    if (p.s === 0) { R.plant(save, i, t); sfx('plant'); say(p.k); taskEvent('plant'); }
+    else if (p.s === 1) { R.water(save, i, t); sfx('water'); say(p.k); taskEvent('water'); }
+    else if (p.s === 2) { const r = R.water(save, i, t); if (r.ok) { sfx('water', .5, 1.15); noteAt(btn, r.done ? '长好啦' : `-${R.WATER_SPEED / 1000} 秒`); taskEvent('water'); } }
     else if (p.s === 3) {
       const r = R.harvest(save, i);
       if (r.ok) {
-        sfx('harvest'); say(r.kind); noteAt(btn, '+' + r.n);
-        flyTo(btn.getBoundingClientRect(), $('#panel').getBoundingClientRect(), `assets/items/${r.kind}.webp`, 'flyItem', 2);
+        sfx('harvest'); sfx('star', .35, 1.2); say(r.kind); noteAt(btn, '+' + r.n); burstAt(btn.getBoundingClientRect());
+        flyTo(btn.getBoundingClientRect(), $('#panel').getBoundingClientRect(), `assets/items/${r.kind}.webp`, 'flyItem', 3);
+        taskEvent('harvest');
       }
     }
     persist(); renderAll();
@@ -407,13 +457,14 @@
   function actChest(btn) {
     const t = now(); const r = R.openChest(save, t);
     if (!r.ok) { sfx('no', .35); return; }
-    chestOpenedAt = t; sfx('chest'); say('box');
+    chestOpenedAt = t; sfx('chest'); sfx('star', .4, 1.1); say('box'); burstAt(btn.getBoundingClientRect());
     r.items.forEach((id, k) => setTimeout(() => flyTo(btn.getBoundingClientRect(), $('#panel').getBoundingClientRect(), `assets/items/${id}.webp`, 'flyItem', 1), k * 130));
+    taskEvent('chest');
     persist(); renderAll();
   }
   function actEgg(btn) {
     const t = now(); const r = R.tapEgg(save, t);
-    if (r.locked) { toast('升到「小店长」（卖出 8 件）就能孵恐龙蛋啦'); sfx('no', .4); return; }
+    if (r.locked) { toast(`升到「小店长」（卖出 ${R.LEVELS[1].at} 件）就能孵恐龙蛋啦`); sfx('no', .4); return; }
     if (r.ok && r.hatched) {
       sfx('hatch'); say('hatch'); noteAt(btn, '5/5');
       const rect = btn.getBoundingClientRect(); flyTo(rect, { left: rect.left, top: rect.top - 120, width: 60, height: 60 }, 'assets/items/starfish.webp', 'flyItem', 0);
@@ -430,7 +481,7 @@
   // ===== 糖果狂欢 =====
   function actFever() {
     const t = now(); const r = R.startFever(save, t);
-    if (r.locked) { toast('升到「手作师」（卖出 20 件）就能玩糖果狂欢啦'); sfx('no', .4); return; }
+    if (r.locked) { toast(`升到「手作师」（卖出 ${R.LEVELS[2].at} 件）就能玩糖果狂欢啦`); sfx('no', .4); return; }
     if (!r.ok) { toast(`${Math.ceil(r.wait / 1000)} 秒后再来玩`); sfx('no', .4); return; }
     startFeverGame(r.duration);
   }
@@ -490,24 +541,19 @@
   }
 
   // ===== 手作台 =====
+  // 点卡片一下就做好：有材料立刻合成，不用再点托盘。
   function actRecipe(id) {
     const c = R.canCraft(save, id);
     if (c.reason === 'locked') { toast(`升到 ${c.need} 级就能做 ${R.WORDS[id][0]} ${R.WORDS[id][1]} 啦`); sfx('no', .4); say(id); return; }
     if (!c.ok) { const w = R.WORDS[c.lack]; toast(`缺 ${w[0]} ${w[1]}，去「${R.FROM[c.lack]}」找找吧`); sfx('no', .45); say(c.lack); return; }
-    crafting = { id, n: 0 }; sfx('click', .5); say('make'); renderAll();
-  }
-  let craftedOnce = false;
-  function actStir(btn) {
-    if (!crafting) return;
-    crafting.n++; sfx('click', .55, 1 + crafting.n * .12);
-    if (crafting.n >= 3) {
-      const id = crafting.id, r = R.craft(save, id);
-      if (r.ok) {
-        sfx('craft'); say(id); noteAt(btn, '+1 ' + R.WORDS[id][1]);
-        flyTo(btn.getBoundingClientRect(), $('#panel').getBoundingClientRect(), `assets/items/${id}.webp`, 'flyItem', 1);
-      }
-      crafting = null; craftedOnce = true; persist(); renderAll();
-    } else { if (crafting.n === 2) sfx('star', .35, 1.2); renderWorld(); }
+    const r = R.craft(save, id);
+    if (!r.ok) return;
+    lastMade = id;
+    const card = panelInner.querySelector(`.cardBtn.recipe[data-id="${id}"]`);
+    sfx('craft'); sfx('star', .4, 1.15); say(id);
+    if (card) { noteAt(card, `+1 ${R.WORDS[id][1]}`); burstAt(card.getBoundingClientRect()); flyTo(card.getBoundingClientRect(), $('#panel').getBoundingClientRect(), `assets/items/${id}.webp`, 'flyItem', 1); }
+    taskEvent('craft', { item: id });
+    persist(); renderAll();
   }
 
   // ===== 小店 =====
@@ -528,6 +574,7 @@
     sfx('coin', .6); sfx('star', .42, 1.1);
     if (gEl) { gEl.classList.add('happy'); gEl.style.animation = 'none'; }
     const from = gEl ? gEl.getBoundingClientRect() : btn.getBoundingClientRect();
+    if (!r.trade) { noteAt(gEl || btn, `+${r.coins} 金币`); burstAt(from); }
     if (!r.trade) {
       flyTo(from, $('#coins').getBoundingClientRect(), 'assets/items/coin.webp', 'coinFly', Math.min(6, Math.max(2, Math.round(r.coins / 1.5))));
       say('thanks');
@@ -538,6 +585,7 @@
       setTimeout(() => { if (scene === 'shop') say(r.give); }, 1500);
     }
     if (r.levelUp) setTimeout(() => showLevelUp(r.levelUp), 800);
+    taskEvent('sell');
     persist();
     bumpCoins(); renderHud(); renderPanel();
     setTimeout(() => { selling = false; if (scene === 'shop') { renderWorld(); renderTabsBadges(); } }, 650);
@@ -567,7 +615,8 @@
       if (r.reason === 'poor') { sfx('no', .45); say('save'); toast(`还差 ${r.lack} 金币，去小店卖点东西吧`); }
       return;
     }
-    sfx('craft', .5, 1.15); say(id); bumpCoins();
+    sfx('craft', .5, 1.15); sfx('star', .4, 1.15); say(id); bumpCoins(); burstAt(btn.getBoundingClientRect()); noteAt(btn, `+1 ${R.WORDS[id][1]}`);
+    taskEvent('buy');
     persist(); renderAll();
     setTimeout(() => { const el = objs.querySelector(`.furn[data-id="${id}"]`); if (el) { el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 500); } }, 60);
   }
@@ -625,7 +674,6 @@
     else if (a === 'chest') actChest(b);
     else if (a === 'egg') actEgg(b);
     else if (a === 'fever') actFever(b);
-    else if (a === 'stir') actStir(b);
     else if (a === 'hearGuest') actHearGuest(+b.dataset.g);
     else if (a === 'go') setScene(b.dataset.scene);
     else if (a === 'furn') { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); say(b.dataset.id); }
@@ -635,7 +683,7 @@
     const a = b.dataset.act, id = b.dataset.id;
     if (a === 'hear') say(id);
     else if (a === 'give') actGive(id, b);
-    else if (a === 'recipe') { if (crafting && crafting.id === id) { const tr = objs.querySelector('.craftBig'); if (tr) actStir(tr); } else actRecipe(id); }
+    else if (a === 'recipe') actRecipe(id);
     else if (a === 'furnBtn') { if (R.ownsFurn(save, id)) sellFurnTo(id, b.getBoundingClientRect()); else actBuyFurn(id, b); }
   });
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) setScene(b.dataset.scene); });
@@ -655,7 +703,11 @@
     if (dinoNow !== lastDino) { need = true; if (dinoNow && scene === 'out') sfx('star', .3, 1.3); }
     if (feverNow !== lastFever) need = true;
     if (chestOpenedAt && t - chestOpenedAt >= 1400) { chestOpenedAt = 0; need = true; }
-    if (need) { renderWorld(); renderTabsBadges(); questKey = ''; }
+    if (need) {
+      // 只有花园里的东西跟时间有关；别的场景不重建，免得正在拖的家具从手里掉了。
+      if (scene === 'out') renderWorld(); else { lastChest = chestNow; lastDino = dinoNow; lastFever = feverNow; }
+      renderTabsBadges(); questKey = '';
+    }
     else if (scene === 'out') {
       // 只改倒计时文字和进度圈，不重建按钮（避免打断正在点的手）。
       save.plots.forEach((p, i) => {
@@ -668,6 +720,8 @@
       if (save.egg === 6 && !dinoNow) { const h = objs.querySelector('.egg .hint'); if (h) h.textContent = Math.ceil((save.dinoAt - t) / 1000) + '秒'; }
       if (lvNum() >= 3 && !feverNow) { const h = objs.querySelector('.fever .hint'); if (h) h.textContent = Math.ceil((save.feverAt - t) / 1000) + '秒'; }
     }
+    // 卖够件数 / 升级 / 早就买过家具这类主线，到点自动完成。
+    if (!drag && !selling && taskEvent('auto')) { persist(); renderAll(); }
     renderQuest();
   }, 250);
 
@@ -734,7 +788,9 @@
       give: () => { const g = save.guests[0]; if (g) { R.add(save, g.want); persist(); renderAll(); } return g; },
       start: () => { $('#start').hidden = true; running = true; R.ensureGuests(save, rng); persist(); layout(); renderAll(); },
       quest: () => quest(),
+      task: () => R.taskCurrent(save),
       skipPlant: i => { R.plant(save, i, now()); R.water(save, i, now() - R.PLANT_MS + 500); persist(); renderAll(); },
+      chestIn: ms => { save.chestAt = now() + ms; lastChest = false; },
       levelUp: () => { showLevelUp(R.LEVELS[1]); },
       says: () => { say('candy'); },
       feverEnd: () => endFeverGame(),
